@@ -173,44 +173,6 @@ P.crown={name:'Crown',sub:'Hard hat pod',demo:['demo.html','See it draw on a wal
   const cp=[];for(let i=0;i<=30;i++){const a=.2+(Math.PI-.4)*i/30;cp.push(new T.Vector3(Math.sin(a)*1.27,.085,Math.cos(a)*1.27*1.2));}
   add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(cp),80,.014,8),M.softDark()),'shell',[.25,.1,0]);
  }};
-P.tester={name:'Tester Link',sub:'Clip on reader',what:'A small camera that clips over the screen of any meter, from any brand. It reads the number and saves it to the job with a photo and the room.',
- specs:[['Works with','Any meter'],['Battery','2 weeks'],['Link','Bluetooth to phone'],['Reads','Volts, amps, ohms']],
- proto:41, target:14,
- bom:[
-  ['brain','Camera board','ESP32-S3 with OV2640 camera, reads the display on the chip',1,12],
-  ['batt','Battery','400 mAh LiPo with USB-C charging',1,7],
-  ['clip','Spring clamp','Fits meters from 60 to 95 mm wide',1,4],
-  ['shell','Housing','3D printed, rubber over-mold later',1,6],
-  ['led','Light ring','Small LEDs so it reads in a dark panel',1,3],
-  ['btn','Button','Press to save a reading, long press to pair',1,1],
-  ['meter','Meter (theirs)','Their own meter, any brand. Not part of our cost.',0,0],
- ],
- build(g,add){
-  const holster=plate(1.42,2.5,.55,.26,M.rubberY(),.1); add(holster,'meter');
-  const body=plate(1.2,2.3,.5,.18,mat(0x2b2d30,{roughness:.55}),.06); body.position.z=.06; add(body,'meter');
-  const lcdBez=plate(1.0,.66,.04,.08,M.softDark(),.012); lcdBez.position.set(0,.66,.32); add(lcdBez,'meter');
-  const lcd=new T.Mesh(new T.PlaneGeometry(.86,.5),texMat((x,w,h)=>{x.fillStyle='#a9b89a';x.fillRect(0,0,w,h);x.fillStyle='rgba(0,0,0,.08)';x.fillRect(0,0,w,h*.15);x.fillStyle='#1d2418';x.font='700 150px "DSEG7 Classic", "Courier New", monospace';x.textAlign='right';x.textBaseline='middle';x.fillText('120.4',w*.86,h*.56);x.font='700 54px Arial';x.fillText('V',w*.96,h*.7);x.font='700 34px Arial';x.textAlign='left';x.fillText('AC',w*.05,h*.2);},512,300,{roughness:.25,clearcoat:.6}));
-  lcd.position.set(0,.66,.345); add(lcd,'meter');
-  const ringTex=texMat((x,w,h)=>{x.fillStyle='#34373b';x.fillRect(0,0,w,h);x.translate(w/2,h/2);x.fillStyle='#e8e8e8';x.font='700 34px Arial';x.textAlign='center';x.textBaseline='middle';
-    ['OFF','V~','V⎓','mV','Ω','A','mA','µA'].forEach((t,i)=>{const a=-2.4+i*0.69;x.save();x.rotate(a);x.fillText(t,0,-200);x.restore();});},512,512);
-  const dialFace=new T.Mesh(new T.CircleGeometry(.5,48),ringTex); dialFace.position.set(0,-.18,.315); add(dialFace,'meter');
-  const knob=cyl(.3,.32,.12,mat(0x2a2c2f,{roughness:.5}),48); knob.rotation.x=Math.PI/2; knob.position.set(0,-.18,.37); add(knob,'meter');
-  for(let i=0;i<24;i++){const a=i/24*Math.PI*2;const k=rb(.03,.05,.1,.01,mat(0x1d1f22));k.position.set(Math.cos(a)*.31,-.18+Math.sin(a)*.31,.37);k.rotation.z=a;add(k,'meter');}
-  const ptr=rb(.5,.08,.04,.02,mat(0xf2f2f2,{roughness:.4})); ptr.position.set(0,-.18,.44); ptr.rotation.z=-.7; add(ptr,'meter');
-  [[-.38,0x111111],[0,0x111111],[.38,0xc62828]].forEach(([x,c])=>{const j=cyl(.09,.09,.08,mat(c,{roughness:.4}),28);j.rotation.x=Math.PI/2;j.position.set(x,-.88,.33);add(j,'meter');
-    const hole=cyl(.035,.035,.09,M.steel(),16);hole.rotation.x=Math.PI/2;hole.position.set(x,-.88,.34);add(hole,'meter');});
-  for(let i=0;i<4;i++){const b=rb(.2,.09,.05,.03,mat(0x4a4e53,{roughness:.6}));b.position.set(-.33+i*.22,.24,.33);add(b,'meter');}
-  // the reader that clips over the screen
-  const cap=plate(1.08,.66,.3,.12,M.soft(),.06); cap.position.set(0,.66,.5); add(cap,'shell',[0,.45,.9]);
-  const capFace=plate(.96,.54,.02,.08,M.glass(),.006); capFace.position.set(0,.66,.655); add(capFace,'shell',[0,.45,.9]);
-  lensAt(g,add,'brain',-.3,.66,.665,.05,[0,.6,.9]);
-  const led=new T.Mesh(new T.TorusGeometry(.07,.01,8,24),glow(0xffffff,1)); led.position.set(-.3,.66,.67); add(led,'led',[0,.6,.6]);
-  const b=rb(.12,.05,.1,.02,M.rubberY()); b.position.set(.38,1.0,.5); add(b,'btn',[.3,.9,.9]);
-  const stat=new T.Mesh(new T.SphereGeometry(.018,12,8),glow(0x1fd16a,1.5)); stat.position.set(.38,.85,.66); add(stat,'btn',[.3,.9,.9]);
-  [-1,1].forEach(s=>{const arm=rb(.08,.5,.52,.03,M.steel()); arm.position.set(s*.62,.66,.26); add(arm,'clip',[s*.5,.4,.6]);});
-  const bat=rb(.6,.34,.06,.02,M.cellBlue()); bat.position.set(.15,.66,.43); add(bat,'batt',[0,.75,1.3]);
-  const pcb=rb(.7,.4,.02,.01,M.pcb()); pcb.position.set(0,.66,.38); add(pcb,'brain',[0,.6,.9]);
- }};
 P.core={name:'Site Core',sub:'Job site AI box',demo:['site.html','See it run a job site'],what:'One rugged box in the gang box. It runs the AI for every hat and phone on site, so nothing waits on cell signal, and it keeps the job record until it can upload.',
  specs:[['AI','67 TOPS'],['Runs','A full shift on battery'],['Serves','Up to 25 hats'],['Storage','2 TB']],
  proto:742, target:430,
@@ -259,39 +221,6 @@ P.core={name:'Site Core',sub:'Job site AI box',demo:['site.html','See it run a j
   [[-.9],[.9]].forEach(([x])=>{const a=cyl(.035,.05,1.1,mat(0x111111,{roughness:.5}),16);a.position.set(x,H+1.0,-D/2-.25);a.rotation.x=-.25;add(a,'ant',[x*.3,.8,-.4]);
     const base2=cyl(.07,.07,.08,M.steel(),20);base2.position.set(x,H+.45,-D/2-.11);base2.rotation.x=-.25;add(base2,'ant',[x*.3,.8,-.4]);});
  }};
-P.harness={name:'Room Harness',sub:'Plan-to-Harness kit',what:'Each room\'s wiring arrives cut to length and labeled from the plans. Pull the tag, it tells you which box it runs to. No measuring, no scrap.',
- specs:[['Per room','One bag'],['Saves','About 40 min a room'],['Scrap','Close to zero'],['Labels','Box to box']],
- proto:58, target:31,
- bom:[
-  ['wire','14/2 cable runs','Cut to the length of each run plus 12 in of slack',6,4.5],
-  ['wire3','14/3 switch leg','For the 3 way switch run',1,6],
-  ['tags','Run tags','Waterproof tag at both ends: from box, to box, length',14,.25],
-  ['wago','Lever connectors','Pre counted for every box in the room',20,.45],
-  ['bag','Room bag','Tough bag with the room map printed on it and a QR code',1,3.5],
-  ['map','Room card','Card that shows each run on the wall, matches the projector',1,.8],
- ],
- build(g,add){
-  const board=rb(3.6,.08,2.4,.03,M.ply()); board.position.y=-.04; add(board,'bag');
-  const bag=rb(3.2,.04,2.0,.06,mat(0x1f2328,{roughness:.8})); bag.position.y=.02; add(bag,'bag');
-  const tagTex=(t,s)=>texMat((x,w,h)=>{x.fillStyle='#E7B10A';x.fillRect(0,0,w,h);x.fillStyle='#111';x.font='800 40px Barlow, Arial';x.fillText(t,14,50);x.font='600 28px Arial';x.fillText(s,14,92);x.fillRect(w-70,18,52,52);x.fillStyle='#E7B10A';x.fillRect(w-62,26,16,16);x.fillRect(w-38,50,12,12);},300,110,{roughness:.6});
-  const runs=[['B1 to B2','14/2 · 9 ft','nmWhite',-1.0,-.45],['B2 to B3','14/2 · 11 ft','nmWhite',-.05,-.45],['B3 to SW1','14/2 · 7 ft','nmWhite',.9,-.45],['SW1 to L1','14/3 · 6 ft','nmWhite',-1.0,.4],['Panel to B1','12/2 · 32 ft','nmYellow',-.05,.4]];
-  runs.forEach(([a,b,m,x,z],i)=>{
-    const pts=[];const turns=4;for(let k=0;k<=200;k++){const u=k/200,t=u*turns*Math.PI*2;const r=.36-u*.1;pts.push(new T.Vector3(x+Math.cos(t)*r,.075+u*.06,z+Math.sin(t)*r));}
-    const coil=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),320,.03,12),M[m]()); add(coil,i===3?'wire3':'wire',[0,.5+i*.06,0]);
-    const tail=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([new T.Vector3(x+.3,.2,z),new T.Vector3(x+.45,.16,z+.1),new T.Vector3(x+.55,.12,z+.12)]),20,.032,10),M[m]()); add(tail,i===3?'wire3':'wire',[0,.5+i*.06,0]);
-    const tg=new T.Mesh(new T.BoxGeometry(.42,.01,.16),[M.rubberY(),M.rubberY(),tagTex(a,b),M.rubberY(),M.rubberY(),M.rubberY()]); tg.position.set(x+.62,.13,z+.14); tg.rotation.y=-.3; add(tg,'tags',[0,.8+i*.05,0]);
-  });
-  // lever connectors in a small tray
-  const tray=rb(.7,.1,.45,.03,mat(0xdfe3e6,{roughness:.3,transmission:.3,transparent:true,opacity:.85})); tray.position.set(1.05,.07,.45); add(tray,'wago',[0,1.0,0]);
-  for(let i=0;i<12;i++){const x=.82+(i%4)*.15, z=.32+Math.floor(i/4)*.13;
-    const w=rb(.12,.07,.09,.015,mat(0xeef2f5,{roughness:.15,transparent:true,opacity:.7})); w.position.set(x,.15,z); add(w,'wago',[0,1.0,0]);
-    for(let j=0;j<3;j++){const lv=rb(.03,.03,.07,.008,mat(0xff7a1a,{roughness:.4})); lv.position.set(x-.035+j*.035,.2,z); add(lv,'wago',[0,1.0,0]);}}
-  // room card
-  const card=new T.Mesh(new T.PlaneGeometry(1.0,.68),texMat((x,w,h)=>{x.fillStyle='#fbfbf8';x.fillRect(0,0,w,h);x.fillStyle='#111';x.font='800 36px Barlow, Arial';x.fillText('KITCHEN · ROOM KIT',20,46);x.strokeStyle='#333';x.lineWidth=4;x.strokeRect(30,70,w-60,h-100);
-    x.strokeStyle='#E7B10A';x.lineWidth=6;x.beginPath();x.moveTo(60,300);x.lineTo(160,300);x.lineTo(160,140);x.lineTo(300,140);x.lineTo(300,220);x.stroke();
-    x.fillStyle='#1F5FBF';[[160,300],[300,220],[160,140]].forEach(([a,b])=>x.fillRect(a-12,b-16,24,32));x.font='600 22px Arial';x.fillStyle='#555';x.fillText('Pull a tag, it tells you where it goes',40,h-12);},512,350,{roughness:.7}));
-  card.rotation.x=-Math.PI/2; card.rotation.z=.08; card.position.set(1.0,.045,-.5); add(card,'map',[.3,.6,-.2]);
- }};
 P.clip={name:'Clip',sub:'Belt clip, every trade',demo:['demo.html','See it draw on a wall'],what:'Clips on a work belt, a vest or a tripod, so it works for every trade, hard hat or not. It projects lines and marks on the wall, measures, hears you and answers. The heavy thinking runs on Site Core, so the Clip stays light.',
  specs:[['Weight','About 180 g'],['Battery','Full shift, swappable'],['Projects','Level, plumb, marks, outlines'],['Mounts','Belt, vest, tripod, magnet']],
  proto:160, target:58,
@@ -336,7 +265,7 @@ P.clip={name:'Clip',sub:'Belt clip, every trade',demo:['demo.html','See it draw 
   const sw=cyl(.24,.24,.1,M.alu(),40); sw.rotation.x=Math.PI/2; sw.position.set(0,.35,-.38); add(sw,'mount',[0,0,-1.0]);
   const mag=cyl(.18,.18,.03,mat(0x3a3d41,{roughness:.3,metalness:.6}),40); mag.rotation.x=Math.PI/2; mag.position.set(0,.35,-.44); add(mag,'mount',[0,0,-1.0]);
  }};
-const ORDER=['clip','crown','tester','core','harness'];
+const ORDER=['clip','crown','core'];
 
 // ---------- three.js scene ----------
 function std(c,r,m){return new T.MeshStandardMaterial({color:c,roughness:r==null?.5:r,metalness:m||0});}

@@ -16,6 +16,10 @@ Updated 2026-12-11. Whoever works on this (a person or their Claude) updates thi
 
 **Name ideas (not public):** Sightline, Trueline, Topout and others were listed on the site before; pick one, then check trademark and domain.
 
+**Evening Dec 11:** Lineup cut after Alex's review: Tester Link dropped as hardware (the Clip or a phone reads any meter instead) and Room Harness parked until he has watched how electricians pull wire. Hardware page now shows Clip, Crown and Site Core only. Crown is a small pod on the brim, not a module in the hat. The house demo got brick, wood and concrete textures, cover plates and workers that look like people. First real CAD is in `cad/` (Clip, Crown pod, Site Core plate), all version 0 for fit checks.
+
+**Alex's direction:** one device every trade can use comes first. Get the design solid before building a prototype.
+
 **Next:** Show it to your brother and get his read on the numbers. Pick a name. Talk to 2 or 3 electricians about the Clip and the Genome before building hardware.
 
 ## Decisions so far
