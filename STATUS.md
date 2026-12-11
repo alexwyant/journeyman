@@ -2,14 +2,16 @@
 
 Updated 2026-12-11. Whoever works on this (a person or their Claude) updates this file at the end of every session.
 
-**Where it stands:** Ready to show: Plan (Building Genome plus Site Core as the big bet), Hardware (3D models with parts and costs), Genome demo (watch it build, before you cut, hand to owner), and the App (worker phone and foreman screen that update each other, with a 30 second tour).
+**Where it stands:** Ready to show. Demos page walks through five demos in order (Genome, live job site, app, projector, savings calculator). Hardware page has 3D models and parts lists for the Clip, Crown, Tester Link, Site Core and Room Harness. Every page shares one menu and a footer that links to every page.
 
-**Next:** Show your brother, then new name ideas and the Gmail flags on Today
+**Next:** Show it to your brother and get his read on the numbers. Pick a name. Talk to 2 or 3 electricians about the Clip and the Genome before building hardware.
 
 ## Decisions so far
 - The big bet is **Building Genome**: a permanent record of everything inside a building's walls, added by every trade while they work, that goes with the building when it's sold.
 - **Site Core** is the job site box that runs the AI for every phone and hat on site and builds the Genome. Pitched at about $1,200, or $149 a month.
-- Phone apps come first to win crews and collect data, then our own hardware (Crown hard hat module, Tester Link).
+- Phone apps come first to win crews and collect data, then our own hardware.
+- The **Clip** on the work belt is the main device for every trade (not everyone wears a hard hat). Crown is the hard hat version.
+- Planned prices (untested): Site Core $149 per site a month, Clip $49 per worker a month with hardware, phone app $29 per user a month.
 - Electricians are the first trade to test with; the product has to work for every trade.
 - Name: Journeyman is a working name. Chalkline was turned down. New ideas still needed.
 

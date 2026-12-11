@@ -43,7 +43,7 @@ tr.us td{background:#FFF8DB;font-weight:600}
 <nav class="nav"><div class="wrap">
   <a class="brand" href="index.html"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 44c0-14 10-26 24-26s24 12 24 26z" fill="#FFC400"/><rect x="4" y="44" width="56" height="7" rx="3" fill="#FFC400"/><rect x="26" y="24" width="12" height="6" rx="2" fill="#15171A"/><rect x="10" y="56" width="44" height="4" fill="#16B862"/></svg>Journeyman</a>
   <button class="menu" type="button" aria-expanded="false" aria-controls="links">Menu</button>
-  <div class="links" id="links"><a href="index.html">Home</a><a href="product.html">Products</a><a href="hardware.html">Hardware</a><a href="genome.html">Genome</a><a href="app.html">App</a><a href="demo.html">Live demo</a><a href="business.html">Business</a><a href="plan.html" aria-current="page">Plan</a><a class="btn y" href="demo.html" style="min-height:40px;margin-left:8px">Try the hat</a></div>
+  <div class="links" id="links"></div>
 </div></nav>
 
 <header class="ph"><div class="wrap">
@@ -60,6 +60,20 @@ tr.us td{background:#FFF8DB;font-weight:600}
     <div class="box top"><span class="tag hw">The box on site</span><h3>Site Core</h3><p>One rugged box per job site, about $1,200 or $149 a month. Runs the AI for every phone and hat on site, works without cell signal, and builds the Genome as the job goes. Any trade, any crew size.</p><p><a href="hardware.html#core"><b>See it in 3D with every part</b></a></p></div>
   </div>
   <p class="note">Why this is the one: it is useful to every trade, the builder pays for it once per job, and the record gets more valuable with every house. Nobody owns this record today.</p>
+</div></section>
+<section class="sec"><div class="wrap">
+  <div class="kicker">The device for every trade</div>
+  <h2>The Clip: it helps with your hands full</h2>
+  <p class="lead" style="margin-bottom:18px">Not everyone wears a hard hat, so the main device clips on a work belt. It weighs about as much as a phone. The heavy thinking runs on Site Core, which keeps it light and the battery lasting a full shift.</p>
+  <div class="grid g3">
+    <div class="box"><h3>Lines on any wall</h3><p>Level and plumb lines, like a laser level that already knows the plans. No setup, no tripod.</p></div>
+    <div class="box"><h3>Marks from the plans</h3><p>Projects where each box, fixture, hole or hanger goes, at true size. Drill where the light is.</p></div>
+    <div class="box"><h3>See behind the wall</h3><p>On a finished wall it projects where the cable, pipe and studs are, from the Building Genome.</p></div>
+    <div class="box"><h3>Measure by pointing</h3><p>Point and ask: how long is this run, how many boxes in this room, how much drywall. It answers out loud.</p></div>
+    <div class="box"><h3>Cut lines</h3><p>Outlines the cut on a sheet of drywall or plywood, sized for the gap it has to fill.</p></div>
+    <div class="box"><h3>Check before you leave</h3><p>Compares the work to the plan and lights up anything off, before the inspector or the next trade finds it.</p></div>
+  </div>
+  <p class="note"><a href="hardware.html#clip"><b>See the Clip in 3D with every part</b></a> · about $98 in parts at one unit, about $58 at 1,000 (estimates).</p>
 </div></section>
 <section class="sec"><div class="wrap">
   <div class="kicker">1 · Why electricians</div>
@@ -132,6 +146,8 @@ tr.us td{background:#FFF8DB;font-weight:600}
   <div class="grid g2">
     <table>
       <tr><th>Product</th><th>Price idea (untested)</th></tr>
+      <tr><td>Site Core box</td><td>$149 per job site a month, box on loan</td></tr>
+      <tr><td>Clip on the belt</td><td>$49 per worker a month, hardware included</td></tr>
       <tr><td>Phone apps (Panel Scan, Rough-in, Takeoff)</td><td>$29 per user a month</td></tr>
       <tr><td>Crown hard hat</td><td>$99 per user a month, hat on loan</td></tr>
       <tr><td>Wall Record</td><td>Per job, paid by the builder</td></tr>
@@ -141,7 +157,7 @@ tr.us td{background:#FFF8DB;font-weight:600}
       <h3>Rough math</h3>
       <p>2% of US electricians on the phone apps is about 16,400 seats. At $29 a month that is about <b>$5.7M a year</b>.</p>
       <p>Add 2,000 Crown seats at $99 a month: about <b>$2.4M more</b>.</p>
-      <p>About $8M a year in revenue is the range where a $30M sale becomes realistic. These are targets, not forecasts.</p>
+      <p>About $8M a year in revenue is the range where a $30M sale becomes realistic (roughly 4x revenue). These are targets, not forecasts.</p><p><a href="savings.html"><b>See what one crew saves, line by line</b></a></p>
     </div>
   </div>
   <h3 style="margin:28px 0 12px">Who else is out there</h3>
@@ -182,6 +198,8 @@ tr.us td{background:#FFF8DB;font-weight:600}
     <li>Which 2 or 3 names should I check?</li>
   </ol>
 </div></section>
+<footer id="foot"></footer>
 <script>document.querySelector('.menu')?.addEventListener('click',e=>{const l=document.getElementById('links');const o=l.classList.toggle('open');e.target.setAttribute('aria-expanded',o)});</script>
+<script src="nav.js"></script>
 </body>
 </html>

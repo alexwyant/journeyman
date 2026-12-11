@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demos · everything you can click through</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M8 44c0-14 10-26 24-26s24 12 24 26z' fill='%23FFC400'/%3E%3Crect x='4' y='44' width='56' height='7' rx='3' fill='%23FFC400'/%3E%3Crect x='10' y='56' width='44' height='4' fill='%2316B862'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.ph{padding:clamp(24px,3.5vw,44px) 0 18px}.ph h1{font-size:clamp(36px,4.6vw,62px)}.ph .lead{margin-top:12px}
+.tour{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin:10px 0 48px}
+.d{display:flex;flex-direction:column;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;text-decoration:none;color:var(--ink);transition:border-color .15s}
+.d:hover{border-color:var(--ink)}
+.d .n{font:800 46px/1 var(--display);color:var(--hat2)}.d h3{font-size:26px}.d p{font-size:15px;color:var(--ink2)}
+.d .go{margin-top:auto;font-weight:700;font-size:14px;border-bottom:2px solid var(--hat);align-self:flex-start;padding-top:6px}
+.d .min{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--quiet)}
+.order{background:var(--ink);color:#fff;border-radius:14px;padding:20px 22px;margin-bottom:18px}
+.order b{color:var(--hat)}.order p{color:#d9dcdf;font-size:16px}
+</style>
+</head>
+<body>
+<nav class="nav"><div class="wrap"><a class="brand" href="index.html">Journeyman</a><div class="links" id="links"></div></div></nav>
+<header class="ph"><div class="wrap">
+  <div class="kicker">Demos</div>
+  <h1 style="margin-top:12px">Click through the whole thing.</h1>
+  <p class="lead">Five demos, about ten minutes all together. Each one ends with a link to the next.</p>
+</div></header>
+<main class="wrap">
+  <div class="order"><p><b>Showing someone?</b> Go in this order: the Genome (the big idea), the live job site (how it works on a real job), the app (what the crew and foreman touch), then the savings calculator (what it's worth).</p></div>
+  <div class="tour">
+    <a class="d" href="genome.html"><span class="n">1</span><span class="min">3 minutes</span><h3>Building Genome</h3><p>Watch a kitchen wall get built trade by trade. Then tap the finished wall to see if it's safe to cut, and what the owner gets at closing.</p><span class="go">Open the Genome</span></a>
+    <a class="d" href="site.html"><span class="n">2</span><span class="min">2 minutes</span><h3>Live job site</h3><p>Six workers, five trades, one Site Core box. Watch rooms fill in as walls get saved, and drop the cell signal to see nothing stop.</p><span class="go">Open the job site</span></a>
+    <a class="d" href="app.html"><span class="n">3</span><span class="min">2 minutes</span><h3>Worker and foreman app</h3><p>The electrician's phone and the foreman's screen side by side. Press the 30 second tour, or tap things yourself.</p><span class="go">Open the app</span></a>
+    <a class="d" href="demo.html"><span class="n">4</span><span class="min">2 minutes</span><h3>Projector on a wall</h3><p>The layout projector in 3D on a framed wall: box heights, stud lines and what's inside after drywall.</p><span class="go">Open the projector demo</span></a>
+    <a class="d" href="savings.html"><span class="n">5</span><span class="min">2 minutes</span><h3>Savings calculator</h3><p>Pick a trade and a crew. Every assumption is editable and the math shows line by line, with a "half as good as we think" case.</p><span class="go">Open the calculator</span></a>
+    <a class="d" href="hardware.html"><span class="n">+</span><span class="min">Anytime</span><h3>Hardware in 3D</h3><p>The Clip, Crown, Tester Link, Site Core and Room Harness. Spin them, pull them apart, see every part and what it costs.</p><span class="go">Open the hardware</span></a>
+  </div>
+</main>
+<footer id="foot"></footer>
+<script src="nav.js"></script>
+</body>
+</html>

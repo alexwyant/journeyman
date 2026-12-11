@@ -48,7 +48,7 @@
 <nav class="nav"><div class="wrap">
   <a class="brand" href="index.html"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 44c0-14 10-26 24-26s24 12 24 26z" fill="#FFC400"/><rect x="4" y="44" width="56" height="7" rx="3" fill="#FFC400"/><rect x="26" y="24" width="12" height="6" rx="2" fill="#15171A"/><rect x="10" y="56" width="44" height="4" fill="#16B862"/></svg>Journeyman</a>
   <button class="menu" type="button" aria-expanded="false" aria-controls="links">Menu</button>
-  <div class="links" id="links"><a href="index.html">Home</a><a href="product.html">Products</a><a href="hardware.html" aria-current="page">Hardware</a><a href="genome.html">Genome</a><a href="app.html">App</a><a href="demo.html">Live demo</a><a href="business.html">Business</a><a href="plan.html">Plan</a></div>
+  <div class="links" id="links"></div>
 </div></nav>
 
 <header class="ph"><div class="wrap">
@@ -76,6 +76,7 @@
   </ol></section>
 </main>
 
+<footer id="foot"></footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (function(){
@@ -208,7 +209,43 @@ P.harness={name:'Room Harness',sub:'Plan-to-Harness kit',what:'Each room\'s wiri
   });
   for(let i=0;i<10;i++){const w=rbox(.08,.06,.05,i%2?0xff7a1a:0xcccccc); w.position.set(.4+(i%5)*.1,.04,.2+Math.floor(i/5)*.08); add(w,'wago',[0,.8,0]);}
  }};
-const ORDER=['crown','tester','core','harness'];
+P.clip={name:'Clip',sub:'Belt clip, every trade',what:'Clips on a work belt, a vest or a tripod, so it works for every trade, hard hat or not. It projects lines and marks on the wall, measures, hears you and answers. The heavy thinking runs on Site Core, so the Clip stays light.',
+ specs:[['Weight','About 180 g'],['Battery','Full shift, swappable'],['Projects','Level, plumb, marks, outlines'],['Mounts','Belt, vest, tripod, magnet']],
+ proto:160, target:58,
+ bom:[
+  ['brain','Radio and brain','ESP32-S3, streams to Site Core over Wi-Fi and runs the projector',1,8],
+  ['cam','Wide camera','5 MP wide camera, sees the wall and your hands',1,12],
+  ['tof','Depth sensor','VL53L5CX time of flight, distance to the wall for true size marks',1,15],
+  ['proj','Laser projector','Green laser with pattern lenses and a small steering mirror: level and plumb lines, crosses, box outlines',1,24],
+  ['imu','Level sensor','BMI270, keeps lines level while the Clip moves',1,5],
+  ['audio','Mic and speaker','Hears questions over site noise, answers or use earbuds',1,6],
+  ['batt','Battery','Two 18650 cells in a swappable sled',2,5],
+  ['mount','Belt clip','Spring steel clip on a swivel, with a magnet and a tripod thread',1,6],
+  ['shell','Housing','Rubber over-molded shell, drop tested to 6 ft',1,8],
+  ['pwr','Charging','USB-C charging and power board',1,4],
+ ],
+ build(g,add){
+  const body=new T.Mesh(new T.CylinderGeometry(.95,1.0,.6,48),std(0x23272c,.55)); body.rotation.x=Math.PI/2; add(body,'shell');
+  const band=new T.Mesh(new T.TorusGeometry(.98,.07,12,48),std(C.hat,.45)); add(band,'shell');
+  const face=new T.Mesh(new T.CircleGeometry(.86,48),std(0x121417,.3)); face.position.z=.305; add(face,'shell');
+  const lens=new T.Mesh(new T.CylinderGeometry(.16,.16,.08,32),std(C.glass,.1,.3)); lens.rotation.x=Math.PI/2; lens.position.set(-.35,.25,.33); add(lens,'cam',[-.2,.4,1.2]);
+  const lr=new T.Mesh(new T.TorusGeometry(.17,.02,8,32),std(C.metal,.3,.8)); lr.position.set(-.35,.25,.34); add(lr,'cam',[-.2,.4,1.2]);
+  const tof=rbox(.18,.1,.05,0x050505); tof.position.set(.3,.3,.33); add(tof,'tof',[.3,.6,1.1]);
+  const pw=new T.Mesh(new T.PlaneGeometry(.42,.2),new T.MeshStandardMaterial({color:C.green,emissive:C.green,emissiveIntensity:.9})); pw.position.set(0,-.32,.335); add(pw,'proj',[0,-.4,1.3]);
+  const pb=rbox(.5,.28,.3,0x1a1d20); pb.position.set(0,-.32,.15); add(pb,'proj',[0,-.4,1.3]);
+  const pcb=new T.Mesh(new T.CylinderGeometry(.8,.8,.04,40),std(C.board,.6)); pcb.rotation.x=Math.PI/2; pcb.position.z=.05; add(pcb,'brain',[0,0,.7]);
+  const chip=rbox(.25,.25,.04,0x111111); chip.position.set(.2,0,.09); add(chip,'brain',[0,0,.7]);
+  const imu=rbox(.12,.12,.03,0x6a2b8f); imu.position.set(-.3,-.2,.09); add(imu,'imu',[-.5,-.3,.6]);
+  const mic=new T.Mesh(new T.CylinderGeometry(.04,.04,.02,12),std(0x444444,.6)); mic.rotation.x=Math.PI/2; mic.position.set(.55,-.1,.33); add(mic,'audio',[.6,0,1]);
+  const spk=new T.Mesh(new T.CylinderGeometry(.22,.22,.05,24),std(0x0c0c0c,.8)); spk.rotation.z=Math.PI/2; spk.position.set(.99,0,0); add(spk,'audio',[.6,0,.2]);
+  [-.22,.22].forEach(x=>{const c=new T.Mesh(new T.CylinderGeometry(.17,.17,1.1,24),std(0x2c7be5,.4)); c.rotation.z=Math.PI/2; c.position.set(0,x,-.12); add(c,'batt',[0,x*2.2,-.9]);});
+  const usb=rbox(.18,.06,.1,0x777777); usb.position.set(0,-1.0,0); add(usb,'pwr',[0,-.6,0]);
+  const clip=rbox(.36,1.5,.06,0x9aa3ab); clip.position.set(0,-.1,-.42); add(clip,'mount',[0,0,-1.0]);
+  const sw=new T.Mesh(new T.CylinderGeometry(.22,.22,.12,24),std(0x6d747b,.4,.6)); sw.rotation.x=Math.PI/2; sw.position.set(0,.3,-.36); add(sw,'mount',[0,0,-1.0]);
+  const lip=rbox(.36,.12,.2,0x9aa3ab); lip.position.set(0,-.82,-.34); add(lip,'mount',[0,0,-1.0]);
+  const btn=new T.Mesh(new T.CylinderGeometry(.09,.09,.05,20),std(C.hat,.4)); btn.position.set(0,1.0,.05); add(btn,'shell');
+ }};
+const ORDER=['clip','crown','tester','core','harness'];
 
 // ---------- three.js scene ----------
 function std(c,r,m){return new T.MeshStandardMaterial({color:c,roughness:r==null?.5:r,metalness:m||0});}
@@ -276,9 +313,10 @@ function frame(){
   R.render(S,cam);
 }
 window.addEventListener('resize',size); size();
-load(P[location.hash.slice(1)]?location.hash.slice(1):'crown'); frame();
+load(P[location.hash.slice(1)]?location.hash.slice(1):'clip'); frame();
 document.querySelector('.menu')?.addEventListener('click',e=>{const l=document.getElementById('links');const o=l.classList.toggle('open');e.target.setAttribute('aria-expanded',o)});
 })();
 </script>
+<script src="nav.js"></script>
 </body>
 </html>

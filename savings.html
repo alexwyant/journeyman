@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Savings calculator · what a crew gets back</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M8 44c0-14 10-26 24-26s24 12 24 26z' fill='%23FFC400'/%3E%3Crect x='4' y='44' width='56' height='7' rx='3' fill='%23FFC400'/%3E%3Crect x='10' y='56' width='44' height='4' fill='%2316B862'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.ph{padding:clamp(22px,3vw,40px) 0 10px}.ph h1{font-size:clamp(34px,4.2vw,58px)}.ph .lead{margin-top:10px}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:16px;align-items:start;margin:18px 0 28px}
+@media(max-width:960px){.calc{grid-template-columns:1fr}}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.box h3{font-size:22px;margin-bottom:12px}
+.f{display:grid;grid-template-columns:1fr 110px;gap:6px 12px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.f:first-of-type{border-top:none}.f small{grid-column:1/-1;color:var(--quiet);font-size:12px;margin-top:-4px}
+.f input,.f select{width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--line);font:inherit;font-size:15px;background:#fff;text-align:right}
+.f select{text-align:left}
+.trades{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.trades button,.scen button{font:700 14px var(--body);padding:8px 12px;border-radius:9px;border:1px solid var(--line);background:var(--card2);cursor:pointer}
+.trades button[aria-pressed=true],.scen button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.scen{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.big{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+@media(max-width:560px){.big{grid-template-columns:1fr}}
+.big div{border-radius:10px;padding:12px 14px;background:var(--card2);font-size:13px;color:var(--quiet)}
+.big b{display:block;font:800 34px/1.05 var(--display);color:var(--ink)}
+.big .y{background:var(--hat)}.big .y b,.big .y{color:var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--quiet)}
+td:last-child,th:last-child{text-align:right;white-space:nowrap}
+td small{display:block;color:var(--quiet)}
+tfoot td{font-weight:800;border-bottom:none}
+.bar{display:flex;height:16px;border-radius:8px;overflow:hidden;margin:6px 0 2px}.bar i{display:block;height:100%}
+.note{font-size:13px;color:var(--quiet);margin-top:10px;line-height:1.5}
+.src{margin:0 0 48px}.src li{font-size:14px;color:var(--ink2);margin:6px 0}
+</style>
+</head>
+<body>
+<nav class="nav"><div class="wrap"><a class="brand" href="index.html">Journeyman</a><div class="links" id="links"></div></div></nav>
+<header class="ph"><div class="wrap">
+  <div class="kicker">Savings calculator · every number is editable</div>
+  <h1 style="margin-top:12px">What does a crew get back?</h1>
+  <p class="lead">Pick a trade and a crew. Every assumption is on the left, so you can push back on any of them. The table on the right shows the math line by line.</p>
+</div></header>
+<main class="wrap">
+<div class="calc">
+  <div class="box"><h3>The crew</h3>
+    <div class="trades" id="trades"></div>
+    <div id="inputs"></div>
+  </div>
+  <div class="box"><h3>What it's worth</h3>
+    <div class="scen" id="scen"><button type="button" data-s="0.5">Half as good as we think</button><button type="button" data-s="1" aria-pressed="true">Our estimate</button><button type="button" data-s="1.5">Upside</button></div>
+    <div class="big"><div class="y">Saved per year<b id="oSave"></b></div><div>Cost per year<b id="oCost"></b></div><div>Return on each $1<b id="oRoi"></b></div></div>
+    <div class="bar" id="bar"></div><p class="note" id="barTxt"></p>
+    <table><thead><tr><th>Line</th><th>Math</th><th>Per year</th></tr></thead><tbody id="rows"></tbody><tfoot id="foot2"></tfoot></table>
+    <p class="note">Payback is how long until savings cover the cost. Costs use our planned prices, which are not tested with buyers yet.</p>
+  </div>
+</div>
+<section class="box src"><h3>Where the starting numbers come from</h3><ul>
+  <li><b>Pay:</b> BLS median for electricians was $63,190 a year in May 2025, about $30.38 an hour. We add about 45% for taxes, insurance and benefits to get a loaded cost near $44.</li>
+  <li><b>Time lost:</b> a 2018 FMI and PlanGrid survey found workers lose a large share of the week to looking for information, fixing mistakes and conflicts. We use a fraction of that, not the whole thing.</li>
+  <li><b>Minutes saved per task</b> are our estimates. They become real numbers after the 5 crew phone test.</li>
+  <li><b>Rework:</b> often quoted around 5% of a job's cost. We assume we prevent only a small part of it.</li>
+</ul></section>
+</main>
+<footer id="foot"></footer>
+<script src="nav.js"></script>
+<script>
+(function(){
+'use strict';
+const $=s=>document.querySelector(s);
+const TRADES={
+  Electrician:{wage:44,crew:6,sites:2,layout:10,info:10,check:5,rework:4000,callbacks:6,callbackCost:450},
+  Plumber:{wage:44,crew:5,sites:2,layout:6,info:10,check:5,rework:3500,callbacks:5,callbackCost:500},
+  HVAC:{wage:42,crew:5,sites:2,layout:8,info:8,check:5,rework:3000,callbacks:5,callbackCost:400},
+  Drywall:{wage:36,crew:8,sites:3,layout:5,info:5,check:3,rework:2500,callbacks:3,callbackCost:350},
+  Framing:{wage:38,crew:7,sites:2,layout:12,info:6,check:4,rework:3000,callbacks:2,callbackCost:600},
+};
+const PRICE={core:149,clip:49,app:29};
+const FIELDS=[
+  ['crew','Workers on the crew','',1,40,1],
+  ['wage','Loaded cost per worker hour ($)','Pay plus taxes, insurance and benefits',10,120,1],
+  ['days','Work days a year','',150,260,1],
+  ['sites','Active job sites at once','Each needs one Site Core',1,20,1],
+  ['clips','Workers with a Clip','The rest use the phone app',0,40,1],
+  ['layout','Minutes a day saved on layout and measuring','Projector marks the wall, no tape and pencil',0,90,1],
+  ['info','Minutes a day saved finding answers','Ask the plans out loud instead of calling the office',0,90,1],
+  ['check','Minutes a day saved on checks and paperwork','Scans and photos log themselves',0,60,1],
+  ['rework','Rework a year this crew causes now ($)','Fixes after mistakes, before handover',0,100000,100],
+  ['reworkCut','Share of that rework we prevent (%)','',0,60,1],
+  ['callbacks','Callbacks a year to find or fix hidden work','Genome shows what is in the wall',0,60,1],
+  ['callbackCost','Cost of one callback ($)','Truck, time, drywall patch',0,3000,10],
+  ['callbackCut','Share of callbacks made shorter or avoided (%)','',0,100,1],
+];
+let trade='Electrician', S=1, V={};
+function setTrade(t){trade=t;const d=TRADES[t];V=Object.assign({days:230,reworkCut:15,callbackCut:40},d,{clips:Math.ceil(d.crew/2)});draw();}
+const $$=n=>'$'+Math.round(n).toLocaleString();
+function draw(){
+  $('#trades').innerHTML=Object.keys(TRADES).map(t=>`<button type="button" data-t="${t}" aria-pressed="${t===trade}">${t}</button>`).join('');
+  $('#inputs').innerHTML=FIELDS.map(([k,l,s,mn,mx,st])=>`<label class="f"><span>${l}</span><input type="number" data-k="${k}" min="${mn}" max="${mx}" step="${st}" value="${V[k]}">${s?`<small>${s}</small>`:''}</label>`).join('');
+  calc();
+}
+function calc(){
+  const v=V, hrsDay=(v.layout+v.info+v.check)/60*S;
+  const timeSave=hrsDay*v.crew*v.days*v.wage;
+  const rework=v.rework*(v.reworkCut/100)*S;
+  const cb=v.callbacks*v.callbackCost*(v.callbackCut/100)*S;
+  const save=timeSave+rework+cb;
+  const clips=Math.min(v.clips,v.crew), phones=v.crew-clips;
+  const cost=(v.sites*PRICE.core+clips*PRICE.clip+phones*PRICE.app)*12;
+  const roi=cost?save/cost:0, payback=save>0?cost/(save/12):0;
+  $('#oSave').textContent=$$(save); $('#oCost').textContent=$$(cost); $('#oRoi').textContent=roi?('$'+roi.toFixed(1)):'-';
+  const tot=save+cost||1;
+  $('#bar').innerHTML=`<i style="width:${save/tot*100}%;background:#16B862"></i><i style="width:${cost/tot*100}%;background:#D23A22"></i>`;
+  $('#barTxt').textContent=`Pays for itself in about ${payback<1?'less than a month':payback.toFixed(1)+' months'}. Net to the contractor: ${$$(save-cost)} a year, about ${$$((save-cost)/v.crew)} per worker.`;
+  $('#rows').innerHTML=[
+    ['Time back',`${(hrsDay*60).toFixed(0)} min a day x ${v.crew} workers x ${v.days} days x $${v.wage}`,timeSave],
+    ['Less rework',`${$$(v.rework)} x ${v.reworkCut}% prevented${S!==1?' x '+S:''}`,rework],
+    ['Shorter callbacks',`${v.callbacks} x ${$$(v.callbackCost)} x ${v.callbackCut}%${S!==1?' x '+S:''}`,cb],
+    ['Site Core',`${v.sites} sites x $${PRICE.core} a month`,-v.sites*PRICE.core*12],
+    ['Clips',`${clips} workers x $${PRICE.clip} a month, hardware included`,-clips*PRICE.clip*12],
+    ['Phone app',`${phones} workers x $${PRICE.app} a month`,-phones*PRICE.app*12],
+  ].map(r=>`<tr><td><b>${r[0]}</b></td><td><small>${r[1]}</small></td><td style="color:${r[2]<0?'#B0301C':'inherit'}">${r[2]<0?'-':''}${$$(Math.abs(r[2]))}</td></tr>`).join('');
+  $('#foot2').innerHTML=`<tr><td colspan="2">Net a year</td><td>${$$(save-cost)}</td></tr>`;
+}
+$('#trades').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)setTrade(b.dataset.t);});
+$('#inputs').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;V[k]=Math.max(0,+e.target.value||0);calc();});
+$('#scen').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;S=+b.dataset.s;document.querySelectorAll('#scen button').forEach(x=>x.setAttribute('aria-pressed',x===b));calc();});
+setTrade('Electrician');
+})();
+</script>
+</body>
+</html>

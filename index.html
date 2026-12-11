@@ -44,7 +44,7 @@
 <nav class="nav"><div class="wrap">
   <a class="brand" href="index.html"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 44c0-14 10-26 24-26s24 12 24 26z" fill="#FFC400"/><rect x="4" y="44" width="56" height="7" rx="3" fill="#FFC400"/><rect x="26" y="24" width="12" height="6" rx="2" fill="#15171A"/><rect x="10" y="56" width="44" height="4" fill="#16B862"/></svg>Journeyman</a>
   <button class="menu" type="button" aria-expanded="false" aria-controls="links">Menu</button>
-  <div class="links" id="links"><a href="index.html" aria-current="page">Home</a><a href="product.html">Products</a><a href="hardware.html">Hardware</a><a href="genome.html">Genome</a><a href="app.html">App</a><a href="demo.html">Live demo</a><a href="business.html">Business</a><a href="plan.html">Plan</a><a class="btn y" href="demo.html" style="min-height:40px;margin-left:8px">Try the hat</a></div>
+  <div class="links" id="links"></div>
 </div></nav>
 
 <header class="hero"><div class="wrap">
@@ -129,11 +129,12 @@
   <ul class="ticks" style="font-size:17px"><li>Talk to 15 trade crews: electrical, plumbing, HVAC</li><li>Version 0 on a phone and a $187 prototype clip</li><li>5 pilot crews, two weeks each</li><li>Go, change or stop: at least 3 of 5 crews still using it on day 14</li></ul>
 </div></section>
 
-<footer><div class="wrap"><span>Journeyman is a working name. Founders: Alex Wyant (hardware, firmware, product) and his brother (pricing, sales, owner conversations).</span><span>Concept stage. Figures marked as estimates are not measured yet.</span></div></footer>
+<footer id="foot"></footer>
 <script src="model.js"></script>
 <script>
 document.querySelector('.menu').addEventListener('click',e=>{const l=document.getElementById('links');const o=l.classList.toggle('open');e.currentTarget.setAttribute('aria-expanded',o);});
 try{const r=JM.run();document.getElementById('h-arr').textContent=JM.money(r.rows[4].arr,0);document.getElementById('h-cash').textContent=JM.money(r.peakCashNeed);}catch(e){}
 </script>
+<script src="nav.js"></script>
 </body>
 </html>

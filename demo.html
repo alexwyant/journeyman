@@ -22,6 +22,8 @@ button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#f
 :focus-visible{outline:3px solid #1B56B0;outline-offset:2px}
 .wrap{max-width:1280px;margin:0 auto;padding:18px max(3vw,16px) 40px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+html.embed footer{display:none!important}
+footer{padding:20px 0 60px}
 </style>
 </head>
 <body>
@@ -428,5 +430,7 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>draw(mode)
 requestAnimationFrame(frame);
 })();
 </script>
+<footer id="foot"></footer>
+<script src="nav.js"></script>
 </body>
 </html>
