@@ -52,7 +52,8 @@ st.textContent = `
 .fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;align-items:start;width:100%}
 .fgrid a{display:flex;flex-direction:column;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);text-decoration:none;color:var(--ink)}
 .fgrid a[aria-current]{border-color:var(--ink)}.fgrid b{font-size:15px}.fgrid span{font-size:13px;color:var(--quiet)}
-.fsmall{font-size:13px;color:var(--quiet);margin:0}`;
+.fsmall{font-size:13px;color:var(--quiet);margin:0}
+@media(max-width:600px){.fgrid{grid-template-columns:1fr 1fr}.fgrid span{display:none}}`;
 document.head.appendChild(st);
 window.JM_PAGES = PAGES;
 })();
