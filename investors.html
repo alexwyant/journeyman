@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Investor brief · Journeyman</title>
+<meta name="description" content="Journeyman investor brief: Building Genome, a permanent record of what is inside every wall. Stage, market, model, risks and the plan.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M8 44c0-14 10-26 24-26s24 12 24 26z' fill='%23FFC400'/%3E%3Crect x='4' y='44' width='56' height='7' rx='3' fill='%23FFC400'/%3E%3Crect x='10' y='56' width='44' height='4' fill='%2316B862'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.ph{padding:clamp(28px,4.5vw,64px) 0 clamp(20px,3vw,36px)}
+.ph h1{font-size:clamp(40px,5.4vw,76px);margin:14px 0 16px;max-width:14em}
+.ph .lead{max-width:36em}
+.stage{display:inline-flex;gap:8px;align-items:center;font:700 13px var(--body);letter-spacing:.06em;text-transform:uppercase;background:var(--ink);color:#fff;padding:7px 12px;border-radius:999px;margin-top:20px}
+.stage i{width:8px;height:8px;border-radius:50%;background:var(--hat)}
+.toc{display:flex;flex-wrap:wrap;gap:6px;margin-top:22px}
+.toc a{font-size:14px;font-weight:600;padding:7px 12px;border:1px solid var(--line);border-radius:999px;text-decoration:none;color:var(--ink);background:var(--card)}
+.sec{padding:clamp(28px,4vw,56px) 0;border-top:1px solid var(--line)}
+.sec>.kicker{display:flex}
+.sec h2{margin:10px 0 8px;font-size:clamp(30px,3.6vw,46px)}
+.sec .sub{font-size:18px;color:var(--ink2);max-width:40em;margin-bottom:22px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media(max-width:900px){.g3,.g4{grid-template-columns:1fr 1fr}}@media(max-width:640px){.g2,.g3,.g4{grid-template-columns:1fr}}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.box h3{font-size:24px;margin-bottom:6px}.box p{font-size:16px;color:var(--ink2)}
+.num b{display:block;font:800 clamp(34px,4vw,50px)/1 var(--display)}.num span{display:block;font-size:15px;color:var(--ink2);margin-top:6px}.num small{display:block;font-size:12px;color:var(--quiet);margin-top:6px}
+.num small a,.src a{color:inherit}
+.dark{background:var(--ink);color:#fff;border-color:var(--ink)}.dark p{color:#d6d9dc}.dark h3{color:#fff}
+.demo{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:var(--ink)}.demo:hover{border-color:var(--ink)}
+.demo small{font:700 12px var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--quiet)}.demo span{margin-top:auto;font-weight:700;font-size:14px;padding-top:6px}
+table{width:100%;border-collapse:collapse;font-size:15px;background:var(--card)}
+.tw{border:1px solid var(--line);border-radius:14px;overflow-x:auto;background:var(--card)}
+th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:none}
+th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--quiet);background:var(--card2)}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tw>table{min-width:600px}
+tr.us td{background:#FFF8DB;font-weight:600}
+.yes{color:#0E6A38;font-weight:700}.no{color:#B0301C;font-weight:700}
+.math{font-size:15px;color:var(--ink2)}.math b{color:var(--ink)}
+.chart svg{width:100%;height:auto;display:block}
+.gates{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:900px){.gates{grid-template-columns:1fr 1fr}}@media(max-width:560px){.gates{grid-template-columns:1fr}}
+.gates .box{border-top:6px solid var(--hat)}.gates .when{font:800 20px var(--display);text-transform:uppercase}
+.gates .gate{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);font-size:14px;font-weight:700;color:var(--ink)}
+.uses div{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:10px 0;border-top:1px solid var(--line);font-size:16px}
+.uses div:first-child{border-top:none}.uses i{grid-column:1/-1;height:8px;border-radius:4px;background:var(--hat);display:block}
+.q h3{font-size:20px}.q p{font-size:15px}
+.note{font-size:13px;color:var(--quiet);margin-top:12px;line-height:1.5}
+.srcs{font-size:14px;color:var(--ink2);columns:2;gap:32px}.srcs li{margin:0 0 8px;break-inside:avoid}
+@media(max-width:700px){.srcs{columns:1}}
+@media print{.nav,#foot,.toc,.noprint{display:none!important}body{background:#fff}.sec{break-inside:avoid;padding:18px 0}.box,.tw{break-inside:avoid}a{text-decoration:none}}
+</style>
+</head>
+<body>
+<nav class="nav"><div class="wrap"><a class="brand" href="index.html">Journeyman</a><div class="links" id="links"></div></div></nav>
+<main class="wrap">
+
+<header class="ph">
+  <div class="kicker">Investor brief · December 2026</div>
+  <h1>The permanent record of what's inside every building.</h1>
+  <p class="lead">Every trade on a job adds to one record while they work. When the walls close, the record stays with the building. We sell the tools that build it.</p>
+  <div class="stage"><i></i>Stage: concept, pre-product, pre-revenue</div>
+  <div class="toc noprint"><a href="#problem">Problem</a><a href="#product">Product</a><a href="#today">What exists today</a><a href="#market">Market</a><a href="#model">Model</a><a href="#competition">Competition</a><a href="#plan">Plan and raise</a><a href="#risks">Risks</a><a href="#team">Team</a><a href="#sources">Sources</a></div>
+</header>
+
+<section class="sec" id="problem">
+  <div class="kicker">Problem</div>
+  <h2>Buildings forget how they were built</h2>
+  <p class="sub">Once drywall goes up, nobody knows exactly what's behind it. Crews are short handed and already lose time to finding information.</p>
+  <div class="g3">
+    <div class="box num"><b>35%</b><span>of construction professionals' time goes to looking for information, conflicts and rework</span><small><a href="https://www.autodesk.com/blogs/construction/construction-disconnected-fmi-report/">FMI and PlanGrid, 2018</a></small></div>
+    <div class="box num"><b>$31B</b><span>a year in US rework caused by poor data and miscommunication</span><small><a href="https://www.autodesk.com/blogs/construction/construction-disconnected-fmi-report/">FMI and PlanGrid, 2018</a></small></div>
+    <div class="box num"><b>349,000</b><span>more workers the industry needs in 2026 to keep up</span><small><a href="https://www.nccer.org/newsroom/report-construction-needs-349k-new-workers-in-2026/">Associated Builders and Contractors, 2026</a></small></div>
+  </div>
+</section>
+
+<section class="sec" id="product">
+  <div class="kicker">Product</div>
+  <h2>One record, three ways to feed it</h2>
+  <p class="sub">The record is the product. The hardware builds it with no paperwork.</p>
+  <div class="g3">
+    <div class="box"><h3>Building Genome</h3><p>Every wire, pipe and stud, located and saved before the wall closes. Tap a finished wall and see what's behind it.</p></div>
+    <div class="box"><h3>Site Core</h3><p>One box per job site. Runs the software for every device with no cell signal, and assembles the record.</p></div>
+    <div class="box"><h3>Clip and Tool Link</h3><p>The Clip rides on a work belt and projects marks from the plans. Tool Link makes the crew's own tools report what they did.</p></div>
+  </div>
+  <div class="g4 noprint" style="margin-top:14px">
+    <a class="box demo" href="genome.html"><small>Demo · 3 min</small><h3>Genome</h3><span>Open</span></a>
+    <a class="box demo" href="site.html"><small>Demo · 2 min</small><h3>Job site</h3><span>Open</span></a>
+    <a class="box demo" href="app.html"><small>Demo · 2 min</small><h3>The app</h3><span>Open</span></a>
+    <a class="box demo" href="hardware.html"><small>3D · parts and cost</small><h3>Hardware</h3><span>Open</span></a>
+  </div>
+</section>
+
+<section class="sec" id="today">
+  <div class="kicker">What exists today</div>
+  <h2>Where we really are</h2>
+  <p class="sub">Nothing here has been tested with a paying customer yet.</p>
+  <div class="tw"><table>
+    <tr><th>Item</th><th>Status</th><th>What it proves</th></tr>
+    <tr><td>Interactive demos of the Genome, job site and app</td><td class="yes">Built</td><td>The product idea is clear enough to show a crew</td></tr>
+    <tr><td>Hardware designs with parts lists</td><td class="yes">Designed</td><td>Parts cost is in range. Not yet built or bench tested.</td></tr>
+    <tr><td>Five year model with every assumption editable</td><td class="yes">Built</td><td>What has to be true for the business to work</td></tr>
+    <tr><td>Working software that scans a real wall</td><td class="no">Not yet</td><td>Next milestone</td></tr>
+    <tr><td>A working hardware prototype</td><td class="no">Not yet</td><td>Planned for spring 2027</td></tr>
+    <tr><td>Customer interviews, pilots, revenue</td><td class="no">None yet</td><td>First 15 crew interviews come before any build</td></tr>
+  </table></div>
+</section>
+
+<section class="sec" id="market">
+  <div class="kicker">Market</div>
+  <h2>Sized from the bottom up</h2>
+  <p class="sub">Counts are public data. Prices are planned, not tested.</p>
+  <div class="g3">
+    <div class="box num"><b>5.3M</b><span>people work for US specialty trade contractors: electrical, plumbing, HVAC, drywall and more</span><small><a href="https://www.bls.gov/iag/tgs/iag238.htm">BLS, Oct 2026</a></small></div>
+    <div class="box num"><b>1.49M</b><span>new US homes completed in 2025</span><small><a href="https://fred.stlouisfed.org/series/COMPUTNSA">Census Bureau, via FRED</a></small></div>
+    <div class="box num"><b>818,700</b><span>electricians, with 72,700 openings a year</span><small><a href="https://www.bls.gov/ooh/construction-and-extraction/electricians.htm">BLS</a></small></div>
+  </div>
+  <div class="g2" style="margin-top:14px">
+    <div class="box math"><h3>If every trade worker used it</h3><p>5.28M workers at a blended $39 a month is <b>$2.5B a year</b>. One Site Core per 8 workers at $149 a month adds <b>$1.2B</b>. Ceiling: about <b>$3.6B a year</b> in the US.</p></div>
+    <div class="box math"><h3>What our plan needs</h3><p>Year 5 needs <b>32,000 paid workers</b>. That is <b>0.6%</b> of US specialty trade workers. A Genome record on new homes at an assumed $150 each would be a further <b>$220M a year</b>, not in the model.</p></div>
+  </div>
+</section>
+
+<section class="sec" id="model">
+  <div class="kicker">Business model</div>
+  <h2>Subscription, hardware included</h2>
+  <p class="sub">Change any assumption on the <a href="business.html">Business page</a>.</p>
+  <div class="g3">
+    <div class="box num"><b>$29</b><span>per worker a month, phone app</span></div>
+    <div class="box num"><b>$49</b><span>per worker a month with a Clip</span></div>
+    <div class="box num"><b>$149</b><span>per job site a month for Site Core</span></div>
+  </div>
+  <div class="g2" style="margin-top:14px">
+    <div class="box"><h3>One Clip worker, per month</h3><div class="tw" style="border:none"><table id="unit"></table></div></div>
+    <div class="box chart"><h3>Recurring revenue, year end</h3><div id="chart"></div></div>
+  </div>
+  <div class="tw" style="margin-top:14px"><table id="five"></table></div>
+  <p class="note">Base case assumptions, not a forecast. Worker counts, the share on a Clip, hardware cost and team cost are guesses until pilots. One site per 8 workers.</p>
+</section>
+
+<section class="sec" id="competition">
+  <div class="kicker">Competition</div>
+  <h2>Well funded neighbors, no one on the record</h2>
+  <p class="sub">Money is flowing into this space. We pick a lane others aren't in.</p>
+  <div class="tw"><table>
+    <tr><th>Company</th><th>What they do</th><th>Where we differ</th></tr>
+    <tr><td>NavigateAI</td><td>AI helper for field workers on phones and smart glasses. $25M seed at a reported $225M valuation, May 2026.</td><td>Advice in the moment. No lasting record of the building, no hardware of its own.</td></tr>
+    <tr><td>Ironsite</td><td>Worker worn cameras that report to superintendents</td><td>Built for the boss. We start with the worker and keep the record for the owner.</td></tr>
+    <tr><td>OpenSpace, Buildots</td><td>Photo walks of a site, compared to the schedule</td><td>Pictures of progress. Not a located record of each wire and pipe.</td></tr>
+    <tr><td>Milwaukee One-Key</td><td>Connected tools, including a torque wrench that logs and reports</td><td>One tool brand. Not tied to where in the building the work was done.</td></tr>
+    <tr class="us"><td>Journeyman</td><td>The building's record, built by every trade's own tools</td><td>The record outlives the job and follows the building</td></tr>
+  </table></div>
+  <p class="note">Any of these could add a building record. Our edge would be data from crews' own tools, and being first to make owners ask for the record.</p>
+</section>
+
+<section class="sec" id="plan">
+  <div class="kicker">Plan and raise</div>
+  <h2>Earn the round before asking for it</h2>
+  <p class="sub">We are not raising today. We bootstrap to paid pilots, then raise about $1.5M in fall 2027.</p>
+  <div class="gates">
+    <div class="box"><span class="when">Now to Feb</span><p>Interview 15 crews. Phone app that scans a real wall.</p><p class="gate">Go if 3 of 5 test crews still use it on day 14</p></div>
+    <div class="box"><span class="when">Mar to May</span><p>Start charging. Build 10 Clips and the first Tool Link.</p><p class="gate">Go if 20 people pay</p></div>
+    <div class="box"><span class="when">Jun to Aug</span><p>Paid pilots of Site Core with 3 contractors.</p><p class="gate">Go if a pilot crew asks to keep it</p></div>
+    <div class="box"><span class="when">Fall 2027</span><p>Seed round, about $1.5M.</p><p class="gate">Go if 200 paid seats and pilots renew</p></div>
+  </div>
+  <div class="g2" style="margin-top:14px">
+    <div class="box uses"><h3>Use of a $1.5M seed</h3>
+      <div><span>First production run of Clips and Site Cores</span><b>$500K</b><i style="width:33%"></i></div>
+      <div><span>Three hires: firmware, vision, sales</span><b>$600K</b><i style="width:40%"></i></div>
+      <div><span>Cloud, pilots and certification</span><b>$250K</b><i style="width:17%"></i></div>
+      <div><span>Cushion</span><b>$150K</b><i style="width:10%"></i></div></div>
+    <div class="box dark"><h3>What it buys</h3><p>1,000 paid workers. Clip version 2. Two general contractors buying for whole jobs. Proof that crews renew without discounts.</p><p style="margin-top:12px">The model's peak cash need is <b id="peak" style="color:var(--hat)"></b>. A slower ramp needs more.</p></div>
+  </div>
+</section>
+
+<section class="sec" id="risks">
+  <div class="kicker">Risks</div>
+  <h2>What could kill it</h2>
+  <div class="g2">
+    <div class="box q"><h3>Workers don't use it</h3><p>No use, no record. Tested first: day 14 usage in the phone pilot, before any hardware spend.</p></div>
+    <div class="box q"><h3>Locating things accurately is hard</h3><p>A record that's off by inches is worse than none. Bench tests come first.</p></div>
+    <div class="box q"><h3>Sites restrict cameras</h3><p>Data centers and some builders ban recording. Tool Link needs no camera, which is one reason it's in the plan.</p></div>
+    <div class="box q"><h3>Nobody pays for the record</h3><p>Until owners ask for it, crew time savings must pay for the product.</p></div>
+    <div class="box q"><h3>Hardware eats cash</h3><p>We pay for devices before crews pay us. Hardware ships only on paid plans.</p></div>
+    <div class="box q"><h3>Part time founders</h3><p>Both founders have day jobs today. The seed round is the point where that has to change.</p></div>
+  </div>
+</section>
+
+<section class="sec" id="team">
+  <div class="kicker">Team</div>
+  <h2>Two brothers, two halves of the job</h2>
+  <div class="g2">
+    <div class="box"><h3>Alex Wyant</h3><p>Computer engineer. Hardware, firmware and product.</p></div>
+    <div class="box"><h3>His brother</h3><p>Finance. Pricing, the model, sales and owner conversations.</p></div>
+  </div>
+  <p class="note">Gaps: no one on the team has run a crew, and we need a vision engineer. Both are first hires or advisors.</p>
+</section>
+
+<section class="sec" id="sources">
+  <div class="kicker">Sources</div>
+  <h2>Where the numbers come from</h2>
+  <ol class="srcs">
+    <li><a href="https://www.autodesk.com/blogs/construction/construction-disconnected-fmi-report/">FMI and PlanGrid, Construction Disconnected (2018)</a></li>
+    <li><a href="https://www.nccer.org/newsroom/report-construction-needs-349k-new-workers-in-2026/">Associated Builders and Contractors (2026)</a></li>
+    <li><a href="https://www.bls.gov/iag/tgs/iag238.htm">BLS, Specialty Trade Contractors</a>, October 2026, preliminary</li>
+    <li><a href="https://www.bls.gov/ooh/construction-and-extraction/electricians.htm">BLS, Electricians</a></li>
+    <li><a href="https://fred.stlouisfed.org/series/COMPUTNSA">Census Bureau via FRED</a>, housing units completed</li>
+    <li>NavigateAI funding: company announcement and press coverage, May 2026.</li>
+    <li>Prices, savings and the five year model are our own estimates.</li>
+  </ol>
+</section>
+</main>
+<footer id="foot"></footer>
+<script src="model.js"></script>
+<script src="nav.js"></script>
+<script>
+(function(){
+'use strict';
+const r=JM.run(), m=JM.money, pct=v=>Math.round(v*100)+'%', $=id=>document.getElementById(id), u=r.wearUnit;
+$('unit').innerHTML=[['Price','$'+u.price.toFixed(2)],['Clip, spread over 24 months','-$'+u.hw.toFixed(2)],['Storage and AI','-$'+u.cloud.toFixed(2)],['Payments and support','-$'+u.fees.toFixed(2)],['Left over','$'+u.margin.toFixed(2)+' ('+pct(u.margin/u.price)+')']].map((x,i)=>`<tr${i===4?' class="us"':''}><td>${x[0]}</td><td class="n">${x[1]}</td></tr>`).join('');
+$('five').innerHTML='<tr><th>Year</th><th class="n">Paid workers</th><th class="n">Job sites</th><th class="n">Revenue</th><th class="n">Recurring, year end</th><th class="n">Gross margin</th><th class="n">Profit</th><th class="n">Cash, cumulative</th></tr>'+
+  r.rows.map(x=>`<tr><td>${x.year}</td><td class="n">${x.workers.toLocaleString('en-US')}</td><td class="n">${x.sites.toLocaleString('en-US')}</td><td class="n">${m(x.revenue)}</td><td class="n">${m(x.arr)}</td><td class="n">${pct(x.margin)}</td><td class="n" style="color:${x.ebitda<0?'#B0301C':'inherit'}">${m(x.ebitda)}</td><td class="n" style="color:${x.cash<0?'#B0301C':'inherit'}">${m(x.cash)}</td></tr>`).join('');
+$('peak').textContent=m(r.peakCashNeed);
+const W=520,H=230,p={l:8,r:8,t:26,b:30},max=Math.max(...r.rows.map(x=>x.arr)),bw=(W-p.l-p.r)/r.rows.length;
+$('chart').innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Recurring revenue by year">`+r.rows.map((x,i)=>{const h=Math.max(2,x.arr/max*(H-p.t-p.b)),X=p.l+i*bw+bw*.18,w=bw*.64,Y=H-p.b-h;
+  return `<rect x="${X}" y="${Y}" width="${w}" height="${h}" rx="4" fill="#FFC400"/><text x="${X+w/2}" y="${Y-7}" text-anchor="middle" font-size="14" font-weight="700" fill="#15171A" font-family="Barlow, sans-serif">${m(x.arr)}</text><text x="${X+w/2}" y="${H-9}" text-anchor="middle" font-size="13" fill="#5E656D" font-family="Barlow, sans-serif">${x.year}</text>`;}).join('')+'</svg>';
+})();
+</script>
+</body>
+</html>

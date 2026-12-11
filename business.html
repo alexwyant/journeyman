@@ -64,7 +64,7 @@
   <div class="kicker">Business plan, December 2026</div>
   <h1 style="margin-top:14px;font-size:clamp(40px,6vw,76px)">How Journeyman makes money</h1>
   <p class="lead" style="margin-top:16px">Crews pay per worker each month, plus a fee per job site for Site Core. Hardware is included, not sold. Every number is an assumption until real crews pay, and you can change them in the model.</p>
-  <div class="toc"><a href="#customer">Customer</a><a href="#pricing">Pricing</a><a href="#unit">Unit economics</a><a href="#model">5 year model</a><a href="#gtm">Go to market</a><a href="#moat">Why we win</a><a href="#risks">Risks</a><a href="#funding">Funding</a><a href="#team">Team</a><a href="#names">Names</a></div>
+  <div class="toc"><a href="#customer">Customer</a><a href="#pricing">Pricing</a><a href="#unit">Unit economics</a><a href="#model">5 year model</a><a href="#gtm">Go to market</a><a href="#moat">Why we win</a><a href="#risks">Risks</a><a href="#funding">Funding</a><a href="#team">Team</a></div>
   <div class="summary">
     <div class="card stat"><b id="s-y3">$5.1M</b><span>yearly recurring revenue, year 3 (2029)</span></div>
     <div class="card stat"><b id="s-y5">$30M</b><span>yearly recurring revenue, year 5 (2031)</span></div>
@@ -81,7 +81,7 @@
     <div class="card y"><h3>Benefits: the foreman and the GC</h3><p class="q">Fewer surprises at inspection, a daily report that writes itself, and an as built record of every wall before it closes.</p></div>
   </div>
   <div class="grid g2" style="margin-top:14px">
-    <div class="card"><h3>Room to grow</h3><p class="q">8.37M people work in US construction (<a href="https://www.bls.gov/iag/tgs/iag23.htm">BLS, Nov 2026</a>). If just 1% were on the Clip plan, that is <b id="m-1pct">$99M</b> a year. The year 5 base case needs 32,000 paid workers, well under half a percent.</p></div>
+    <div class="card"><h3>Room to grow</h3><p class="q">8.3M people work in US construction (<a href="https://www.bls.gov/iag/tgs/iag23.htm">BLS, 2026</a>). If just 1% were on the Clip plan, that is <b id="m-1pct">$49M</b> a year. The year 5 base case needs 32,000 paid workers, well under half a percent.</p></div>
     <div class="card"><h3>Why now</h3><p class="q">The industry needs 349,000 more workers this year alone (<a href="https://www.nccer.org/newsroom/report-construction-needs-349k-new-workers-in-2026/">ABC</a>). Data center and factory work is booming. Vision AI is finally cheap and small enough to ride on a work belt.</p></div>
   </div>
 </div></section>
@@ -91,7 +91,7 @@
   <div class="tiers">
     <div class="tier"><h3>Worker</h3><div class="p">$0</div><p class="q">A worker's own record and the plan answers on a phone. Gets crews in the door.</p></div>
     <div class="tier"><h3>Crew, phone</h3><div class="p" id="t-phone">$29<small> /worker/mo</small></div><p class="q">The app for the whole crew: answers from the plans, wall scans, issues and the daily report.</p></div>
-    <div class="tier hot"><h3>Crew, with the Clip</h3><div class="p" id="t-wear">$99<small> /worker/mo</small></div><p class="q">Everything on the phone plan, plus a Clip for each worker. Swaps and repairs included.</p></div>
+    <div class="tier hot"><h3>Crew, with the Clip</h3><div class="p" id="t-wear">$49<small> /worker/mo</small></div><p class="q">Everything on the phone plan, plus a Clip for each worker. Swaps and repairs included.</p></div>
     <div class="tier"><h3>Every job site</h3><div class="p">$149<small> /site/mo</small></div><p class="q">Site Core on loan. Runs everything without cell signal and builds the Building Genome for the owner.</p></div>
   </div>
 </div></section>
@@ -179,16 +179,6 @@
     <div class="card y"><h3>Alex Wyant</h3><p class="q">Computer engineer. Hardware, firmware and product. Builds the hardware, the app and the demos.</p></div>
     <div class="card y"><h3>His brother</h3><p class="q">Finance. Pricing, the model, sales and owner conversations.</p></div>
   </div>
-  <div class="card" style="margin-top:14px"><h3>What we decide together next</h3><ul class="ticks"><li>The name</li><li>Which 15 crews to call first</li><li>Whether $29, $49 and $149 a site feel right to a shop owner</li><li>How much time each of us puts in before pilots</li></ul></div>
-</div></section>
-
-<section id="names"><div class="wrap">
-  <div class="sec-head"><div class="kicker">Names</div><h2>Top five, not trademark checked yet</h2></div>
-  <div class="names">
-    <div class="card"><b>Sightline</b><p class="q">It sees what you see.</p></div>
-    <div class="card"><b>Trueline</b><p class="q">Work that is true to the plan.</p></div>
-    <div class="card"><b>Topout</b><p class="q">The trade word for finishing the structure.</p></div>
-  </div>
 </div></section>
 
 <footer id="foot"></footer>
@@ -230,7 +220,7 @@ function draw(){
   wf($('wf-wear'),r.wearUnit,[['Price',r.wearUnit.price,'#15171A'],['Clip, spread over life',r.wearUnit.hw,'#D23A22'],['Video and AI',r.wearUnit.cloud,'#D23A22'],['Payments and support',r.wearUnit.fees,'#D23A22'],['Left over',r.wearUnit.margin,'#16B862']]);
   wf($('wf-phone'),r.phoneUnit,[['Price',r.phoneUnit.price,'#15171A'],['AI',r.phoneUnit.cloud,'#D23A22'],['Payments and support',r.phoneUnit.fees,'#D23A22'],['Left over',r.phoneUnit.margin,'#16B862']]);
   $('t-phone').innerHTML='$'+K.pp+'<small> /worker/mo</small>';$('t-wear').innerHTML='$'+K.pw+'<small> /worker/mo</small>';
-  $('m-1pct').textContent=m(83700*K.pw*12,0);
+  $('m-1pct').textContent=m(83000*K.pw*12,0);
   $('s-y3').textContent=m(r.rows[2].arr);$('s-y5').textContent=m(last.arr,0);$('s-gm').textContent=pct(last.margin);$('s-cash').textContent=m(r.peakCashNeed);
 }
 const map={scale:'k-scale',wear:'k-wear',pw:'k-pw',pp:'k-pp',uc:'k-uc',cl:'k-cl',ox:'k-ox',mx:'k-mx'};

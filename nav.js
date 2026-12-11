@@ -15,7 +15,8 @@ const PAGES = [
   {f:'demo.html', t:'Projector on a wall', d:'The layout projector, in 3D', demo:1},
   {f:'savings.html', t:'Savings calculator', d:'What a crew gets back, line by line', demo:1},
   {f:'business.html', t:'Business', d:'Pricing, unit economics, five year model', top:1},
-  {f:'plan.html', t:'Plan', d:'The big bet, roadmap and open questions', top:1},
+  {f:'investors.html', t:'Investors', d:'The whole case on one page, with sources', top:1},
+  {f:'plan.html', t:'Plan', d:'Roadmap with go or stop tests'},
 ];
 const here = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
 const cur = PAGES.find(p=>p.f===here);
@@ -42,7 +43,7 @@ if(foot){
   foot.innerHTML = `<div class="wrap fnav">
     ${next?`<a class="fnext" href="${next.f}"><small>Next demo</small><b>${next.t}</b><span>${next.d}</span></a>`:''}
     <div class="fgrid">${PAGES.map(p=>`<a href="${p.f}"${p.f===here?' aria-current="page"':''}><b>${p.t}</b><span>${p.d}</span></a>`).join('')}</div>
-    <p class="fsmall">Journeyman is a working name. Concept stage: figures marked as estimates are not measured yet.</p></div>`;
+    <p class="fsmall">Concept stage. Nothing here is for sale yet, and figures marked as estimates are not measured.</p></div>`;
 }
 const st = document.createElement('style');
 st.textContent = `
