@@ -8,6 +8,14 @@ Updated 2026-12-11. Whoever works on this (a person or their Claude) updates thi
 
 **Cleanup Dec 11 (afternoon):** Home and Products pages rewritten short around Genome, Site Core and the Clip. Hardware models rebuilt to look like real products. Business model now uses the current prices and includes Site Core revenue (year 5: about $23.7M recurring, 82% gross margin, $1.3M peak cash, all assumptions). Plan and Trades pages trimmed.
 
+**Investor pass Dec 11 (later):** New `investors.html`: the whole case on one page with stage stated plainly (concept, no prototype, no customers), bottom up market, model table, competition, raise plan, risks and sources. Every outside number was re-checked at its source; the unverified "81%" stat is gone. Name ideas and open questions were moved off public pages. `tools/check.py` is the bar for "ready" (see the brief). Old `app-demo.html` removed.
+
+**Job site demo rebuilt:** `site.html` is now a real two family house in 3D (the buildingSMART Duplex Apartment model, CC BY 4.0). Stages: framing, rough in, closed up, see through. Tap a wall to see what is in it. Studs, wiring and pipes are sample data placed by rule inside the model's real stud walls; the page says so.
+
+**Not done yet:** deeper hardware models (insides, exploded views). No HVAC in the house demo. The real electrical and plumbing files for the Duplex exist but could not be downloaded here.
+
+**Name ideas (not public):** Sightline, Trueline, Topout and others were listed on the site before; pick one, then check trademark and domain.
+
 **Next:** Show it to your brother and get his read on the numbers. Pick a name. Talk to 2 or 3 electricians about the Clip and the Genome before building hardware.
 
 ## Decisions so far
