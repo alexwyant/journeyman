@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Journeyman · The hard hat that already read the plans</title>
+<meta name="description" content="Journeyman builds tools for trade crews: a hard hat module that answers from the job's plans, projects the layout on the wall, records what goes inside and checks the work.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M8 44c0-14 10-26 24-26s24 12 24 26z' fill='%23FFC400'/%3E%3Crect x='4' y='44' width='56' height='7' rx='3' fill='%23FFC400'/%3E%3Crect x='10' y='56' width='44' height='4' fill='%2316B862'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.hero{padding:clamp(36px,5vw,64px) 0 clamp(48px,6vw,80px)}
+.hero h1{font-size:clamp(38px,4.6vw,68px);line-height:.95}.hero{padding-top:clamp(24px,3.5vw,44px)!important}.hero .wrap{display:grid;grid-template-columns:1fr;gap:clamp(20px,3vw,36px)}.hero-top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end}.hero-top .lead{margin:0 0 18px}
+.hero h1 span{background:linear-gradient(transparent 62%,var(--hat) 62% 92%,transparent 92%)}
+.hero .lead{margin:22px 0 28px}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.live{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#DCE6EE;aspect-ratio:16/8.2;box-shadow:0 24px 60px -30px rgba(21,23,26,.45)}
+.live iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.live .badge{position:absolute;left:12px;top:12px;background:var(--ink);color:#fff;font:700 12px var(--body);letter-spacing:.08em;text-transform:uppercase;padding:6px 10px;border-radius:6px;z-index:2;pointer-events:none}
+.live .badge i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--beam);margin-right:7px;vertical-align:1px}
+.cap{font-size:14px;color:var(--quiet);margin-top:10px}
+@media(max-width:900px){.hero-top{grid-template-columns:1fr;align-items:start}.live{aspect-ratio:4/4.2}}
+.steps5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+@media(max-width:1000px){.steps5{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.steps5{grid-template-columns:1fr}}
+.step{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:8px}
+.step .no{font:800 44px/1 var(--display);color:var(--hat2)}
+.step h3{font-size:22px}
+.step p{font-size:15px;color:var(--ink2)}
+.step a{margin-top:auto;font-weight:700;font-size:14px;text-decoration:none;color:var(--ink);border-bottom:2px solid var(--hat);align-self:flex-start;padding-top:8px}
+.fam{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:980px){.fam{grid-template-columns:1fr 1fr}}@media(max-width:560px){.fam{grid-template-columns:1fr}}
+.fam .card{display:flex;flex-direction:column;gap:10px}
+.fam svg{width:100%;height:120px;background:var(--card2);border-radius:8px}
+.lane td:first-child{font-weight:700}
+.lane .us{background:#FFF8DB}
+.yes{color:#0E6A38;font-weight:700}.no{color:var(--quiet)}
+.bigline{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:900px){.bigline{grid-template-columns:1fr 1fr}}
+.yellow .stat span{color:#3a3000}
+</style>
+</head>
+<body>
+<nav class="nav"><div class="wrap">
+  <a class="brand" href="index.html"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 44c0-14 10-26 24-26s24 12 24 26z" fill="#FFC400"/><rect x="4" y="44" width="56" height="7" rx="3" fill="#FFC400"/><rect x="26" y="24" width="12" height="6" rx="2" fill="#15171A"/><rect x="10" y="56" width="44" height="4" fill="#16B862"/></svg>Journeyman</a>
+  <button class="menu" type="button" aria-expanded="false" aria-controls="links">Menu</button>
+  <div class="links" id="links"><a href="index.html" aria-current="page">Home</a><a href="product.html">Products</a><a href="demo.html">Live demo</a><a href="business.html">Business</a><a class="btn y" href="demo.html" style="min-height:40px;margin-left:8px">Try the hat</a></div>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+  <div class="hero-top">
+    <div>
+      <div class="kicker">Built for the crew, not the office</div>
+      <h1 style="margin-top:16px">The hard hat that already <span>read the plans.</span></h1>
+    </div>
+    <div>
+      <p class="lead">A module that clips on a hard hat. It draws the layout on the wall, answers questions from the job's own drawings, records what goes inside every wall, and checks the work before the inspector does.</p>
+      <div class="cta"><a class="btn y" href="demo.html">Open the full demo</a><a class="btn o" href="business.html">See the business</a></div>
+    </div>
+  </div>
+  <div>
+    <div class="live"><span class="badge"><i></i>Live simulation</span><iframe src="demo.html#layout" title="3D simulation of the Journeyman hard hat projecting a layout on a framed wall"></iframe></div>
+    <p class="cap">Drag across the wall to aim the hat. Drawn to scale; the projector is not built yet.</p>
+  </div>
+</div></header>
+<div class="chalk"></div>
+
+<section class="dark"><div class="wrap">
+  <div class="sec-head"><div class="kicker">The problem</div><h2>More work than hands, and the tools never caught up</h2>
+    <p class="lead">Data centers, factories and housing are all being built at once. The crews doing it still lay out with a tape and a pencil, hunt for answers in a binder or a phone call, and close walls with nothing recorded about what is inside.</p></div>
+  <div class="grid g3">
+    <div class="card stat"><b>8.37M</b><span>people work in US construction</span><p class="src">BLS, November 2026, preliminary. <a href="https://www.bls.gov/iag/tgs/iag23.htm">bls.gov</a></p></div>
+    <div class="card stat"><b>349,000</b><span>more workers the industry needs to hire in 2026 just to keep up</span><p class="src">Associated Builders and Contractors, Jan 2026. <a href="https://www.nccer.org/newsroom/report-construction-needs-349k-new-workers-in-2026/">nccer.org</a></p></div>
+    <div class="card stat"><b>Tape + pencil</b><span>is still how most walls get laid out. The plan lives in a binder, not on the wall where the worker is looking.</span><p class="src">Layout robots and site trackers exist, but they serve the layout team and the office, not the worker on the ladder.</p></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="sec-head"><div class="kicker">What it does</div><h2>One shift, five jobs it takes off your hands</h2></div>
+  <div class="steps5">
+    <div class="step"><span class="no">01</span><h3>Layout</h3><p>Look at the studs and the hat projects every box, height and drill point. No tape, no pencil marks.</p><a href="demo.html#layout">See it</a></div>
+    <div class="step"><span class="no">02</span><h3>Answer</h3><p>"What height for the switches in 204?" It answers out loud from the plans for this job, with the sheet it came from.</p><a href="product.html#brain">How</a></div>
+    <div class="step"><span class="no">03</span><h3>Record</h3><p>Every pipe, cable and stud is captured with its position before the drywall goes up.</p><a href="demo.html#scan">See it</a></div>
+    <div class="step"><span class="no">04</span><h3>Check</h3><p>It compares the work with the drawings and flags the box that is 4 inches low while it is still a 5 minute fix.</p><a href="demo.html#check">See it</a></div>
+    <div class="step"><span class="no">05</span><h3>See through</h3><p>Months later, aim at a finished wall and it shows what is behind it. Find the stud, miss the pipe.</p><a href="demo.html#xray">See it</a></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="sec-head"><div class="kicker">The product family</div><h2>One brain. Every tool feeds it.</h2>
+    <p class="lead">The hard hat is the first tool, not the only one. Each product shares the same vision core and writes to one record of the job, so the next tool is faster to build than the last.</p></div>
+  <div class="fam">
+    <div class="card y"><svg viewBox="0 0 200 120" aria-hidden="true"><path d="M40 86c0-30 26-52 60-52s60 22 60 52z" fill="#FFC400"/><rect x="28" y="84" width="144" height="10" rx="5" fill="#F2B600"/><rect x="82" y="54" width="36" height="16" rx="4" fill="#15171A"/><circle cx="108" cy="62" r="4" fill="#16B862"/></svg><span class="tag next">Building first</span><h3>Crown</h3><p class="q">The hard hat module. Camera, depth sensor, projector, mics and speakers.</p></div>
+    <div class="card"><svg viewBox="0 0 200 120" aria-hidden="true"><rect x="0" y="0" width="200" height="120" fill="#EDE7DA"/><g stroke="#C9A870" stroke-width="8"><line x1="30" y1="10" x2="30" y2="110"/><line x1="80" y1="10" x2="80" y2="110"/><line x1="130" y1="10" x2="130" y2="110"/><line x1="180" y1="10" x2="180" y2="110"/></g><g stroke="#16B862" stroke-width="3" fill="none"><rect x="48" y="66" width="14" height="22"/><rect x="146" y="66" width="14" height="22"/><path d="M0 77h200" stroke-dasharray="10 7"/></g></svg><span class="tag later">Year 2</span><h3>Beam</h3><p class="q">A wider projector on a tripod for a whole room of layout at once.</p></div>
+    <div class="card"><svg viewBox="0 0 200 120" aria-hidden="true"><rect x="40" y="30" width="120" height="60" rx="8" fill="#15171A"/><rect x="56" y="44" width="88" height="32" rx="4" fill="#FFC400"/><text x="100" y="66" font-family="Barlow Condensed" font-weight="800" font-size="18" text-anchor="middle" fill="#15171A">B3 · 18 IN</text></svg><span class="tag later">Year 2</span><h3>Pins</h3><p class="q">Tags on materials and boxes, so the job knows what went where.</p></div>
+    <div class="card"><svg viewBox="0 0 200 120" aria-hidden="true"><rect x="62" y="10" width="76" height="100" rx="12" fill="#15171A"/><rect x="70" y="22" width="60" height="76" rx="4" fill="#F6F4EF"/><rect x="76" y="30" width="48" height="6" fill="#FFC400"/><rect x="76" y="42" width="40" height="4" fill="#C9CDD2"/><rect x="76" y="50" width="44" height="4" fill="#C9CDD2"/><rect x="76" y="64" width="48" height="24" rx="3" fill="#E4F5EB"/></svg><span class="tag built">Working draft</span><h3>Site Brain</h3><p class="q">The app for worker and foreman. Plans, answers, issues, daily report, sign off.</p></div>
+  </div>
+  <p style="margin-top:22px"><a class="btn o" href="product.html">See every product and what is built</a></p>
+</div></section>
+
+<section><div class="wrap">
+  <div class="sec-head"><div class="kicker">Where we fit</div><h2>Others watch the crew. We work for the crew.</h2>
+    <p class="lead">Well funded companies already sell cameras and AI to construction. They report to the boss, or they run on someone else's glasses. Our lane is hardware we own, that helps the worker in the moment.</p></div>
+  <div class="tscroll"><table class="t lane">
+    <tr><th>Company</th><th>What they sell</th><th>Who it serves</th><th>Own hardware</th><th>Puts the plan on the wall</th></tr>
+    <tr class="us"><td>Journeyman</td><td>Hard hat module plus app</td><td>The worker first, foreman on top</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+    <tr><td>NavigateAI</td><td>AI helper on phones and Meta glasses</td><td>Workers</td><td class="no">No</td><td class="no">No</td></tr>
+    <tr><td>Ironsite</td><td>Cameras on hard hats, overnight reports</td><td>Superintendents</td><td class="yes">Yes</td><td class="no">No</td></tr>
+    <tr><td>OpenSpace, Buildots</td><td>Site capture and progress tracking</td><td>GC and owner</td><td class="no">No</td><td class="no">No</td></tr>
+    <tr><td>HP SitePrint</td><td>Layout robot that prints on the floor</td><td>Layout teams</td><td class="yes">Yes</td><td class="no">Floor only</td></tr>
+  </table></div>
+  <p class="src">Based on public product pages and funding news checked in December 2026.</p>
+</div></section>
+
+<section class="yellow"><div class="wrap">
+  <div class="sec-head"><div class="kicker">The business in one look</div><h2>Software margins on hardware we lend out</h2>
+    <p class="lead" style="color:#2a2400">Crews pay monthly per worker. The hat is on loan, so a crew can start without buying hardware, and we keep every unit improving with the software.</p></div>
+  <div class="bigline">
+    <div class="stat"><b>$29</b><span>per worker per month on the phone plan</span></div>
+    <div class="stat"><b>$99</b><span>per worker per month with the hat on loan</span></div>
+    <div class="stat"><b id="h-arr">$30M</b><span>yearly recurring revenue in year 5, base case</span></div>
+    <div class="stat"><b id="h-cash">$1.2M</b><span>most cash needed before it pays for itself</span></div>
+  </div>
+  <p style="margin-top:26px"><a class="btn" href="business.html">Open the full business plan and model</a></p>
+</div></section>
+
+<section class="tight"><div class="wrap" style="display:grid;gap:18px;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:center">
+  <div><div class="kicker">Next 60 days</div><h2 style="margin-top:10px">Prove it with real crews before we build a single custom hat</h2></div>
+  <ul class="ticks" style="font-size:17px"><li>Talk to 15 trade crews: electrical, plumbing, HVAC</li><li>Version 0 on a phone and a $187 prototype clip</li><li>5 pilot crews, two weeks each</li><li>Go, change or stop: at least 3 of 5 crews still using it on day 14</li></ul>
+</div></section>
+
+<footer><div class="wrap"><span>Journeyman is a working name. Founders: Alex Wyant (hardware, firmware, product) and his brother (pricing, sales, owner conversations).</span><span>Concept stage. Figures marked as estimates are not measured yet.</span></div></footer>
+<script src="model.js"></script>
+<script>
+document.querySelector('.menu').addEventListener('click',e=>{const l=document.getElementById('links');const o=l.classList.toggle('open');e.currentTarget.setAttribute('aria-expanded',o);});
+try{const r=JM.run();document.getElementById('h-arr').textContent=JM.money(r.rows[4].arr,0);document.getElementById('h-cash').textContent=JM.money(r.peakCashNeed);}catch(e){}
+</script>
+</body>
+</html>

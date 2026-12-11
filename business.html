@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Journeyman · Business plan and model</title>
+<meta name="description" content="The Journeyman business plan: customers, pricing, unit economics, a five year model you can change, go to market, risks, funding and team.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M8 44c0-14 10-26 24-26s24 12 24 26z' fill='%23FFC400'/%3E%3Crect x='4' y='44' width='56' height='7' rx='3' fill='%23FFC400'/%3E%3Crect x='10' y='56' width='44' height='4' fill='%2316B862'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.ph{padding:clamp(40px,6vw,72px) 0 34px;border-bottom:1px solid var(--line)}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.toc a{text-decoration:none;font-weight:600;font-size:14px;padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
+.summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:28px}
+@media(max-width:900px){.summary{grid-template-columns:1fr 1fr}}
+.tiers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:980px){.tiers{grid-template-columns:1fr 1fr}}@media(max-width:560px){.tiers{grid-template-columns:1fr}}
+.tier{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px;display:flex;flex-direction:column;gap:8px}
+.tier.hot{border:2px solid var(--ink);box-shadow:inset 0 6px 0 var(--hat)}
+.tier .p{font:800 46px/1 var(--display)}.tier .p small{font:600 15px var(--body);color:var(--quiet)}
+.unit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:760px){.unit{grid-template-columns:1fr}}
+.wf{display:grid;gap:6px;margin-top:12px}
+.wf div{display:grid;grid-template-columns:150px 1fr 70px;gap:10px;align-items:center;font-size:14.5px}
+.wf i{height:16px;border-radius:3px;display:block}
+.wf span:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.model{display:grid;grid-template-columns:320px minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:980px){.model{grid-template-columns:1fr}}
+.knobs{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;display:grid;gap:14px;position:sticky;top:84px}
+@media(max-width:980px){.knobs{position:static}}
+.knobs label{display:grid;gap:4px;font-size:14px;font-weight:600}
+.knobs label span{display:flex;justify-content:space-between}.knobs label output{font-variant-numeric:tabular-nums;color:var(--ink)}
+.knobs input[type=range]{width:100%;accent-color:var(--ink)}
+.knobs small{color:var(--quiet);font-weight:400}
+.knobs button{min-height:40px;border-radius:8px;border:1px solid var(--line);background:var(--card2);font:600 14px var(--body);cursor:pointer}
+.out{display:grid;gap:14px}
+.kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:700px){.kp{grid-template-columns:1fr 1fr}}
+.kp div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+.kp b{display:block;font:800 30px/1 var(--display)}.kp span{font-size:13px;color:var(--ink2)}
+.chart{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.chart svg{width:100%;height:auto;display:block}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--ink2);margin-bottom:6px;flex-wrap:wrap}.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.risk td:first-child{font-weight:700;width:24%}
+.names{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+@media(max-width:900px){.names{grid-template-columns:1fr 1fr}}
+.names .card b{font:800 30px var(--display);text-transform:uppercase;display:block}
+.names .card.pick{border:2px solid var(--ink);box-shadow:inset 0 6px 0 var(--hat)}
+.uses{display:grid;gap:8px;margin-top:10px}
+.uses div{display:grid;grid-template-columns:1fr auto;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.uses i{grid-column:1/-1;height:8px;background:var(--hat);border-radius:4px;display:block}
+</style>
+</head>
+<body>
+<nav class="nav"><div class="wrap">
+  <a class="brand" href="index.html"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 44c0-14 10-26 24-26s24 12 24 26z" fill="#FFC400"/><rect x="4" y="44" width="56" height="7" rx="3" fill="#FFC400"/><rect x="26" y="24" width="12" height="6" rx="2" fill="#15171A"/><rect x="10" y="56" width="44" height="4" fill="#16B862"/></svg>Journeyman</a>
+  <button class="menu" type="button" aria-expanded="false" aria-controls="links">Menu</button>
+  <div class="links" id="links"><a href="index.html">Home</a><a href="product.html">Products</a><a href="demo.html">Live demo</a><a href="business.html" aria-current="page">Business</a><a class="btn y" href="demo.html" style="min-height:40px;margin-left:8px">Try the hat</a></div>
+</div></nav>
+
+<header class="ph"><div class="wrap">
+  <div class="kicker">Business plan, December 2026</div>
+  <h1 style="margin-top:14px;font-size:clamp(40px,6vw,76px)">How Journeyman makes money</h1>
+  <p class="lead" style="margin-top:16px">Crews pay a monthly fee per worker. The hard hat module is lent, not sold, so starting is cheap for the crew and every unit keeps getting better with the software. Every number below is an assumption until real crews pay, and you can change them in the model.</p>
+  <div class="toc"><a href="#customer">Customer</a><a href="#pricing">Pricing</a><a href="#unit">Unit economics</a><a href="#model">5 year model</a><a href="#gtm">Go to market</a><a href="#moat">Why we win</a><a href="#risks">Risks</a><a href="#funding">Funding</a><a href="#team">Team</a><a href="#names">Names</a></div>
+  <div class="summary">
+    <div class="card stat"><b id="s-y3">$5.1M</b><span>yearly recurring revenue, year 3 (2029)</span></div>
+    <div class="card stat"><b id="s-y5">$30M</b><span>yearly recurring revenue, year 5 (2031)</span></div>
+    <div class="card stat"><b id="s-gm">79%</b><span>gross margin with the hat included</span></div>
+    <div class="card stat"><b id="s-cash">$1.2M</b><span>most cash needed before it pays for itself</span></div>
+  </div>
+</div></header>
+
+<section id="customer"><div class="wrap">
+  <div class="sec-head"><div class="kicker">Customer</div><h2>Who pays, who uses it, who is glad it exists</h2></div>
+  <div class="grid g3">
+    <div class="card y"><h3>Pays: the subcontractor owner</h3><p class="q">Electrical, plumbing and HVAC shops with 5 to 50 workers. They lose money on rework, slow layout and callbacks, and they cannot hire fast enough.</p></div>
+    <div class="card y"><h3>Uses: the worker</h3><p class="q">Gets answers without stopping, layout on the wall, and a record of their own work. If they do not like wearing it, nothing else matters.</p></div>
+    <div class="card y"><h3>Benefits: the foreman and the GC</h3><p class="q">Fewer surprises at inspection, a daily report that writes itself, and an as built record of every wall before it closes.</p></div>
+  </div>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card"><h3>Room to grow</h3><p class="q">8.37M people work in US construction (<a href="https://www.bls.gov/iag/tgs/iag23.htm">BLS, Nov 2026</a>). If just 1% wore the hat plan, that is <b id="m-1pct">$99M</b> a year. The year 5 base case needs 32,000 paid workers, well under half a percent.</p></div>
+    <div class="card"><h3>Why now</h3><p class="q">The industry needs 349,000 more workers this year alone (<a href="https://www.nccer.org/newsroom/report-construction-needs-349k-new-workers-in-2026/">ABC</a>). Data center and factory work is booming. Vision AI is finally cheap and small enough to ride on a hat.</p></div>
+  </div>
+</div></section>
+
+<section id="pricing"><div class="wrap">
+  <div class="sec-head"><div class="kicker">Pricing</div><h2>Start free, pay per worker, the hat comes on loan</h2></div>
+  <div class="tiers">
+    <div class="tier"><h3>Worker</h3><div class="p">$0</div><p class="q">A worker's own record and the plan answers on a phone. Gets crews in the door.</p></div>
+    <div class="tier"><h3>Crew, phone</h3><div class="p" id="t-phone">$29<small> /worker/mo</small></div><p class="q">Site Brain for the whole crew: answers, photo checks, issues, daily report, Look to Bid.</p></div>
+    <div class="tier hot"><h3>Crew, with the hat</h3><div class="p" id="t-wear">$99<small> /worker/mo</small></div><p class="q">Everything on the phone plan, plus the Crown module on loan, swaps and repairs included.</p></div>
+    <div class="tier"><h3>General contractor</h3><div class="p" style="font-size:36px">Custom</div><p class="q">Every trade on a job in one record, as built handover to the owner, site rules for cameras.</p></div>
+  </div>
+</div></section>
+
+<section id="unit"><div class="wrap">
+  <div class="sec-head"><div class="kicker">Unit economics</div><h2>Where each monthly dollar goes</h2><p class="lead">The hat is the expensive part, so its cost is spread over the months it lasts in the field.</p></div>
+  <div class="unit">
+    <div class="card"><h3>One worker, with the hat</h3><div class="wf" id="wf-wear"></div></div>
+    <div class="card"><h3>One worker, phone only</h3><div class="wf" id="wf-phone"></div></div>
+  </div>
+</div></section>
+
+<section id="model"><div class="wrap">
+  <div class="sec-head"><div class="kicker">Five year model</div><h2>Change any number and watch the business move</h2><p class="lead">The defaults are our base case. Drag a slider to test a worse or better world.</p></div>
+  <div class="model">
+    <div class="knobs" id="knobs">
+      <label><span>Paid workers in year 5 <output id="o-scale"></output></span><input type="range" id="k-scale" min="0.25" max="2" step="0.05" value="1"><small>Scales every year's ramp together</small></label>
+      <label><span>Share on the hat <output id="o-wear"></output></span><input type="range" id="k-wear" min="0" max="1" step="0.05" value="0.7"><small>By year 5, the rest are on the phone plan</small></label>
+      <label><span>Hat plan price <output id="o-pw"></output></span><input type="range" id="k-pw" min="49" max="199" step="5" value="99"></label>
+      <label><span>Phone plan price <output id="o-pp"></output></span><input type="range" id="k-pp" min="9" max="59" step="1" value="29"></label>
+      <label><span>Cost to build one hat <output id="o-uc"></output></span><input type="range" id="k-uc" min="120" max="600" step="10" value="220"></label>
+      <label><span>Video and AI per hat worker <output id="o-cl"></output></span><input type="range" id="k-cl" min="2" max="30" step="1" value="7"><small>About 300 GB of video per worker each month</small></label>
+      <label><span>Team and running costs <output id="o-ox"></output></span><input type="range" id="k-ox" min="0.5" max="2" step="0.05" value="1"><small>Times the base hiring plan</small></label>
+      <label><span>Value as a multiple of revenue <output id="o-mx"></output></span><input type="range" id="k-mx" min="2" max="12" step="0.5" value="5"></label>
+      <button type="button" id="k-reset">Back to the base case</button>
+    </div>
+    <div class="out">
+      <div class="kp"><div><b id="r-arr">-</b><span>recurring revenue, 2031</span></div><div><b id="r-gm">-</b><span>gross margin, 2031</span></div><div><b id="r-cash">-</b><span>peak cash needed</span></div><div><b id="r-val">-</b><span>company value, 2031</span></div></div>
+      <div class="chart"><div class="legend"><span><i style="background:var(--hat)"></i>Recurring revenue</span><span><i style="background:var(--ink)"></i>Profit before tax and depreciation</span><span><i style="background:var(--beam)"></i>$30M goal</span></div><div id="chart"></div></div>
+      <div class="tscroll"><table class="t" id="tbl"></table></div>
+      <p class="src">Year 1 is 2027. Revenue in a year uses the average number of workers that year; recurring revenue is the run rate at year end. Hats are paid for when built, and replaced every 24 months. Company value is recurring revenue times the multiple.</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="gtm"><div class="wrap">
+  <div class="sec-head"><div class="kicker">Go to market</div><h2>Win one crew, then the whole job</h2></div>
+  <div class="grid g4">
+    <div class="card"><h3>1. Crews we can reach</h3><p class="q">Electrical, plumbing and HVAC shops near us. Supply houses and union halls are where owners already gather.</p></div>
+    <div class="card"><h3>2. Phone first</h3><p class="q">Free worker app and Look to Bid bring in users and video data before the hat ships.</p></div>
+    <div class="card"><h3>3. Hat for the best crews</h3><p class="q">Pilot crews upgrade to the hat plan. The foreman sees fewer problems at inspection and asks for more.</p></div>
+    <div class="card"><h3>4. Up to the GC</h3><p class="q">Once two or three trades on a job use it, the GC buys it for the whole job and the owner gets the record.</p></div>
+  </div>
+</div></section>
+
+<section id="moat" class="dark"><div class="wrap">
+  <div class="sec-head"><div class="kicker">Why we win</div><h2>The hardware is the door. The record is the moat.</h2></div>
+  <div class="grid g3">
+    <div class="card"><h3>We own the stack</h3><p>Hat, firmware, app and the job record. No paying a glasses maker for every worker, and better margins than software on someone else's device.</p></div>
+    <div class="card"><h3>Data nobody else has</h3><p>Full shifts of first person video tied to the plans and to what was actually built. That trains vision that one day measures without a tape.</p></div>
+    <div class="card"><h3>It gets better by itself</h3><p>Every software update makes every hat in the field smarter. Crews pay the same and get more each month.</p></div>
+  </div>
+</div></section>
+
+<section id="risks"><div class="wrap">
+  <div class="sec-head"><div class="kicker">Risks</div><h2>What could kill it, and how we find out early</h2></div>
+  <div class="tscroll"><table class="t risk">
+    <tr><th>Risk</th><th>Why it matters</th><th>How we test it</th></tr>
+    <tr><td>Workers stop wearing it</td><td>No wear, no data, no value</td><td>Day 14 usage in the phone and hat pilots. Need 3 of 5 crews still using it.</td></tr>
+    <tr><td>Quarter inch tracking</td><td>Layout on the wall is only useful if it lands in the right spot</td><td>Bench test of the depth sensor and motion sensor on prototype 2 before promising layout.</td></tr>
+    <tr><td>Sites ban cameras</td><td>Data centers and some GCs restrict recording</td><td>Ask in every interview. Build camera free zones and an audio only mode.</td></tr>
+    <tr><td>Recording consent laws</td><td>Some states need everyone's consent for audio</td><td>Lawyer review before pilots. Recording light and off switch on every unit.</td></tr>
+    <tr><td>Video storage cost</td><td>About 300 GB per worker each month</td><td>Keep only what matters on the server. The model includes it, and the slider shows the effect.</td></tr>
+    <tr><td>Hardware ties up cash</td><td>We pay for hats before crews pay us</td><td>Lend hats only on the paid plan with a contract. The model shows peak cash need.</td></tr>
+    <tr><td>Selling takes daytime calls</td><td>Alex has a day job</td><td>His brother owns sales and owner conversations. Phone first lets crews sign up on their own.</td></tr>
+  </table></div>
+</div></section>
+
+<section id="funding"><div class="wrap">
+  <div class="sec-head"><div class="kicker">Funding</div><h2>Bootstrap to proof, then raise about $1.5M</h2><p class="lead">The 60 day test and the first 10 hats cost a few thousand dollars. We raise only after paid pilots renew.</p></div>
+  <div class="grid g2">
+    <div class="card"><h3>Seed, fall 2027, about $1.5M</h3><div class="uses">
+      <div><span>First production run of hats</span><b>$500K</b><i style="width:33%"></i></div>
+      <div><span>Three hires: firmware, vision, sales</span><b>$600K</b><i style="width:40%"></i></div>
+      <div><span>Cloud, pilots and certification</span><b>$250K</b><i style="width:17%"></i></div>
+      <div><span>Cushion</span><b>$150K</b><i style="width:10%"></i></div>
+    </div></div>
+    <div class="card"><h3>Milestones it buys</h3><ul class="ticks"><li>1,000 paid workers on the hat plan</li><li>Hat version 2 with the projector and depth sensor</li><li>Two general contractors buying it for whole jobs</li><li>Proof that renewal holds without discounts</li></ul></div>
+  </div>
+</div></section>
+
+<section id="team"><div class="wrap">
+  <div class="sec-head"><div class="kicker">Team</div><h2>Two brothers, two halves of the job</h2></div>
+  <div class="grid g2">
+    <div class="card y"><h3>Alex Wyant</h3><p class="q">Computer engineer. Hardware, firmware and product. Builds the hat, the app and the demos.</p></div>
+    <div class="card y"><h3>His brother</h3><p class="q">Finance. Pricing, the model, sales and owner conversations.</p></div>
+  </div>
+  <div class="card" style="margin-top:14px"><h3>What we decide together next</h3><ul class="ticks"><li>The name</li><li>Which 15 crews to call first</li><li>Whether $29 and $99 feel right to a shop owner</li><li>How much time each of us puts in before pilots</li></ul></div>
+</div></section>
+
+<section id="names"><div class="wrap">
+  <div class="sec-head"><div class="kicker">Names</div><h2>Top five, not trademark checked yet</h2></div>
+  <div class="names">
+    <div class="card pick"><b>Chalkline</b><p class="q">The hat replaces the chalk line, and every trade knows the word. Our pick.</p></div>
+    <div class="card"><b>Sightline</b><p class="q">It sees what you see.</p></div>
+    <div class="card"><b>Trueline</b><p class="q">Work that is true to the plan.</p></div>
+    <div class="card"><b>Brim</b><p class="q">Short, and it sits right on the hat.</p></div>
+    <div class="card"><b>Topout</b><p class="q">The trade word for finishing the structure.</p></div>
+  </div>
+</div></section>
+
+<footer><div class="wrap"><span>Journeyman, working name. Concept stage, December 2026.</span><span>Every number on this page is an assumption until crews pay.</span></div></footer>
+<script src="model.js"></script>
+<script>
+(function(){
+'use strict';
+document.querySelector('.menu').addEventListener('click',e=>{const l=document.getElementById('links');const o=l.classList.toggle('open');e.currentTarget.setAttribute('aria-expanded',o);});
+const $=id=>document.getElementById(id), D=JM.DEFAULTS, m=JM.money;
+const pct=v=>Math.round(v*100)+'%';
+const K={scale:1,wear:D.wearShare[4],pw:D.priceWear,pp:D.pricePhone,uc:D.unitCost,cl:D.cloudWear,ox:1,mx:D.exitMultiple};
+function args(){
+  const w=D.wearShare.map(s=>Math.min(1,s*K.wear/D.wearShare[4]));
+  return {workers:D.workers.map(x=>Math.round(x*K.scale)),wearShare:w,priceWear:K.pw,pricePhone:K.pp,unitCost:K.uc,cloudWear:K.cl,opex:D.opex.map(x=>x*K.ox),exitMultiple:K.mx};
+}
+function wf(el,u,rows){const max=u.price;el.innerHTML=rows.map(([l,v,c])=>`<div><span>${l}</span><i style="width:${Math.max(2,v/max*100)}%;background:${c}"></i><span>$${v.toFixed(2)}</span></div>`).join('');}
+function chart(rows){
+  const nar=$('chart').clientWidth<560,W=nar?400:760,H=nar?300:300,p={l:nar?44:56,r:8,t:12,b:34},max=Math.max(32e6,...rows.map(r=>r.arr)),min=Math.min(0,...rows.map(r=>r.ebitda));
+  const y=v=>p.t+(max-v)/(max-min)*(H-p.t-p.b),bw=(W-p.l-p.r)/rows.length;
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Recurring revenue and profit by year">`;
+  [0,10e6,20e6,30e6].concat(max>40e6?[Math.round(max/2/1e7)*1e7]:[]).forEach(v=>{if(v>max)return;s+=`<line x1="${p.l}" x2="${W-p.r}" y1="${y(v)}" y2="${y(v)}" stroke="#E2DED4"/><text x="${p.l-8}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="#5E656D">${m(v,0)}</text>`;});
+  s+=`<line x1="${p.l}" x2="${W-p.r}" y1="${y(30e6)}" y2="${y(30e6)}" stroke="#16B862" stroke-width="2" stroke-dasharray="8 6"/>`;
+  rows.forEach((r,i)=>{const x=p.l+i*bw+bw*.14,w=bw*.34;
+    s+=`<rect x="${x}" y="${y(r.arr)}" width="${w}" height="${Math.max(1,y(0)-y(r.arr))}" fill="#FFC400" rx="3"><title>${r.year} revenue ${m(r.arr)}</title></rect>`;
+    const e=r.ebitda;s+=`<rect x="${x+w+4}" y="${e>=0?y(e):y(0)}" width="${w}" height="${Math.max(1,Math.abs(y(e)-y(0)))}" fill="${e>=0?'#15171A':'#D23A22'}" rx="3"><title>${r.year} profit ${m(e)}</title></rect>`;
+    s+=`<text x="${p.l+i*bw+bw/2}" y="${H-12}" text-anchor="middle" font-size="13" font-weight="600" fill="#15171A">${r.year}</text>`;
+    s+=`<text x="${x+w/2}" y="${y(r.arr)-6}" text-anchor="middle" font-size="${nar?11:12}" font-weight="700" fill="#15171A">${m(r.arr,0)}</text>`;});
+  s+=`<line x1="${p.l}" x2="${W-p.r}" y1="${y(0)}" y2="${y(0)}" stroke="#15171A"/>`;
+  $('chart').innerHTML=s+'</svg>';
+}
+function draw(){
+  const r=JM.run(args()), last=r.rows[4];
+  $('o-scale').textContent=Math.round(D.workers[4]*K.scale).toLocaleString('en-US');$('o-wear').textContent=pct(K.wear);$('o-pw').textContent='$'+K.pw;$('o-pp').textContent='$'+K.pp;$('o-uc').textContent='$'+K.uc;$('o-cl').textContent='$'+K.cl;$('o-ox').textContent=K.ox.toFixed(2)+'x';$('o-mx').textContent=K.mx+'x';
+  $('r-arr').textContent=m(last.arr);$('r-gm').textContent=pct(last.margin);$('r-cash').textContent=m(r.peakCashNeed);$('r-val').textContent=m(last.value);
+  const goal=r.rows.find(x=>x.value>=30e6);
+  $('tbl').innerHTML='<tr><th>Year</th><th class="n">Paid workers</th><th class="n">On the hat</th><th class="n">Revenue</th><th class="n">Recurring, year end</th><th class="n">Gross margin</th><th class="n">Team and running</th><th class="n">Profit</th><th class="n">Hats built</th><th class="n">Cash, cumulative</th><th class="n">Value</th></tr>'+
+    r.rows.map(x=>`<tr${goal===x?' class="total"':''}><td>${x.year}</td><td class="n">${x.workers.toLocaleString('en-US')}</td><td class="n">${x.wearers.toLocaleString('en-US')}</td><td class="n">${m(x.revenue)}</td><td class="n">${m(x.arr)}</td><td class="n">${pct(x.margin)}</td><td class="n">${m(x.opex)}</td><td class="n">${m(x.ebitda)}</td><td class="n">${x.unitsBuilt.toLocaleString('en-US')}</td><td class="n">${m(x.cash)}</td><td class="n">${m(x.value)}</td></tr>`).join('');
+  chart(r.rows);
+  wf($('wf-wear'),r.wearUnit,[['Price',r.wearUnit.price,'#15171A'],['Hat, spread over life',r.wearUnit.hw,'#D23A22'],['Video and AI',r.wearUnit.cloud,'#D23A22'],['Payments and support',r.wearUnit.fees,'#D23A22'],['Left over',r.wearUnit.margin,'#16B862']]);
+  wf($('wf-phone'),r.phoneUnit,[['Price',r.phoneUnit.price,'#15171A'],['AI',r.phoneUnit.cloud,'#D23A22'],['Payments and support',r.phoneUnit.fees,'#D23A22'],['Left over',r.phoneUnit.margin,'#16B862']]);
+  $('t-phone').innerHTML='$'+K.pp+'<small> /worker/mo</small>';$('t-wear').innerHTML='$'+K.pw+'<small> /worker/mo</small>';
+  $('m-1pct').textContent=m(83700*K.pw*12,0);
+  $('s-y3').textContent=m(r.rows[2].arr);$('s-y5').textContent=m(last.arr,0);$('s-gm').textContent=pct(last.margin);$('s-cash').textContent=m(r.peakCashNeed);
+}
+const map={scale:'k-scale',wear:'k-wear',pw:'k-pw',pp:'k-pp',uc:'k-uc',cl:'k-cl',ox:'k-ox',mx:'k-mx'};
+const base=Object.assign({},K);
+Object.entries(map).forEach(([k,id])=>{$(id).addEventListener('input',e=>{K[k]=+e.target.value;draw();});});
+let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(draw,150);});
+$('k-reset').addEventListener('click',()=>{Object.assign(K,base);Object.entries(map).forEach(([k,id])=>{$(id).value=K[k];});draw();});
+draw();
+})();
+</script>
+</body>
+</html>
