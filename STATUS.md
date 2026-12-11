@@ -1,6 +1,6 @@
 # Where we are
 
-Updated 2026-12-11. Whoever works on this (a person or their Claude) updates this file at the end of every session.
+Updated 2026-12-11. Whoever works on this (a person or their AI helper) updates this file at the end of every session.
 
 **Where it stands:** Ready to show. Demos page walks through five demos in order (Genome, live job site, app, projector, savings calculator). Hardware page has 3D models and parts lists for the Clip, Crown, Tester Link, Site Core and Room Harness. Every page shares one menu and a footer that links to every page.
 

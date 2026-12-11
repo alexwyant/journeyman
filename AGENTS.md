@@ -1,6 +1,6 @@
 # Working on this repo
 
-Alex and his brother are building this together, each with their own Claude. This file is the shared brief, so either Claude can pick up where the other left off.
+Alex and his brother are building this together, each with their own AI helper. This file is the shared brief, so either helper can pick up where the other left off.
 
 - Read `STATUS.md` first. Update it at the end of every session: what changed, what's next, any decision made. Keep it short.
 - The site is plain HTML, CSS and JavaScript. No build step. It publishes from `main` to GitHub Pages, so anything pushed to `main` is public. Business numbers on the pages are public too.

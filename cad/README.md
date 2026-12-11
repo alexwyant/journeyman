@@ -1,6 +1,6 @@
 # CAD
 
-Real CAD for the hardware, written as scripts so either of us (or either Claude) can change a number and rebuild.
+Real CAD for the hardware, written as scripts so either of us (or an AI helper) can change a number and rebuild.
 
 - `clip.py` builds the Clip enclosure: body, back plate and belt clip.
 - `crown.py` builds the Crown: a pod that clips on the front brim of a hard hat, plus its lid.

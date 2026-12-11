@@ -4,7 +4,7 @@ Tools for trade crews. The first product is **Crown**, a module that clips on a 
 
 Working name. New name still to pick.
 
-**Working on it with Claude?** Read `AGENTS.md`, then `STATUS.md`.
+**Working on it with an AI helper?** Have it read `AGENTS.md`, then `STATUS.md`.
 
 ## The site
 
