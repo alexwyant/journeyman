@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hardware in 3D · parts and costs</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M8 44c0-14 10-26 24-26s24 12 24 26z' fill='%23FFC400'/%3E%3Crect x='4' y='44' width='56' height='7' rx='3' fill='%23FFC400'/%3E%3Crect x='10' y='56' width='44' height='4' fill='%2316B862'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.ph{padding:clamp(24px,3.5vw,44px) 0 18px}
+.ph h1{font-size:clamp(36px,4.6vw,62px)}
+.picker{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.picker button{font:700 15px var(--body);padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;color:var(--ink)}
+.picker button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.picker small{display:block;font-weight:500;font-size:12px;opacity:.7}
+.stage{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:960px){.stage{grid-template-columns:1fr}}
+.view{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:radial-gradient(ellipse at 50% 35%,#f4f3ef,#d9d6cd);aspect-ratio:4/3;touch-action:none}
+.view canvas{display:block;width:100%;height:100%;cursor:grab}
+.tools{position:absolute;left:12px;bottom:12px;display:flex;gap:8px;flex-wrap:wrap}
+.tools button{font:700 13px var(--body);padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.92);cursor:pointer;color:var(--ink)}
+.tools button[aria-pressed=true]{background:var(--hat);border-color:var(--hat2)}
+.label{position:absolute;right:12px;top:12px;max-width:62%;background:var(--ink);color:#fff;border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.35;pointer-events:none;opacity:0;transition:opacity .2s}
+.label.on{opacity:1}.label b{display:block;color:var(--hat);font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+.hint{position:absolute;left:12px;top:12px;font-size:12px;color:var(--quiet);background:rgba(255,255,255,.8);padding:4px 8px;border-radius:6px}
+.side{display:flex;flex-direction:column;gap:12px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.box h2{font-size:30px;margin-bottom:6px}.box p{font-size:15px;color:var(--ink2)}
+.specs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.specs div{background:var(--card2);border-radius:8px;padding:8px 10px;font-size:13px;color:var(--quiet)}.specs b{display:block;font-size:16px;color:var(--ink)}
+.bom{width:100%;border-collapse:collapse;font-size:14px}
+.bom th,.bom td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.bom th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--quiet)}
+.bom td:last-child,.bom th:last-child,.bom td:nth-child(3),.bom th:nth-child(3){text-align:right;white-space:nowrap}
+.bom tbody tr{cursor:pointer}.bom tbody tr:hover,.bom tbody tr.on{background:#FFF8DB}
+.bom td small{display:block;color:var(--quiet)}
+.bom tfoot td{font-weight:800;border-bottom:none;font-size:15px}
+.cost{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.cost div{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px;color:var(--quiet)}.cost b{display:block;font:800 22px var(--display);color:var(--ink)}
+.note{font-size:13px;color:var(--quiet);margin-top:8px}
+.how{margin:28px 0 40px}
+.how ol{margin:10px 0 0;padding-left:20px}.how li{margin:6px 0}
+</style>
+</head>
+<body>
+<nav class="nav"><div class="wrap">
+  <a class="brand" href="index.html"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 44c0-14 10-26 24-26s24 12 24 26z" fill="#FFC400"/><rect x="4" y="44" width="56" height="7" rx="3" fill="#FFC400"/><rect x="26" y="24" width="12" height="6" rx="2" fill="#15171A"/><rect x="10" y="56" width="44" height="4" fill="#16B862"/></svg>Journeyman</a>
+  <button class="menu" type="button" aria-expanded="false" aria-controls="links">Menu</button>
+  <div class="links" id="links"><a href="index.html">Home</a><a href="product.html">Products</a><a href="hardware.html" aria-current="page">Hardware</a><a href="genome.html">Genome</a><a href="app.html">App</a><a href="demo.html">Live demo</a><a href="business.html">Business</a><a href="plan.html">Plan</a></div>
+</div></nav>
+
+<header class="ph"><div class="wrap">
+  <div class="kicker">Hardware · prototype builds</div>
+  <h1 style="margin-top:12px">Every part, every dollar.</h1>
+  <div class="picker" id="picker"></div>
+</div></header>
+
+<main class="wrap">
+  <div class="stage">
+    <div class="view" id="view"><canvas id="cv" aria-label="3D model, drag to turn, pinch or scroll to zoom"></canvas>
+      <span class="hint">Drag to turn · scroll or pinch to zoom · tap a part</span>
+      <div class="label" id="label"></div>
+      <div class="tools"><button type="button" id="explode" aria-pressed="false">Pull apart</button><button type="button" id="spin" aria-pressed="true">Auto spin</button><button type="button" id="reset">Reset view</button></div>
+    </div>
+    <div class="side">
+      <div class="box" id="info"></div>
+      <div class="box"><table class="bom" id="bom"></table><div class="cost" id="cost"></div><p class="note">Prices are single unit retail from the parts list, rounded, to be verified before ordering. At 1,000 units most parts drop 30 to 50 percent.</p></div>
+    </div>
+  </div>
+  <section class="how box"><h3>How to read this</h3><ol>
+    <li><b>Pull apart</b> spreads the parts so you can see how it goes together.</li>
+    <li><b>Tap a row</b> in the parts list and that part lights up on the model.</li>
+    <li>Prototype cost is what we pay for one hand built unit. Target is the cost at a first run of 1,000.</li>
+  </ol></section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+'use strict';
+const T=window.THREE, $=s=>document.querySelector(s);
+const C={hat:0xFFC400,hat2:0xE5AE00,ink:0x16181b,dark:0x2a2e33,metal:0x9aa3ab,green:0x16B862,glass:0x1b2a3a,copper:0xc8773a,white:0xf2f2ee,red:0xD23A22,blue:0x1F5FBF,board:0x1d5c3a,wood:0xb88a55};
+
+// ---------- products: build(), parts with id, label, explode offset, BOM rows ----------
+const P={};
+P.crown={name:'Crown',sub:'Hard hat module',what:'Clips on any standard hard hat. Projects layout on the wall, hears and answers out loud, and records the shift.',
+ specs:[['Battery','Full 10 h shift'],['Weight','About 290 g'],['Projector','Laser line, 2 m'],['Records','1080p, all shift']],
+ proto:268, target:96,
+ bom:[
+  ['brain','Compute board','Raspberry Pi Zero 2 W, runs the camera, mics and projector',1,15],
+  ['cam','Wide camera','Pi Camera Module 3 Wide, 120 degree view',1,35],
+  ['tof','Depth sensor','VL53L5CX 8x8 time of flight, measures distance to the wall',1,15],
+  ['proj','Laser projector','Laser diode with a line and grid lens, plus driver',1,38],
+  ['mics','Mic array','Three I2S MEMS mics, picks your voice out of site noise',3,5],
+  ['spk','Speakers','Two small drivers by the ears, MAX98357A amps',2,9],
+  ['imu','Motion sensor','BNO055, knows where the head is pointing',1,30],
+  ['batt','Battery pack','Two 21700 cells at the back, balances the weight',2,8],
+  ['sd','Storage','128 GB high endurance card, about 10 h of video',1,20],
+  ['priv','Privacy switch','Hard switch cuts camera and mics, LED shows when it records',1,2],
+  ['shell','Shell and clips','3D printed housing, rail clips fit any cap style hat',1,12],
+ ],
+ build(g,add){
+  const shellM=new T.MeshPhysicalMaterial({color:0xF0B000,roughness:.32,clearcoat:.6,clearcoatRoughness:.25}), shell=new T.Mesh(new T.SphereGeometry(1,48,32,0,Math.PI*2,0,Math.PI/2),shellM); shell.scale.set(1.05,.9,1.25); add(shell,'hat');
+  const brim=new T.Mesh(new T.CylinderGeometry(1.32,1.36,.06,48),std(C.hat2,.5)); brim.scale.set(1,1,1.18); brim.position.y=.02; add(brim,'hat');
+  const ridge=new T.Mesh(new T.TorusGeometry(.95,.05,10,48,Math.PI),shellM); ridge.rotation.y=Math.PI/2; ridge.scale.set(1.25,.92,1); add(ridge,'hat');
+  // front module on the brim
+  const mod=rbox(.9,.32,.3,C.ink); mod.position.set(0,.36,1.12); add(mod,'shell',[0,.1,.9]);
+  const lens=new T.Mesh(new T.CylinderGeometry(.085,.085,.06,32),std(C.glass,.1,.3)); lens.rotation.x=Math.PI/2; lens.position.set(-.18,.38,1.29); add(lens,'cam',[0,.15,1.4]);
+  const ring=new T.Mesh(new T.TorusGeometry(.09,.015,10,32),std(C.metal,.3,.8)); ring.position.set(-.18,.38,1.3); add(ring,'cam',[0,.15,1.4]);
+  const tof=rbox(.12,.07,.04,0x0c0c0c); tof.position.set(.05,.38,1.28); add(tof,'tof',[0,.25,1.3]);
+  const pj=rbox(.18,.1,.05,0x202428); pj.position.set(.27,.38,1.28); add(pj,'proj',[.3,.1,1.4]);
+  const pw=new T.Mesh(new T.PlaneGeometry(.14,.06),new T.MeshStandardMaterial({color:C.green,emissive:C.green,emissiveIntensity:.8})); pw.position.set(.27,.38,1.306); add(pw,'proj',[.3,.1,1.4]);
+  const led=new T.Mesh(new T.SphereGeometry(.018,12,12),new T.MeshStandardMaterial({color:C.red,emissive:C.red,emissiveIntensity:1})); led.position.set(.4,.47,1.27); add(led,'priv',[.5,.3,1.1]);
+  const sw=rbox(.07,.04,.05,C.dark); sw.position.set(-.4,.5,1.2); add(sw,'priv',[-.5,.3,1.1]);
+  const board=rbox(.6,.03,.22,C.board); board.position.set(0,.36,1.1); add(board,'brain',[0,.55,.6]);
+  const chip=rbox(.12,.02,.12,0x111); chip.position.set(-.05,.385,1.1); add(chip,'brain',[0,.55,.6]);
+  const sd=rbox(.08,.012,.1,0x2b5fb0); sd.position.set(.2,.39,1.1); add(sd,'sd',[.4,.7,.6]);
+  const imu=rbox(.1,.02,.1,0x6a2b8f); imu.position.set(-.25,.39,1.1); add(imu,'imu',[-.4,.7,.6]);
+  // mic holes along the module top
+  for(let i=0;i<3;i++){const m=new T.Mesh(new T.CylinderGeometry(.018,.018,.02,12),std(0x555,.6));m.position.set(-.25+i*.25,.525,1.12);add(m,'mics',[0,.5,1]);}
+  // ear speakers on the suspension
+  [-1,1].forEach(s=>{const sp=new T.Mesh(new T.CylinderGeometry(.13,.13,.06,28),std(C.dark,.5)); sp.rotation.z=Math.PI/2; sp.position.set(s*1.0,-.18,.1); add(sp,'spk',[s*.5,-.1,0]);
+    const gr=new T.Mesh(new T.CircleGeometry(.11,24),std(0x0c0c0c,.9)); gr.rotation.y=s*Math.PI/2; gr.position.set(s*1.035,-.18,.1); add(gr,'spk',[s*.5,-.1,0]);
+    const arm=rbox(.04,.34,.06,C.ink); arm.position.set(s*1.0,.02,.1); add(arm,'shell',[s*.3,0,0]);});
+  // rear battery
+  const bp=rbox(.6,.28,.22,C.ink); bp.position.set(0,.3,-1.18); add(bp,'batt',[0,.2,-.9]);
+  [-.14,.14].forEach(x=>{const c=new T.Mesh(new T.CylinderGeometry(.1,.1,.5,24),std(0x2c7be5,.4)); c.rotation.z=Math.PI/2; c.position.set(x*1.4-.0,.3,-1.18); c.scale.set(1,1,1); c.position.x=0; c.position.y=.3+x*.6; add(c,'batt',[0,.2+x*1.5,-1.4]);});
+  // cable from front to back over the ridge
+  const curve=new T.CatmullRomCurve3([new T.Vector3(.38,.45,1.0),new T.Vector3(.4,.92,.4),new T.Vector3(.4,.92,-.4),new T.Vector3(.38,.42,-1.05)]);
+  add(new T.Mesh(new T.TubeGeometry(curve,40,.02,8),std(C.ink,.6)),'shell',[0,.3,0]);
+ }};
+P.tester={name:'Tester Link',sub:'Clip on reader',what:'A small camera that clips over the screen of any meter, from any brand. It reads the number and saves it to the job with a photo and the room.',
+ specs:[['Works with','Any meter'],['Battery','2 weeks'],['Link','Bluetooth to phone'],['Reads','Volts, amps, ohms']],
+ proto:41, target:14,
+ bom:[
+  ['brain','Camera board','ESP32-S3 with OV2640 camera, reads the display on the chip',1,12],
+  ['batt','Battery','400 mAh LiPo with USB-C charging',1,7],
+  ['clip','Spring clamp','Fits meters from 60 to 95 mm wide',1,4],
+  ['shell','Housing','3D printed, rubber over-mold later',1,6],
+  ['led','Light ring','Small LEDs so it reads in a dark panel',1,3],
+  ['btn','Button','Press to save a reading, long press to pair',1,1],
+  ['meter','Meter (theirs)','Their own meter, any brand. Not part of our cost.',0,0],
+ ],
+ build(g,add){
+  const body=rbox(1.1,1.9,.38,0xe0a800); body.position.set(0,0,0); add(body,'meter');
+  const face=rbox(.92,1.72,.05,C.ink); face.position.set(0,0,.2); add(face,'meter');
+  const lcd=new T.Mesh(new T.PlaneGeometry(.7,.36),new T.MeshStandardMaterial({color:0x9fb08a,emissive:0x34402a,emissiveIntensity:.4})); lcd.position.set(0,.52,.23); add(lcd,'meter');
+  const dial=new T.Mesh(new T.CylinderGeometry(.3,.3,.08,40),std(0x3a3f45,.5)); dial.rotation.x=Math.PI/2; dial.position.set(0,-.15,.26); add(dial,'meter');
+  const knob=rbox(.5,.08,.06,0xdddddd); knob.position.set(0,-.15,.31); knob.rotation.z=.5; add(knob,'meter');
+  [[-.25,-.7],[0,-.7],[.25,-.7]].forEach(([x,y],i)=>{const j=new T.Mesh(new T.CylinderGeometry(.06,.06,.06,20),std(i===2?C.red:0x111,.5)); j.rotation.x=Math.PI/2; j.position.set(x,y,.24); add(j,'meter');});
+  // clip-on reader over the display
+  const cap=rbox(.86,.5,.26,C.ink); cap.position.set(0,.52,.42); add(cap,'shell',[0,.4,.9]);
+  const lens=new T.Mesh(new T.CylinderGeometry(.05,.05,.04,24),std(C.glass,.1,.3)); lens.rotation.x=Math.PI/2; lens.position.set(0,.52,.29); add(lens,'brain',[0,.55,.7]);
+  const pcb=rbox(.6,.03,.3,C.board); pcb.position.set(0,.52,.47); pcb.rotation.x=Math.PI/2; add(pcb,'brain',[0,.55,.7]);
+  const bat=rbox(.5,.3,.06,0x2c7be5); bat.position.set(0,.52,.53); add(bat,'batt',[0,.7,1.2]);
+  const ring=new T.Mesh(new T.TorusGeometry(.12,.015,8,32),new T.MeshStandardMaterial({color:0xffffff,emissive:0xffffff,emissiveIntensity:.6})); ring.position.set(0,.52,.3); add(ring,'led',[0,.55,.6]);
+  const b=new T.Mesh(new T.CylinderGeometry(.06,.06,.04,20),std(C.hat,.5)); b.position.set(.3,.79,.42); add(b,'btn',[.3,.9,.9]);
+  [-1,1].forEach(s=>{const arm=rbox(.06,.4,.5,C.dark); arm.position.set(s*.59,.52,.25); add(arm,'clip',[s*.5,.4,.6]);});
+ }};
+P.core={name:'Site Core',sub:'Job site AI box',what:'One rugged box in the gang box. It runs the AI for every hat and phone on site, so nothing waits on cell signal, and it keeps the job record until it can upload.',
+ specs:[['AI','67 TOPS'],['Runs','A full shift on battery'],['Serves','Up to 25 hats'],['Storage','2 TB']],
+ proto:742, target:430,
+ bom:[
+  ['brain','AI computer','NVIDIA Jetson Orin Nano Super kit, runs vision and voice models on site',1,249],
+  ['ssd','Storage','2 TB NVMe drive, keeps a week of the job',1,110],
+  ['batt','Battery','12 V 30 Ah LiFePO4, about 10 h, charges off a site outlet',1,140],
+  ['radio','Wi-Fi and LTE','Wi-Fi 6 access point plus LTE modem for upload',1,95],
+  ['ant','Antennas','Two outdoor antennas on the lid',2,12],
+  ['case','Rugged case','Waterproof hard case with foam and a mounting plate',1,78],
+  ['pwr','Power board','DC to DC converter, fuse and USB-C out',1,26],
+  ['fan','Fan and filter','Keeps dust out and the computer cool',1,20],
+ ],
+ build(g,add){
+  const base=rbox(2.2,.9,1.5,0x2e3238); base.position.set(0,0,0); add(base,'case');
+  const lid=rbox(2.2,.12,1.5,0x3a3f46); lid.position.set(0,.86,-.7); lid.rotation.x=-1.25; add(lid,'case',[0,.6,-.6]);
+  [-1,1].forEach(s=>{const l=rbox(.25,.18,.1,C.hat); l.position.set(s*.75,.15,.76); add(l,'case');});
+  const foam=rbox(2.0,.05,1.3,0x151515); foam.position.set(0,.43,0); add(foam,'case');
+  const jet=rbox(.9,.06,.7,C.board); jet.position.set(-.45,.5,.15); add(jet,'brain',[-.3,1.2,.2]);
+  const heat=rbox(.6,.22,.5,0x7d858c); heat.position.set(-.45,.65,.15); add(heat,'brain',[-.3,1.2,.2]);
+  for(let i=0;i<8;i++){const f=rbox(.02,.2,.48,0x9aa3ab);f.position.set(-.72+i*.075,.78,.15);add(f,'brain',[-.3,1.2,.2]);}
+  const ssd=rbox(.4,.02,.1,0x111); ssd.position.set(-.45,.54,-.18); add(ssd,'ssd',[-.6,1.4,-.4]);
+  const bat=rbox(.8,.35,.55,0x2c7be5); bat.position.set(.55,.62,.2); add(bat,'batt',[.6,1,.4]);
+  const radio=rbox(.5,.1,.35,0xeeeeee); radio.position.set(.55,.5,-.35); add(radio,'radio',[.7,1.1,-.6]);
+  const pwr=rbox(.35,.05,.3,C.board); pwr.position.set(-.1,.48,-.42); add(pwr,'pwr',[0,1.3,-.8]);
+  const fan=new T.Mesh(new T.CylinderGeometry(.18,.18,.06,24),std(0x111,.6)); fan.position.set(-.75,.52,-.42); add(fan,'fan',[-.8,1.2,-.8]);
+  [-1,1].forEach(s=>{const a=new T.Mesh(new T.CylinderGeometry(.03,.04,.9,12),std(0x111,.6)); a.position.set(s*.85,1.4,-1.0); a.rotation.x=-.3; add(a,'ant',[s*.4,.8,-.4]);});
+ }};
+P.harness={name:'Room Harness',sub:'Plan-to-Harness kit',what:'Each room\'s wiring arrives cut to length and labeled from the plans. Pull the tag, it tells you which box it runs to. No measuring, no scrap.',
+ specs:[['Per room','One bag'],['Saves','About 40 min a room'],['Scrap','Close to zero'],['Labels','Box to box']],
+ proto:58, target:31,
+ bom:[
+  ['wire','14/2 cable runs','Cut to the length of each run plus 12 in of slack',6,4.5],
+  ['wire3','14/3 switch leg','For the 3 way switch run',1,6],
+  ['tags','Run tags','Waterproof tag at both ends: from box, to box, length',14,.25],
+  ['wago','Lever connectors','Pre counted for every box in the room',20,.45],
+  ['bag','Room bag','Tough bag with the room map printed on it and a QR code',1,3.5],
+  ['map','Room card','Card that shows each run on the wall, matches the projector',1,.8],
+ ],
+ build(g,add){
+  const bag=new T.Mesh(new T.BoxGeometry(2.4,.12,1.6),std(0xe9e6dc,.9)); bag.position.y=-.06; add(bag,'bag');
+  const card=new T.Mesh(new T.PlaneGeometry(.9,.6),new T.MeshStandardMaterial({color:0xffffff})); card.rotation.x=-Math.PI/2; card.position.set(.65,.01,.35); add(card,'map',[.4,.6,.3]);
+  const cols=[0xf5f5f5,0xf5f5f5,0xf5f5f5,0xf5f5f5,0xf5f5f5,0xf5f5f5];
+  [[-.7,-.35],[-.15,-.35],[.4,-.35],[-.7,.3],[-.15,.3],[.95,-.35]].forEach(([x,z],i)=>{
+    const coil=new T.Mesh(new T.TorusGeometry(.24,.05,12,40),std(i===5?0xff7a1a:0xf3efe2,.6)); coil.rotation.x=Math.PI/2; coil.position.set(x,.06,z); add(coil,i===5?'wire3':'wire',[0,.4+i*.05,0]);
+    const tag=rbox(.14,.02,.08,C.hat); tag.position.set(x+.25,.1,z); add(tag,'tags',[0,.6+i*.05,0]);
+  });
+  for(let i=0;i<10;i++){const w=rbox(.08,.06,.05,i%2?0xff7a1a:0xcccccc); w.position.set(.4+(i%5)*.1,.04,.2+Math.floor(i/5)*.08); add(w,'wago',[0,.8,0]);}
+ }};
+const ORDER=['crown','tester','core','harness'];
+
+// ---------- three.js scene ----------
+function std(c,r,m){return new T.MeshStandardMaterial({color:c,roughness:r==null?.5:r,metalness:m||0});}
+function rbox(w,h,d,c){const m=new T.Mesh(new T.BoxGeometry(w,h,d),std(c,.5)); return m;}
+const cv=$('#cv'), view=$('#view');
+const R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true,preserveDrawingBuffer:true}); R.setPixelRatio(Math.min(2,devicePixelRatio||1)); R.shadowMap.enabled=true; R.outputEncoding=T.sRGBEncoding;
+const S=new T.Scene(), cam=new T.PerspectiveCamera(35,4/3,.05,100);
+S.add(new T.HemisphereLight(0xffffff,0x8a8478,.75));
+const key=new T.DirectionalLight(0xffffff,.9); key.position.set(3,5,4); key.castShadow=true; key.shadow.mapSize.set(1024,1024); S.add(key);
+const rim=new T.DirectionalLight(0xfff2cc,.35); rim.position.set(-4,2,-3); S.add(rim);
+const floor=new T.Mesh(new T.CircleGeometry(4,48),new T.ShadowMaterial({opacity:.18})); floor.rotation.x=-Math.PI/2; floor.position.y=-1.05; floor.receiveShadow=true; S.add(floor);
+let G=null, parts=[], cur='crown', boom=0, boomTo=0, spin=true, sel=null;
+let yaw=.6, pitch=.35, dist=5.2;
+function size(){const w=view.clientWidth,h=view.clientHeight; R.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix();}
+function load(id){
+  cur=id; if(G) S.remove(G); G=new T.Group(); parts=[]; sel=null;
+  P[id].build(G,(mesh,part,off)=>{mesh.castShadow=true; mesh.userData={part,home:mesh.position.clone(),off:new T.Vector3(...(off||[0,0,0])).multiplyScalar(.9)}; parts.push(mesh); G.add(mesh);});
+  const bb=new T.Box3().setFromObject(G), c=bb.getCenter(new T.Vector3()); G.position.sub(c); G.position.y+= -bb.min.y+c.y-1.0; S.add(G);
+  yaw=.6; pitch=.35; dist=5.2; boom=0; boomTo=0; $('#explode').setAttribute('aria-pressed','false');
+  info(); bom(); $('#label').classList.remove('on');
+  document.querySelectorAll('#picker button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id));
+  try{history.replaceState(null,'','#'+id);}catch(e){}
+}
+function info(){const p=P[cur]; $('#info').innerHTML=`<div class="kicker">${p.sub}</div><h2 style="margin-top:8px">${p.name}</h2><p>${p.what}</p><div class="specs">${p.specs.map(s=>`<div>${s[0]}<b>${s[1]}</b></div>`).join('')}</div>`;}
+const $$=n=>'$'+(n%1?n.toFixed(2):n.toLocaleString());
+function bom(){
+  const p=P[cur], rows=p.bom, total=rows.reduce((a,r)=>a+r[3]*r[4],0);
+  $('#bom').innerHTML=`<thead><tr><th>Part</th><th>What it does</th><th>Qty</th><th>Cost</th></tr></thead><tbody>${rows.map(r=>`<tr data-part="${r[0]}"><td><b>${r[1]}</b></td><td><small>${r[2]}</small></td><td>${r[3]||'-'}</td><td>${r[3]?$$(+(r[3]*r[4]).toFixed(2)):'-'}</td></tr>`).join('')}</tbody><tfoot><tr><td colspan="3">Parts, one unit</td><td>${$$(Math.round(total))}</td></tr></tfoot>`;
+  $('#cost').innerHTML=`<div>Parts<b>${$$(Math.round(total))}</b></div><div>Prototype, built<b>${$$(p.proto)}</b></div><div>Target at 1,000<b>${$$(p.target)}</b></div>`;
+}
+function pick(part){
+  sel=part; document.querySelectorAll('#bom tbody tr').forEach(t=>t.classList.toggle('on',t.dataset.part===part));
+  parts.forEach(m=>{const on=!part||m.userData.part===part; m.material.transparent=!on; m.material.opacity=on?1:.18; if(m.material.emissive&&m.userData.e==null) m.userData.e=m.material.emissiveIntensity; });
+  const row=P[cur].bom.find(r=>r[0]===part), L=$('#label');
+  if(row){L.innerHTML=`<b>${row[1]}</b>${row[2]}`; L.classList.add('on');} else L.classList.remove('on');
+  if(part && !boomTo){boomTo=1; $('#explode').setAttribute('aria-pressed','true');}
+}
+// picker
+$('#picker').innerHTML=ORDER.map(id=>`<button type="button" data-id="${id}" aria-pressed="false">${P[id].name}<small>${P[id].sub}</small></button>`).join('');
+$('#picker').addEventListener('click',e=>{const b=e.target.closest('button'); if(b) load(b.dataset.id);});
+$('#bom').addEventListener('click',e=>{const t=e.target.closest('tr[data-part]'); if(t) pick(sel===t.dataset.part?null:t.dataset.part);});
+$('#explode').onclick=()=>{boomTo=boomTo?0:1; $('#explode').setAttribute('aria-pressed',!!boomTo); if(!boomTo) pick(null);};
+$('#spin').onclick=()=>{spin=!spin; $('#spin').setAttribute('aria-pressed',spin);};
+$('#reset').onclick=()=>{yaw=.6;pitch=.35;dist=5.2;pick(null);boomTo=0;$('#explode').setAttribute('aria-pressed','false');};
+// controls
+const pts=new Map(); let moved=0, pinch=0;
+cv.addEventListener('pointerdown',e=>{pts.set(e.pointerId,[e.clientX,e.clientY]); moved=0; cv.setPointerCapture(e.pointerId); spin=false; $('#spin').setAttribute('aria-pressed','false');});
+cv.addEventListener('pointermove',e=>{const p=pts.get(e.pointerId); if(!p) return;
+  if(pts.size===2){const a=[...pts.values()]; const d0=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]); pts.set(e.pointerId,[e.clientX,e.clientY]); const b=[...pts.values()]; const d1=Math.hypot(b[0][0]-b[1][0],b[0][1]-b[1][1]); dist=Math.min(10,Math.max(2,dist*d0/d1)); moved=9; return;}
+  const dx=e.clientX-p[0], dy=e.clientY-p[1]; moved+=Math.abs(dx)+Math.abs(dy); yaw-=dx*.008; pitch=Math.min(1.3,Math.max(-.2,pitch+dy*.006)); pts.set(e.pointerId,[e.clientX,e.clientY]);});
+const up=e=>{const was=pts.has(e.pointerId); pts.delete(e.pointerId); if(was && moved<6 && pts.size===0) tap(e);};
+cv.addEventListener('pointerup',up); cv.addEventListener('pointercancel',e=>pts.delete(e.pointerId));
+cv.addEventListener('wheel',e=>{e.preventDefault(); dist=Math.min(10,Math.max(2,dist*(e.deltaY>0?1.08:.93)));},{passive:false});
+const ray=new T.Raycaster();
+function tap(e){const r=cv.getBoundingClientRect(); ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:-(e.clientY-r.top)/r.height*2+1},cam);
+  const hit=ray.intersectObjects(parts.filter(m=>!m.material.transparent||!sel),false)[0]; const part=hit&&hit.object.userData.part;
+  pick(part && P[cur].bom.some(b=>b[0]===part) && part!==sel ? part : null);}
+// loop
+function frame(){
+  requestAnimationFrame(frame);
+  if(spin) yaw+=.004;
+  boom+=(boomTo-boom)*.12;
+  parts.forEach(m=>{const u=m.userData; m.position.copy(u.home).addScaledVector(u.off,boom);});
+  const d=dist*(1+.45*boom); cam.position.set(Math.sin(yaw)*Math.cos(pitch)*d, Math.sin(pitch)*d+.25*boom, Math.cos(yaw)*Math.cos(pitch)*d); cam.lookAt(0,-.15+.35*boom,0);
+  R.render(S,cam);
+}
+window.addEventListener('resize',size); size();
+load(P[location.hash.slice(1)]?location.hash.slice(1):'crown'); frame();
+document.querySelector('.menu')?.addEventListener('click',e=>{const l=document.getElementById('links');const o=l.classList.toggle('open');e.target.setAttribute('aria-expanded',o)});
+})();
+</script>
+</body>
+</html>

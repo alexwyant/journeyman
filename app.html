@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The app · worker and foreman</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M8 44c0-14 10-26 24-26s24 12 24 26z' fill='%23FFC400'/%3E%3Crect x='4' y='44' width='56' height='7' rx='3' fill='%23FFC400'/%3E%3Crect x='10' y='56' width='44' height='4' fill='%2316B862'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.ph{padding:clamp(22px,3vw,40px) 0 10px}
+.ph h1{font-size:clamp(34px,4.2vw,58px)}
+.ph .lead{margin-top:10px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:16px 0}
+.bar button{font:700 14px var(--body);padding:9px 14px;border-radius:9px;border:1px solid var(--line);background:var(--card);cursor:pointer;color:var(--ink)}
+.bar .y{background:var(--hat);border-color:var(--hat2)}
+.duo{display:grid;grid-template-columns:400px minmax(0,1fr);gap:20px;align-items:start;margin-bottom:48px}
+@media(max-width:1000px){.duo{grid-template-columns:1fr}.phone{margin:0 auto}}
+.who{font:700 12px var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--quiet);margin:0 0 8px 4px}
+/* phone */
+.phone{width:380px;max-width:100%;background:#0f1113;border-radius:44px;padding:12px;box-shadow:0 30px 60px -30px rgba(0,0,0,.5)}
+.scr{background:#F6F4EF;border-radius:34px;overflow:hidden;height:760px;display:flex;flex-direction:column}
+.sb{display:flex;justify-content:space-between;padding:12px 22px 4px;font:600 13px var(--body)}
+.ptop{padding:6px 18px 12px;border-bottom:1px solid var(--line);background:#fff}
+.ptop small{color:var(--quiet);font-size:13px}.ptop h3{font-size:26px;margin-top:2px}
+.pbody{flex:1;overflow:auto;padding:14px 14px 90px}
+.pcard{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+.pcard h4{font:800 18px var(--display);text-transform:uppercase;margin-bottom:6px}
+.task{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+.task:first-of-type{border-top:none}
+.task input{width:22px;height:22px;accent-color:#0E6A38;margin-top:1px;flex:none}
+.task.done span{color:var(--quiet);text-decoration:line-through}
+.task small{display:block;color:var(--quiet);font-size:12px}
+.big{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.big button{font:700 15px var(--body);padding:16px 10px;border-radius:12px;border:none;background:var(--ink);color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px}
+.big button.y{background:var(--hat);color:var(--ink)}
+.big svg{width:26px;height:26px}
+.ask{display:flex;gap:8px;margin-top:8px}.ask input{flex:1;padding:12px;border-radius:10px;border:1px solid var(--line);font:inherit;font-size:15px}
+.ans{font-size:15px;background:#FFF8DB;border-radius:10px;padding:10px 12px;margin-top:8px;display:none}.ans.on{display:block}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.chips button{font:600 13px var(--body);padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card2);cursor:pointer}
+.tabs{position:sticky;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-top:1px solid var(--line);margin-top:auto}
+.tabs button{border:none;background:none;padding:10px 0 14px;font:600 12px var(--body);color:var(--quiet);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
+.tabs button.on{color:var(--ink)}.tabs svg{width:22px;height:22px}
+.scan{position:relative;height:260px;border-radius:12px;overflow:hidden;background:#2b2f34}
+.scan .line{position:absolute;left:0;right:0;height:3px;background:var(--beam);box-shadow:0 0 14px var(--beam);top:0;animation:sc 1.6s linear infinite}
+@keyframes sc{to{top:100%}}
+.toast{position:absolute;left:12px;right:12px;bottom:76px;background:var(--ink);color:#fff;border-radius:12px;padding:12px 14px;font-size:14px;opacity:0;transform:translateY(8px);transition:.25s;pointer-events:none}
+.toast.on{opacity:1;transform:none}
+.scr{position:relative}
+/* foreman */
+.fm{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.fhead{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line);background:#fff;flex-wrap:wrap}
+.fhead h3{font-size:26px}.fhead small{color:var(--quiet)}
+.core{display:inline-flex;align-items:center;gap:8px;font:700 13px var(--body);background:var(--card2);border:1px solid var(--line);padding:6px 10px;border-radius:999px}
+.core i{width:9px;height:9px;border-radius:50%;background:var(--beam);box-shadow:0 0 8px var(--beam)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:16px 20px}
+@media(max-width:700px){.kpis{grid-template-columns:1fr 1fr}}
+.kpis div{background:var(--card2);border-radius:10px;padding:10px 12px;font-size:12px;color:var(--quiet)}.kpis b{display:block;font:800 30px/1.05 var(--display);color:var(--ink)}
+.fgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px;padding:0 20px 20px}
+@media(max-width:800px){.fgrid{grid-template-columns:1fr}}
+.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px}
+.panel h4{font:800 18px var(--display);text-transform:uppercase;margin-bottom:10px;display:flex;justify-content:space-between}
+.room{display:grid;grid-template-columns:110px 1fr 52px;gap:10px;align-items:center;font-size:14px;padding:7px 0}
+.room .b{height:10px;border-radius:5px;background:var(--card2);overflow:hidden;display:flex}.room .b i{display:block;height:100%}
+.crew{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.crew:first-of-type{border-top:none}.av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff}
+.crew small{display:block;color:var(--quiet)}.st{font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--card2)}
+.st.live{background:#DDF5E6;color:#0E6A38}
+.flag{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:start;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.flag:first-of-type{border-top:none}.flag small{display:block;color:var(--quiet)}
+.flag button{font:700 12px var(--body);padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+.flag.new{animation:fl 1.4s}@keyframes fl{from{background:#FFF1B3}}
+.feed{font-size:13px;max-height:240px;overflow:auto}.feed div{padding:6px 0;border-top:1px solid var(--line)}.feed div:first-child{border-top:none}.feed span{color:var(--quiet);margin-right:6px}
+.empty{color:var(--quiet);font-size:14px}
+</style>
+</head>
+<body>
+<nav class="nav"><div class="wrap">
+  <a class="brand" href="index.html"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 44c0-14 10-26 24-26s24 12 24 26z" fill="#FFC400"/><rect x="4" y="44" width="56" height="7" rx="3" fill="#FFC400"/><rect x="26" y="24" width="12" height="6" rx="2" fill="#15171A"/><rect x="10" y="56" width="44" height="4" fill="#16B862"/></svg>Journeyman</a>
+  <button class="menu" type="button" aria-expanded="false" aria-controls="links">Menu</button>
+  <div class="links" id="links"><a href="index.html">Home</a><a href="product.html">Products</a><a href="hardware.html">Hardware</a><a href="genome.html">Genome</a><a href="app.html" aria-current="page">App</a><a href="business.html">Business</a><a href="plan.html">Plan</a></div>
+</div></nav>
+
+<header class="ph"><div class="wrap">
+  <div class="kicker">The app · one job, two views</div>
+  <h1 style="margin-top:12px">The worker does the work. The foreman sees it.</h1>
+  <p class="lead">Tap things on the phone. The foreman's screen updates right away, through the Site Core box on site.</p>
+  <div class="bar"><button type="button" class="y" id="tour">Run the 30 second tour</button><button type="button" id="resetAll">Start the day over</button><span class="q" style="font-size:14px">Tip: open this page on a phone and a laptop to see them talk to each other.</span></div>
+</div></header>
+
+<main class="wrap"><div class="duo">
+  <div><p class="who">Worker · Marco, electrician</p>
+    <div class="phone"><div class="scr" id="scr">
+      <div class="sb"><span id="clock">7:42</span><span>Site Core · 5G off</span></div>
+      <div id="pview" style="display:flex;flex-direction:column;flex:1;min-height:0"></div>
+      <div class="toast" id="toast"></div>
+      <nav class="tabs" id="tabs">
+        <button type="button" data-tab="today" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Today</button>
+        <button type="button" data-tab="scan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M4 12h16"/></svg>Scan</button>
+        <button type="button" data-tab="ask"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v11H9l-5 4z"/></svg>Ask</button>
+        <button type="button" data-tab="flag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 21V4h11l-2 4 2 4H5"/></svg>Flag</button>
+      </nav>
+    </div></div>
+  </div>
+  <div><p class="who">Foreman · Dave, on the laptop in the truck</p>
+    <div class="fm" id="fm"></div>
+  </div>
+</div></main>
+
+<script>
+(function(){
+'use strict';
+const $=s=>document.querySelector(s), KEY='jm-app-v1';
+const ROOMS=['Kitchen','Living room','Primary bed','Bath 1','Bath 2','Garage'];
+const CREW=[{n:'Marco',t:'Electrician',c:'#E0A800',room:'Kitchen'},{n:'Luis',t:'Plumber',c:'#1F6FD1',room:'Bath 1'},{n:'Jen',t:'HVAC',c:'#7A7F86',room:'Primary bed'},{n:'Tyler',t:'Low voltage',c:'#16A35A',room:'Living room'}];
+const SEED=()=>({
+  tasks:[{id:1,t:'Set boxes on kitchen sink wall',s:'5 boxes, heights from the plan',done:true},{id:2,t:'Pull circuit 7 to counter outlets',s:'12/2, 20 A',done:false},{id:3,t:'Nail plates where cable crosses duct',s:'Stud bay 2',done:false},{id:4,t:'Scan kitchen walls before inspection',s:'Adds to the Building Genome',done:false}],
+  scanned:{Kitchen:3,'Living room':4,'Primary bed':2,'Bath 1':4,'Bath 2':0,Garage:0},
+  walls:{Kitchen:4,'Living room':5,'Primary bed':4,'Bath 1':4,'Bath 2':4,Garage:3},
+  flags:[{id:1,who:'Luis',room:'Bath 1',t:'Vent stack is 2 in left of the plan',at:'7:10',done:false}],
+  feed:[['7:02','Site Core started, 4 crew checked in'],['7:10','Luis flagged a vent stack in Bath 1'],['7:31','Marco finished boxes on the kitchen sink wall']],
+  live:{Marco:'Kitchen, pulling cable',Luis:'Bath 1, rough in',Jen:'Primary bed, duct',Tyler:'Living room, Cat6'}
+});
+let S; try{S=JSON.parse(localStorage.getItem(KEY))||SEED();}catch(e){S=SEED();}
+let tab='today';
+const bc=('BroadcastChannel' in window)?new BroadcastChannel('jm-app'):null;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){} bc&&bc.postMessage(1);}
+bc&&(bc.onmessage=()=>{try{S=JSON.parse(localStorage.getItem(KEY));}catch(e){} paint();});
+window.addEventListener('storage',e=>{if(e.key===KEY){try{S=JSON.parse(e.newValue);}catch(x){} paint();}});
+const now=()=>{const d=new Date();let h=d.getHours()%12||12;return h+':'+String(d.getMinutes()).padStart(2,'0');};
+function log(t){S.feed.unshift([now(),t]); S.feed=S.feed.slice(0,30);}
+function toast(t){const e=$('#toast'); e.textContent=t; e.classList.add('on'); clearTimeout(toast.h); toast.h=setTimeout(()=>e.classList.remove('on'),2200);}
+
+/* ---------- worker phone ---------- */
+const QA=[
+ [/height|outlet|box/i,'Counter outlets are 44 in to center, per sheet E2.1. The two by the sink are GFCI.'],
+ [/circuit|breaker|panel/i,'Kitchen counters are circuits 7 and 9, both 20 A, breaker slots 13 and 15 in the garage panel.'],
+ [/inspect/i,'Rough in inspection is tomorrow at 10. Kitchen still needs nail plates in stud bay 2 and a wall scan.'],
+ [/pipe|plumb|water/i,'The hot and cold lines are in the sink wall between 8 and 9 ft, 1.2 in deep. Stay out of that bay.'],
+];
+function pv(){
+  const v=$('#pview');
+  if(tab==='today'){
+    const left=S.tasks.filter(t=>!t.done).length;
+    v.innerHTML=`<div class="ptop"><small>Friday · 142 Riverside Dr</small><h3>Kitchen</h3></div><div class="pbody">
+      <div class="pcard"><h4>Your list · ${left} left</h4>${S.tasks.map(t=>`<label class="task ${t.done?'done':''}"><input type="checkbox" data-task="${t.id}" ${t.done?'checked':''}><span>${t.t}<small>${t.s}</small></span></label>`).join('')}</div>
+      <div class="big"><button type="button" class="y" data-go="scan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M4 12h16"/></svg>Scan a wall</button><button type="button" data-go="ask"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/></svg>Ask the plans</button></div>
+    </div>`;
+  }
+  if(tab==='scan'){
+    const r='Kitchen', n=S.scanned[r], w=S.walls[r];
+    v.innerHTML=`<div class="ptop"><small>Building Genome</small><h3>Scan the kitchen</h3></div><div class="pbody">
+      <div class="scan" id="scanBox"><svg viewBox="0 0 340 260" width="100%" height="100%"><rect width="340" height="260" fill="#EFE7D6"/>${[0,1,2,3,4,5,6].map(i=>`<rect x="${10+i*52}" y="0" width="10" height="260" fill="#B88A55"/>`).join('')}<path d="M0 110H120V170M120 110H200V150" stroke="#E0A800" stroke-width="5" fill="none"/><rect x="108" y="160" width="24" height="34" rx="3" fill="#3a6fd8"/><rect x="188" y="140" width="24" height="34" rx="3" fill="#3a6fd8"/><path d="M280 260V60" stroke="#1F6FD1" stroke-width="12"/></svg><div class="line" id="scanLine" style="display:none"></div></div>
+      <div class="pcard" style="margin-top:10px"><h4>${n} of ${w} walls saved</h4><p style="font-size:14px;color:var(--ink2)">Hold the phone at the wall and walk it slowly. Site Core matches it to the plan and adds it to the record.</p></div>
+      <div class="big"><button type="button" class="y" id="doScan" ${n>=w?'disabled style="opacity:.5"':''}>${n>=w?'All walls saved':'Scan next wall'}</button><button type="button" data-go="today">Back to list</button></div>
+    </div>`;
+  }
+  if(tab==='ask'){
+    v.innerHTML=`<div class="ptop"><small>Answers from this job's plans</small><h3>Ask the plans</h3></div><div class="pbody">
+      <div class="pcard"><form class="ask" id="askF"><input id="askI" placeholder="What height are the counter outlets?" autocomplete="off"><button class="btn y" style="min-height:0;padding:0 14px">Ask</button></form>
+      <div class="chips">${['Counter outlet height?','Which breaker is the kitchen?','When is inspection?','Where are the water lines?'].map(q=>`<button type="button" data-q="${q}">${q}</button>`).join('')}</div>
+      <div class="ans" id="ans"></div></div></div>`;
+  }
+  if(tab==='flag'){
+    v.innerHTML=`<div class="ptop"><small>Goes straight to Dave</small><h3>Flag a problem</h3></div><div class="pbody">
+      <div class="pcard"><h4>What's wrong?</h4>${['Plan doesn\'t match the wall','Missing material','Blocked by another trade','Safety issue'].map(f=>`<label class="task"><input type="radio" name="fl" value="${f}"><span>${f}</span></label>`).join('')}
+      <input id="flNote" placeholder="Add a note (optional)" style="width:100%;margin-top:8px;padding:12px;border-radius:10px;border:1px solid var(--line);font:inherit"></div>
+      <div class="big"><button type="button" class="y" id="sendFlag">Send with photo</button><button type="button" data-go="today">Cancel</button></div></div>`;
+  }
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+}
+$('#scr').addEventListener('click',e=>{
+  const g=e.target.closest('[data-go],[data-tab]'); if(g){tab=g.dataset.go||g.dataset.tab; pv(); return;}
+  const q=e.target.closest('[data-q]'); if(q){answer(q.dataset.q); return;}
+  if(e.target.closest('#doScan')) doScan();
+  if(e.target.closest('#sendFlag')) sendFlag();
+});
+$('#scr').addEventListener('change',e=>{const id=e.target.dataset.task; if(!id) return; const t=S.tasks.find(x=>x.id==id); t.done=e.target.checked; if(t.done){log('Marco finished: '+t.t); S.live.Marco='Kitchen, '+t.t.toLowerCase();} save(); paint();});
+$('#scr').addEventListener('submit',e=>{e.preventDefault(); answer($('#askI').value);});
+function answer(q){if(!q)return; const a=(QA.find(x=>x[0].test(q))||[0,'I could not find that in the plans. I sent the question to Dave.'])[1]; const el=$('#ans'); el.innerHTML='<b>'+q+'</b><br>'+a; el.classList.add('on'); log('Marco asked the plans: '+q); save(); paintFm();}
+function doScan(){const r='Kitchen'; if(S.scanned[r]>=S.walls[r])return; $('#scanLine').style.display='block'; $('#doScan').disabled=true; setTimeout(()=>{S.scanned[r]++; log('Marco scanned kitchen wall '+S.scanned[r]+', saved to the Genome'); if(S.scanned[r]>=S.walls[r]){const t=S.tasks.find(x=>x.id===4); t.done=true;} save(); toast('Wall saved. 14 items matched to the plan.'); paint();},1800);}
+function sendFlag(){const f=document.querySelector('input[name=fl]:checked'); if(!f){toast('Pick what is wrong first'); return;} const note=$('#flNote').value.trim(); S.flags.unshift({id:Date.now(),who:'Marco',room:'Kitchen',t:f.value+(note?': '+note:''),at:now(),done:false,fresh:1}); log('Marco flagged: '+f.value); save(); toast('Sent to Dave with a photo'); tab='today'; paint();}
+
+/* ---------- foreman ---------- */
+function paintFm(){
+  const tot=Object.values(S.walls).reduce((a,b)=>a+b,0), sc=Object.values(S.scanned).reduce((a,b)=>a+b,0);
+  const open=S.flags.filter(f=>!f.done), doneT=S.tasks.filter(t=>t.done).length;
+  $('#fm').innerHTML=`<div class="fhead"><div><small>142 Riverside Dr · Day 22</small><h3>Today on site</h3></div><span class="core"><i></i>Site Core online · 4 crew</span></div>
+  <div class="kpis"><div>Genome saved<b>${Math.round(sc/tot*100)}%</b></div><div>Walls left to scan<b>${tot-sc}</b></div><div>Open flags<b>${open.length}</b></div><div>Inspection<b>Tmrw 10am</b></div></div>
+  <div class="fgrid">
+    <div class="panel"><h4>Rooms<span class="q" style="font:600 13px var(--body);text-transform:none">walls saved to the Genome</span></h4>${ROOMS.map(r=>{const p=Math.round(S.scanned[r]/S.walls[r]*100);return `<div class="room"><b>${r}</b><div class="b"><i style="width:${p}%;background:${p===100?'#16B862':'#FFC400'}"></i></div><span>${S.scanned[r]}/${S.walls[r]}</span></div>`}).join('')}
+      <p class="empty" style="margin-top:8px">${S.scanned.Kitchen>=S.walls.Kitchen?'Kitchen is ready for inspection.':'Kitchen needs '+(S.walls.Kitchen-S.scanned.Kitchen)+' more wall scans before inspection.'}</p></div>
+    <div class="panel"><h4>Flags</h4>${open.length?open.map(f=>`<div class="flag ${f.fresh?'new':''}"><div><b>${f.t}</b><small>${f.who} · ${f.room} · ${f.at}</small></div><button type="button" data-fix="${f.id}">Handled</button></div>`).join(''):'<p class="empty">Nothing open.</p>'}</div>
+    <div class="panel"><h4>Crew</h4>${CREW.map(c=>`<div class="crew"><span class="av" style="background:${c.c}">${c.n[0]}</span><div><b>${c.n}</b> · ${c.t}<small>${S.live[c.n]}</small></div><span class="st live">On site</span></div>`).join('')}
+      <p class="empty" style="margin-top:8px">Marco: ${doneT} of ${S.tasks.length} tasks done</p></div>
+    <div class="panel"><h4>Live feed</h4><div class="feed">${S.feed.map(f=>`<div><span>${f[0]}</span>${f[1]}</div>`).join('')}</div></div>
+  </div>`;
+  S.flags.forEach(f=>delete f.fresh);
+}
+$('#fm').addEventListener('click',e=>{const b=e.target.closest('[data-fix]'); if(!b)return; const f=S.flags.find(x=>x.id==b.dataset.fix); f.done=true; log('Dave handled: '+f.t); save(); paint();});
+function paint(){pv(); paintFm();}
+$('#resetAll').onclick=()=>{S=SEED(); tab='today'; save(); paint();};
+// tour
+$('#tour').onclick=async()=>{
+  const w=ms=>new Promise(r=>setTimeout(r,ms));
+  S=SEED(); tab='today'; save(); paint(); $('.duo').scrollIntoView({behavior:'smooth'}); await w(1200);
+  const box=document.querySelector('[data-task="2"]'); box.click(); await w(1500);
+  tab='ask'; pv(); await w(700); answer('Counter outlet height?'); await w(2200);
+  tab='scan'; pv(); await w(800); doScan(); await w(2600);
+  tab='flag'; pv(); await w(700); document.querySelector('input[name=fl][value="Missing material"]').checked=true; $('#flNote').value='Need 2 more nail plates'; await w(900); sendFlag();
+};
+setInterval(()=>{$('#clock').textContent=now();},30000); $('#clock').textContent=now();
+paint();
+document.querySelector('.menu')?.addEventListener('click',e=>{const l=document.getElementById('links');const o=l.classList.toggle('open');e.target.setAttribute('aria-expanded',o)});
+})();
+</script>
+</body>
+</html>

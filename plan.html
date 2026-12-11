@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The plan · electricians first</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M8 44c0-14 10-26 24-26s24 12 24 26z' fill='%23FFC400'/%3E%3Crect x='4' y='44' width='56' height='7' rx='3' fill='%23FFC400'/%3E%3Crect x='10' y='56' width='44' height='4' fill='%2316B862'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.ph{padding:clamp(28px,4vw,52px) 0 clamp(20px,3vw,36px)}
+.ph h1{font-size:clamp(38px,5vw,68px)}
+.ph .lead{margin-top:16px}
+.sec{padding:clamp(28px,4vw,52px) 0;border-top:1px solid var(--line)}
+.sec h2{margin:10px 0 18px}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:980px){.g3,.g4{grid-template-columns:1fr 1fr}}@media(max-width:620px){.g2,.g3,.g4{grid-template-columns:1fr}}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:8px}
+.box h3{font-size:24px}.box p{font-size:15px;color:var(--ink2)}
+.box.top{border:2px solid var(--ink);background:#FFF8DB}
+.tag{align-self:flex-start;font:700 12px var(--body);letter-spacing:.08em;text-transform:uppercase;padding:4px 8px;border-radius:5px;background:var(--card2);border:1px solid var(--line)}
+.tag.now{background:var(--hat);border-color:var(--hat2)}.tag.hw{background:var(--ink);color:#fff;border-color:var(--ink)}
+.name b{font:800 34px/1 var(--display);text-transform:uppercase}
+.does{font-size:15px}.does li{margin:3px 0}
+.core{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:24px;align-items:center}
+@media(max-width:860px){.core{grid-template-columns:1fr}}
+.core svg{width:100%;height:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.road{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+@media(max-width:980px){.road{grid-template-columns:1fr 1fr}}@media(max-width:560px){.road{grid-template-columns:1fr}}
+.road .box{border-top:6px solid var(--hat)}.road .when{font:800 20px var(--display);text-transform:uppercase}
+.road .gate{margin-top:auto;font-size:14px;font-weight:700;color:var(--ink);padding-top:8px;border-top:1px dashed var(--line)}
+table{width:100%;border-collapse:collapse;font-size:15px;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}th{background:var(--card2);font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+tr.us td{background:#FFF8DB;font-weight:600}
+.stat b{font:800 42px/1 var(--display)}.stat span{font-size:15px;color:var(--ink2)}.src{font-size:12px;color:var(--quiet)}
+.note{font-size:14px;color:var(--quiet);margin-top:12px}
+.qs li{margin:8px 0;font-size:17px}
+</style>
+</head>
+<body>
+<nav class="nav"><div class="wrap">
+  <a class="brand" href="index.html"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 44c0-14 10-26 24-26s24 12 24 26z" fill="#FFC400"/><rect x="4" y="44" width="56" height="7" rx="3" fill="#FFC400"/><rect x="26" y="24" width="12" height="6" rx="2" fill="#15171A"/><rect x="10" y="56" width="44" height="4" fill="#16B862"/></svg>Journeyman</a>
+  <button class="menu" type="button" aria-expanded="false" aria-controls="links">Menu</button>
+  <div class="links" id="links"><a href="index.html">Home</a><a href="product.html">Products</a><a href="hardware.html">Hardware</a><a href="genome.html">Genome</a><a href="app.html">App</a><a href="demo.html">Live demo</a><a href="business.html">Business</a><a href="plan.html" aria-current="page">Plan</a><a class="btn y" href="demo.html" style="min-height:40px;margin-left:8px">Try the hat</a></div>
+</div></nav>
+
+<header class="ph"><div class="wrap">
+  <div class="kicker">Draft plan · December 2026</div>
+  <h1 style="margin-top:14px">Electricians first.<br>One camera, many tools.</h1>
+  <p class="lead">Start with the trade that has the most rules, the most rework and the biggest shortage. Every product runs on the same vision core, so each new one is mostly software. Phone apps come first to win crews and collect data; our own hardware follows.</p>
+</div></header>
+
+<section class="sec"><div class="wrap">
+  <div class="kicker">The big bet</div>
+  <h2>Building Genome, powered by Site Core</h2>
+  <div class="grid g2">
+    <div class="box top"><span class="tag now">For every trade</span><h3>Building Genome</h3><p>A permanent record of everything inside a building's walls. Every trade adds its layer while it works, with no paperwork, and the record goes with the house when it's sold. Like a vehicle history report, for what's behind the drywall.</p><p><a href="genome.html"><b>Open the interactive demo</b></a></p></div>
+    <div class="box top"><span class="tag hw">The box on site</span><h3>Site Core</h3><p>One rugged box per job site, about $1,200 or $149 a month. Runs the AI for every phone and hat on site, works without cell signal, and builds the Genome as the job goes. Any trade, any crew size.</p><p><a href="hardware.html#core"><b>See it in 3D with every part</b></a></p></div>
+  </div>
+  <p class="note">Why this is the one: it is useful to every trade, the builder pays for it once per job, and the record gets more valuable with every house. Nobody owns this record today.</p>
+</div></section>
+<section class="sec"><div class="wrap">
+  <div class="kicker">1 · Why electricians</div>
+  <h2>The hardest trade to hire for</h2>
+  <div class="grid g4">
+    <div class="box stat"><b>818,700</b><span>electrician jobs in the US (2024)</span><p class="src">BLS, via thenetworkinstallers.com</p></div>
+    <div class="box stat"><b>72,700</b><span>openings a year through 2035, growth about 3x the average job</span><p class="src">BLS, via Qmerit, 2026</p></div>
+    <div class="box stat"><b>81%</b><span>of contractors hiring electricians say it is hard to fill</span><p class="src">AGC and NCCER, Sept 2026</p></div>
+    <div class="box stat"><b>262,000</b><span>electrical businesses, most of them small crews</span><p class="src">Simpro, 2026</p></div>
+  </div>
+  <p class="note">Data centers make it bigger: electrical work is 45% to 70% of data center build cost (IBEW figures, via Qmerit). Fewer people doing more work means tools that make each electrician faster are worth paying for.</p>
+</div></section>
+
+<section class="sec"><div class="wrap">
+  <div class="kicker">2 · The shared core</div>
+  <h2>Build the eyes once</h2>
+  <div class="core">
+    <svg viewBox="0 0 520 300" aria-hidden="true">
+      <rect x="185" y="110" width="150" height="80" rx="12" fill="#15171A"/><text x="260" y="146" fill="#FFC400" font-family="Barlow Condensed" font-weight="800" font-size="22" text-anchor="middle">VISION CORE</text><text x="260" y="170" fill="#fff" font-family="Barlow" font-size="12" text-anchor="middle">camera · depth · plans · voice</text>
+      <g font-family="Barlow" font-size="13" font-weight="700" fill="#15171A">
+        <rect x="20" y="24" width="140" height="44" rx="8" fill="#FFC400"/><text x="90" y="51" text-anchor="middle">Panel Scan</text>
+        <rect x="190" y="14" width="140" height="44" rx="8" fill="#FFC400"/><text x="260" y="41" text-anchor="middle">Rough-in Check</text>
+        <rect x="360" y="24" width="140" height="44" rx="8" fill="#FFC400"/><text x="430" y="51" text-anchor="middle">Wire Takeoff</text>
+        <rect x="20" y="232" width="140" height="44" rx="8" fill="#fff" stroke="#15171A"/><text x="90" y="259" text-anchor="middle">Wall Record</text>
+        <rect x="190" y="242" width="140" height="44" rx="8" fill="#fff" stroke="#15171A"/><text x="260" y="269" text-anchor="middle">Crown hard hat</text>
+        <rect x="360" y="232" width="140" height="44" rx="8" fill="#fff" stroke="#15171A"/><text x="430" y="259" text-anchor="middle">Tester Link</text>
+      </g>
+      <g stroke="#16B862" stroke-width="3"><path d="M90 68L210 112M260 58V110M430 68L310 112M90 232L210 188M260 242V190M430 232L310 188"/></g>
+    </svg>
+    <div>
+      <p class="lead" style="margin-bottom:12px">The core sees the room, measures it, matches it to the plans and talks back. Once it works on a phone, the same models run on the hard hat.</p>
+      <ul class="does">
+        <li><b>Yellow</b>: phone apps, no hardware, ship first.</li>
+        <li><b>White</b>: our own hardware and records, after crews already use the apps.</li>
+        <li>Every scan adds training data, so the core keeps getting better as AI gets better.</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<section class="sec"><div class="wrap">
+  <div class="kicker">3 · The electrician lineup</div>
+  <h2>Six products, one crew</h2>
+  <div class="grid g3">
+    <div class="box top"><span class="tag now">Phone · build first</span><h3>Panel Scan</h3><p>Snap a photo of a panel. It reads every breaker, writes the panel schedule, flags open slots and rough load, and prints labels.</p><p><b>Who pays:</b> service electricians, every single day. <b>Why first:</b> one photo, instant value, no hardware.</p></div>
+    <div class="box top"><span class="tag now">Phone · build first</span><h3>Rough-in Check</h3><p>Walk the room before the inspector. It checks box heights, staple spacing, nail plates and missing boxes against the plans, then sends a punch list to the foreman.</p><p><b>Who pays:</b> contractors who lose days to failed inspections. It flags, it never signs off on code.</p></div>
+    <div class="box"><span class="tag now">Phone</span><h3>Wire Takeoff</h3><p>Look around the room, get wire and conduit lengths, box and device counts, a material list and a quote. Look-to-bid, built for electricians.</p><p><b>Who pays:</b> small shops that bid at night after work.</p></div>
+    <div class="box"><span class="tag hw">Hardware</span><h3>Crown</h3><p>The hard hat module. Projects box and run layout on the wall, answers from the plans out loud, and records the shift hands free.</p><p><b>Who pays:</b> crews on new construction and data centers.</p></div>
+    <div class="box"><span class="tag hw">Record</span><h3>Wall Record</h3><p>Every wall captured before drywall. Later, point a phone at a finished wall and see where the cable runs. X-ray vision for remodels and service calls.</p><p><b>Who pays:</b> builders hand it to the owner; electricians use it on callbacks.</p></div>
+    <div class="box"><span class="tag hw">Bluetooth</span><h3>Tester Link</h3><p>Readings from any Bluetooth meter or tester land in the job record with the photo and location. Proof the work was tested.</p><p><b>Who pays:</b> commercial and data center crews that must document tests.</p></div>
+  </div>
+  <p class="note">Later, same core, other trades: look-to-bid for painters, layout for drywall and framing, a low voltage pack for data centers.</p>
+</div></section>
+
+<section class="sec"><div class="wrap">
+  <div class="kicker">4 · Where it goes</div>
+  <h2>Roadmap with go or stop gates</h2>
+  <div class="road">
+    <div class="box"><span class="when">Dec to Feb</span><p>Panel Scan and Rough-in Check on phones. Test with 5 electrical crews.</p><p class="gate">Go if 3 of 5 still use it on day 14.</p></div>
+    <div class="box"><span class="when">Mar to May</span><p>Wire Takeoff. Start charging. 10 Crown prototypes built from the $187 parts list.</p><p class="gate">Go if 20 paying users.</p></div>
+    <div class="box"><span class="when">Jun to Aug</span><p>Paid pilots of Crown and Wall Record with 3 contractors. Tester Link.</p><p class="gate">Go if a pilot crew asks to keep the hats.</p></div>
+    <div class="box"><span class="when">Sep to Nov</span><p>Seed round, about $1.5M, on real usage and the data set.</p><p class="gate">Go if 200 paying seats.</p></div>
+    <div class="box"><span class="when">2028</span><p>Second trade, data center pack, Beam room projector.</p><p class="gate">Aim: a business worth about $30M.</p></div>
+  </div>
+</div></section>
+
+<section class="sec"><div class="wrap">
+  <div class="kicker">5 · The business</div>
+  <h2>How it makes money</h2>
+  <div class="grid g2">
+    <table>
+      <tr><th>Product</th><th>Price idea (untested)</th></tr>
+      <tr><td>Phone apps (Panel Scan, Rough-in, Takeoff)</td><td>$29 per user a month</td></tr>
+      <tr><td>Crown hard hat</td><td>$99 per user a month, hat on loan</td></tr>
+      <tr><td>Wall Record</td><td>Per job, paid by the builder</td></tr>
+      <tr><td>Tester Link</td><td>Included with Crown</td></tr>
+    </table>
+    <div class="box">
+      <h3>Rough math</h3>
+      <p>2% of US electricians on the phone apps is about 16,400 seats. At $29 a month that is about <b>$5.7M a year</b>.</p>
+      <p>Add 2,000 Crown seats at $99 a month: about <b>$2.4M more</b>.</p>
+      <p>About $8M a year in revenue is the range where a $30M sale becomes realistic. These are targets, not forecasts.</p>
+    </div>
+  </div>
+  <h3 style="margin:28px 0 12px">Who else is out there</h3>
+  <table>
+    <tr><th>Company</th><th>What they do</th><th>Gap we take</th></tr>
+    <tr><td>ServiceTitan, BuildOps, Simpro</td><td>Office software: scheduling, dispatch, invoicing, with AI added</td><td>Nothing in the worker's hands at the wall</td></tr>
+    <tr><td>Ironsite</td><td>Camera hard hats, reports for superintendents</td><td>Serves the boss, not the electrician</td></tr>
+    <tr><td>NavigateAI</td><td>AI helper on phones and Meta glasses</td><td>No hardware of its own, no projection</td></tr>
+    <tr><td>Fluke Connect</td><td>Connected meters, Fluke only</td><td>Tester Link works with any brand</td></tr>
+    <tr class="us"><td>Us</td><td>Vision core in the worker's hands, phone first, then our own hat</td><td>Own the hardware and the data</td></tr>
+  </table>
+  <p class="note">Risks: crews stop using it; sites that ban cameras; recording consent laws; code rules differ by town (so checks are flags, never approvals); hardware ties up cash; selling takes daytime calls.</p>
+</div></section>
+
+<section class="sec"><div class="wrap">
+  <div class="kicker">6 · A new name</div>
+  <h2>Name ideas</h2>
+  <div class="grid g4">
+    <div class="box top name"><b>Chalkline</b><p>The first line every trade snaps on a job. Simple, physical, every trade knows it.</p></div>
+    <div class="box name"><b>Layline</b><p>The line you lay out to. Short and sounds like a tool brand.</p></div>
+    <div class="box name"><b>Plumbline</b><p>Your earlier pick. True and straight, but sounds like plumbing only.</p></div>
+    <div class="box name"><b>Truline</b><p>Work that is true to the plans.</p></div>
+    <div class="box name"><b>Fieldsight</b><p>Vision on the job site. Says what the core does.</p></div>
+    <div class="box name"><b>Rough-in</b><p>Every electrician knows the word. Might box us into one stage.</p></div>
+    <div class="box name"><b>Benchmark</b><p>The fixed point every measurement starts from.</p></div>
+    <div class="box name"><b>Kestrel</b><p>A bird that sees everything from above. A brand, not a description.</p></div>
+  </div>
+  <p class="note">Not yet checked for trademarks or domains. Pick 2 or 3 you like and I'll check them.</p>
+</div></section>
+
+<section class="sec"><div class="wrap">
+  <div class="kicker">7 · For you and your brother</div>
+  <h2>Questions to settle</h2>
+  <ol class="qs">
+    <li>Panel Scan or Rough-in Check as the very first app?</li>
+    <li>Do either of you know an electrician or a contractor who would test it this winter?</li>
+    <li>New construction and data centers, or service and remodel work first?</li>
+    <li>Which 2 or 3 names should I check?</li>
+  </ol>
+</div></section>
+<script>document.querySelector('.menu')?.addEventListener('click',e=>{const l=document.getElementById('links');const o=l.classList.toggle('open');e.target.setAttribute('aria-expanded',o)});</script>
+</body>
+</html>

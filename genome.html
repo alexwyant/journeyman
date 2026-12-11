@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Building Genome · see inside every wall</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M8 44c0-14 10-26 24-26s24 12 24 26z' fill='%23FFC400'/%3E%3Crect x='4' y='44' width='56' height='7' rx='3' fill='%23FFC400'/%3E%3Crect x='10' y='56' width='44' height='4' fill='%2316B862'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.ph{padding:clamp(24px,3.5vw,44px) 0 14px}
+.ph h1{font-size:clamp(36px,4.6vw,62px)}
+.ph .lead{margin-top:12px}
+.modes{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 12px}
+.modes button{font:700 15px var(--body);padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;color:var(--ink)}
+.modes button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.modes small{display:block;font-weight:500;font-size:12px;opacity:.7}
+.stage{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:16px;align-items:start;margin-bottom:40px}
+@media(max-width:980px){.stage{grid-template-columns:1fr}}
+.wallbox{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.wallbox svg{width:100%;height:auto;display:block;border-radius:8px;touch-action:none;cursor:crosshair}
+.layers{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.layers label{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:600;padding:7px 11px;border:1px solid var(--line);border-radius:999px;cursor:pointer;background:var(--card2)}
+.layers input{accent-color:var(--ink)}.layers i{width:12px;height:12px;border-radius:3px}
+.time{display:flex;align-items:center;gap:12px;margin-top:12px;font-size:14px}
+.time input{flex:1;accent-color:var(--hat2)}.time b{min-width:150px;text-align:right}
+.time button{font:700 13px var(--body);padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+.side{display:flex;flex-direction:column;gap:12px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.box h3{font-size:22px;margin-bottom:8px}
+.cut{border:2px solid var(--ink)}
+.cut .verdict{font:800 26px/1.05 var(--display);text-transform:uppercase;margin:4px 0 10px}
+.cut .verdict.ok{color:#0E6A38}.cut .verdict.no{color:var(--stop)}.cut .verdict.warn{color:#9a6a00}
+.hits{display:flex;flex-direction:column;gap:8px}
+.hit{display:grid;grid-template-columns:12px 1fr auto;gap:10px;align-items:start;font-size:14px;padding:8px 0;border-top:1px solid var(--line)}
+.hit:first-child{border-top:none}.hit i{width:12px;height:12px;border-radius:3px;margin-top:4px}.hit small{display:block;color:var(--quiet)}.hit em{font-style:normal;font-weight:700;white-space:nowrap}
+.log{max-height:360px;overflow:auto;font-size:14px}
+.log>div{display:grid;grid-template-columns:62px 1fr;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+.log>div:first-child{border-top:none}.log span{color:var(--quiet)}.log b{font-weight:700}
+.log .fresh{animation:fl 1.2s}@keyframes fl{from{background:#FFF1B3}}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stats div{background:var(--card2);border-radius:8px;padding:8px 10px;font-size:12px;color:var(--quiet)}.stats b{display:block;font:800 24px var(--display);color:var(--ink)}
+.owner{display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:center}
+.qr{width:96px;height:96px;background:#fff;border:1px solid var(--line);border-radius:8px}
+.why{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 48px}
+@media(max-width:860px){.why{grid-template-columns:1fr}}
+.why .box p{font-size:15px;color:var(--ink2)}
+.tip{font-size:13px;color:var(--quiet);margin-top:8px}
+</style>
+</head>
+<body>
+<nav class="nav"><div class="wrap">
+  <a class="brand" href="index.html"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 44c0-14 10-26 24-26s24 12 24 26z" fill="#FFC400"/><rect x="4" y="44" width="56" height="7" rx="3" fill="#FFC400"/><rect x="26" y="24" width="12" height="6" rx="2" fill="#15171A"/><rect x="10" y="56" width="44" height="4" fill="#16B862"/></svg>Journeyman</a>
+  <button class="menu" type="button" aria-expanded="false" aria-controls="links">Menu</button>
+  <div class="links" id="links"><a href="index.html">Home</a><a href="product.html">Products</a><a href="hardware.html">Hardware</a><a href="genome.html" aria-current="page">Genome</a><a href="app.html">App</a><a href="demo.html">Live demo</a><a href="business.html">Business</a><a href="plan.html">Plan</a></div>
+</div></nav>
+
+<header class="ph"><div class="wrap">
+  <div class="kicker">Building Genome · interactive demo</div>
+  <h1 style="margin-top:12px">Know what's inside every wall.</h1>
+  <p class="lead">Every trade on the job adds its layer as it works, through their phone or hat and the Site Core box. When the walls close, the record stays with the building for good.</p>
+  <div class="modes" id="modes">
+    <button type="button" data-m="build" aria-pressed="true">Watch it build<small>Day 1 to closed walls</small></button>
+    <button type="button" data-m="cut" aria-pressed="false">Before you cut<small>Tap the finished wall</small></button>
+    <button type="button" data-m="owner" aria-pressed="false">Hand to owner<small>What the buyer gets</small></button>
+  </div>
+</div></header>
+
+<main class="wrap">
+<div class="stage">
+  <div class="wallbox">
+    <svg id="wall" viewBox="0 0 1240 860" role="img" aria-label="Kitchen wall, 12 by 8 feet, with what is inside it"></svg>
+    <div class="layers" id="layers"></div>
+    <div class="time" id="timeRow"><button type="button" id="play">Play</button><input type="range" id="day" min="1" max="42" value="42" aria-label="Build day"><b id="dayLbl"></b></div>
+  </div>
+  <div class="side" id="side"></div>
+</div>
+<section class="why">
+  <div class="box"><h3>For the trades</h3><p>No more guessing where the cable runs before you drill. Fewer callbacks, fewer cut pipes, proof of what you installed and when.</p></div>
+  <div class="box"><h3>For the builder</h3><p>One record of every trade, captured without anyone filling out paperwork. Hand it over at closing as a selling point.</p></div>
+  <div class="box"><h3>For the owner</h3><p>Like a vehicle history report, but for what's behind the walls. It follows the house when it's sold and every remodel adds to it.</p></div>
+</section>
+</main>
+
+<script>
+(function(){
+'use strict';
+const $=s=>document.querySelector(s), NS='http://www.w3.org/2000/svg';
+// wall: 12 ft x 8 ft, 1 ft = 100 px, origin at bottom left, 20 px margin
+const X=ft=>20+ft*100, Y=ft=>20+(8-ft)*100;
+const TR={
+  frame:{n:'Framing',c:'#B88A55',crew:'Hudson Framing'},
+  elec:{n:'Electrical',c:'#E0A800',crew:'Bright Line Electric'},
+  plumb:{n:'Plumbing',c:'#1F6FD1',crew:'Dutchess Plumbing'},
+  hvac:{n:'HVAC',c:'#7A7F86',crew:'Valley Air'},
+  low:{n:'Low voltage',c:'#16A35A',crew:'NetPro'},
+  dry:{n:'Drywall',c:'#D9D4C7',crew:'Ridge Drywall'},
+};
+// items: trade, day added, shape, label, depth from finished face (in), detail
+const studs=[];for(let i=0;i<10;i++) studs.push(Math.min(12-0.125,i*16/12));
+const ITEMS=[];
+studs.forEach((x,i)=>ITEMS.push({t:'frame',day:2+Math.floor(i/4),k:'stud',x,label:'Stud '+(i+1),depth:'0.5 in',info:'2x4, 16 in on center'}));
+ITEMS.push({t:'frame',day:3,k:'plate',y:0,label:'Bottom plate'},{t:'frame',day:3,k:'plate',y:7.875,label:'Top plates'});
+ITEMS.push({t:'frame',day:4,k:'header',x1:7.2,x2:10.2,y:6.8,label:'Window header',info:'Doubled 2x10'});
+ITEMS.push({t:'frame',day:5,k:'block',x1:studs[3],x2:studs[4],y:4,label:'Fire block'});
+// plumbing: sink wall
+ITEMS.push({t:'plumb',day:9,k:'pipe',pts:[[8.7,0],[8.7,1.6]],w:22,label:'Drain, 2 in PVC',depth:'1.8 in',info:'Vent ties in at 1.6 ft'},
+           {t:'plumb',day:9,k:'pipe',pts:[[8.7,1.6],[8.7,7.9]],w:12,label:'Vent, 1.5 in',depth:'1.8 in'},
+           {t:'plumb',day:10,k:'pipe',pts:[[8.25,0],[8.25,1.75]],w:8,label:'Hot, 1/2 in PEX',depth:'1.2 in',col:'#D23A22'},
+           {t:'plumb',day:10,k:'pipe',pts:[[9.15,0],[9.15,1.75]],w:8,label:'Cold, 1/2 in PEX',depth:'1.2 in'});
+// HVAC
+ITEMS.push({t:'hvac',day:12,k:'duct',x1:studs[1],x2:studs[2],y1:0,y2:7.9,label:'Return duct',depth:'0.5 in',info:'14 x 3.5 in panned stud bay'});
+// electrical
+const BOX=[{x:1.6,y:1.5,l:'Outlet, counter'},{x:4.8,y:3.7,l:'Outlet, counter'},{x:6.6,y:3.7,l:'Outlet, counter'},{x:10.9,y:4,l:'Switch, 2 gang'},{x:11.2,y:6.9,l:'Light box'}];
+BOX.forEach((b,i)=>ITEMS.push({t:'elec',day:15+Math.floor(i/2),k:'box',x:b.x,y:b.y,label:b.l,depth:'flush',info:'20 A circuit 7'}));
+ITEMS.push({t:'elec',day:16,k:'wire',pts:[[0,4.6],[1.6,4.6],[1.6,1.65]],label:'12/2 cable, circuit 7',depth:'1.25 in',info:'Stapled 8 in from box'},
+           {t:'elec',day:16,k:'wire',pts:[[1.6,4.6],[4.8,4.6],[4.8,3.85]],label:'12/2 cable, circuit 7',depth:'1.25 in',info:'Runs through studs at 4.6 ft'},
+           {t:'elec',day:16,k:'wire',pts:[[4.8,4.6],[6.6,4.6],[6.6,3.85]],label:'12/2 cable, circuit 7',depth:'1.25 in'},
+           {t:'elec',day:17,k:'wire',pts:[[12,5.2],[10.9,5.2],[10.9,4.15]],label:'14/3 cable, circuit 9',depth:'1.25 in'},
+           {t:'elec',day:17,k:'wire',pts:[[10.9,5.2],[11.2,5.2],[11.2,6.8]],label:'14/2 switch leg',depth:'1.25 in'},
+           {t:'elec',day:18,k:'plate',x:studs[1],y:4.6,label:'Nail plate',info:'Covers cable near duct'});
+// low voltage
+ITEMS.push({t:'low',day:20,k:'box',x:3.2,y:1.5,label:'Data jack, Cat6',depth:'flush'},
+           {t:'low',day:20,k:'wire',pts:[[3.2,1.65],[3.2,7.9]],label:'Cat6 to attic',depth:'1.5 in'});
+// drywall
+ITEMS.push({t:'dry',day:30,k:'sheet',label:'1/2 in drywall, closed',info:'Inspection passed day 24'});
+// log events derived from items, plus inspections
+const EVENTS=[];
+const seen={};ITEMS.forEach(it=>{const key=it.t+it.day; if(seen[key]) {seen[key].n++; return;} seen[key]={day:it.day,t:it.t,label:it.label,n:1}; EVENTS.push(seen[key]);});
+EVENTS.push({day:24,t:'insp',label:'Rough in inspection passed',n:1},{day:42,t:'insp',label:'Record sealed and handed to owner',n:1});
+EVENTS.sort((a,b)=>a.day-b.day);
+
+let mode='build', day=42, on={frame:1,elec:1,plumb:1,hvac:1,low:1,dry:0}, tapAt=null, timer=null;
+function el(n,a,p){const e=document.createElementNS(NS,n); for(const k in a) e.setAttribute(k,a[k]); if(p) p.appendChild(e); return e;}
+function path(pts){return pts.map((p,i)=>(i?'L':'M')+X(p[0])+' '+Y(p[1])).join(' ');}
+function draw(){
+  const s=$('#wall'); s.innerHTML='';
+  const defs=el('defs',{},s);
+  const g1=el('pattern',{id:'osb',width:24,height:24,patternUnits:'userSpaceOnUse'},defs); el('rect',{width:24,height:24,fill:'#EFE7D6'},g1); el('path',{d:'M0 6h10M12 18h10M4 14h6',stroke:'#E0D3B8','stroke-width':3},g1);
+  el('rect',{x:0,y:0,width:1240,height:860,fill:'#2B2F34'},s);
+  el('rect',{x:X(0),y:Y(8),width:1200,height:800,fill:'url(#osb)'},s);
+  const closed=mode==='cut'||mode==='owner'?false:false;
+  const vis=it=>it.day<=day && on[it.t];
+  // order: frame, hvac, plumb, elec, low, dry
+  ['frame','hvac','plumb','elec','low'].forEach(t=>ITEMS.filter(i=>i.t===t&&vis(i)).forEach(it=>shape(s,it)));
+  const dryOn=(mode==='build' && day>=30 && on.dry) || mode==='cut';
+  if(dryOn){
+    el('rect',{x:X(0),y:Y(8),width:1200,height:800,fill:'#ECE8DE',opacity:mode==='cut'?.9:.96},s);
+    // the visible finished wall: boxes show as plates, window opening
+    BOX.forEach(b=>el('rect',{x:X(b.x)-22,y:Y(b.y)-34,width:44,height:68,rx:5,fill:'#fff',stroke:'#bbb'},s));
+    el('rect',{x:X(3.2)-22,y:Y(1.5)-34,width:44,height:68,rx:5,fill:'#fff',stroke:'#bbb'},s);
+    if(mode==='cut'){ // ghost of what's inside, faint
+      ['plumb','elec','low','hvac'].forEach(t=>ITEMS.filter(i=>i.t===t).forEach(it=>{const g=shape(s,it); g.setAttribute('opacity',.16);}));
+    }
+  }
+  // window opening
+  el('rect',{x:X(7.4),y:Y(6.6),width:260,height:200,fill:'#9CC3E6',stroke:'#5f6b75','stroke-width':6},s);
+  el('line',{x1:X(8.7),y1:Y(6.6),x2:X(8.7),y2:Y(4.6),stroke:'#5f6b75','stroke-width':4},s);
+  // countertop line
+  el('rect',{x:X(0),y:Y(3),width:1200,height:16,fill:'#3b3f45',opacity:.85},s);
+  // ruler
+  for(let f=0;f<=12;f+=2){el('text',{x:X(f),y:852,fill:'#aeb4ba','font-size':16,'text-anchor':'middle','font-family':'Barlow'},s).textContent=f+' ft';}
+  if(tapAt) drawTap(s);
+}
+function shape(s,it){
+  const c=it.col||TR[it.t].c, g=el('g',{'data-l':it.label},s);
+  if(it.k==='stud') el('rect',{x:X(it.x),y:Y(8),width:15,height:800,fill:c,stroke:'#8d6a40'},g);
+  if(it.k==='plate'&&it.t==='frame') el('rect',{x:X(0),y:Y(it.y+.125),width:1200,height:15,fill:c,stroke:'#8d6a40'},g);
+  if(it.k==='header') el('rect',{x:X(it.x1),y:Y(it.y+.8),width:(it.x2-it.x1)*100,height:80,fill:c,stroke:'#8d6a40'},g);
+  if(it.k==='block') el('rect',{x:X(it.x1)+15,y:Y(it.y),width:(it.x2-it.x1)*100-15,height:15,fill:c,stroke:'#8d6a40'},g);
+  if(it.k==='pipe'){el('path',{d:path(it.pts),stroke:c,'stroke-width':it.w,fill:'none','stroke-linecap':'round'},g); el('path',{d:path(it.pts),stroke:'#fff','stroke-width':2,fill:'none',opacity:.35},g);}
+  if(it.k==='duct') el('rect',{x:X(it.x1)+15,y:Y(it.y2),width:(it.x2-it.x1)*100-15,height:(it.y2-it.y1)*100,fill:c,opacity:.75,stroke:'#5a5f66','stroke-dasharray':'8 6'},g);
+  if(it.k==='wire') el('path',{d:path(it.pts),stroke:c,'stroke-width':6,fill:'none','stroke-linejoin':'round'},g);
+  if(it.k==='box') el('rect',{x:X(it.x)-20,y:Y(it.y)-30,width:40,height:60,rx:4,fill:it.t==='low'?'#fff':'#3a6fd8',stroke:c,'stroke-width':4},g);
+  if(it.k==='plate'&&it.t==='elec') el('rect',{x:X(it.x)-8,y:Y(it.y)-14,width:30,height:28,fill:'#c9ced3',stroke:'#7b8288'},g);
+  return g;
+}
+// geometry for "what is near this point"
+function near(fx,fy){
+  const R=0.5, out=[];
+  ITEMS.forEach(it=>{
+    if(!['plumb','elec','low','hvac'].includes(it.t)) return;
+    let d=99;
+    if(it.pts){for(let i=1;i<it.pts.length;i++) d=Math.min(d,segD(fx,fy,it.pts[i-1],it.pts[i]));}
+    if(it.k==='box') d=Math.max(0,Math.hypot(fx-it.x,fy-it.y)-.25);
+    if(it.k==='duct') d=(fx>=it.x1&&fx<=it.x2)?0:Math.min(Math.abs(fx-it.x1),Math.abs(fx-it.x2));
+    if(it.k==='plate') d=Math.hypot(fx-it.x,fy-it.y);
+    if(d<=R) out.push({it,d});
+  });
+  const stud=studs.map(x=>Math.abs(fx-(x+.06))).sort((a,b)=>a-b)[0];
+  return {hits:out.sort((a,b)=>a.d-b.d), stud};
+}
+function segD(px,py,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy; let t=l?((px-a[0])*dx+(py-a[1])*dy)/l:0; t=Math.max(0,Math.min(1,t)); return Math.hypot(px-(a[0]+t*dx),py-(a[1]+t*dy));}
+const inch=f=>Math.round(f*12)+' in';
+function drawTap(s){
+  const {fx,fy}=tapAt;
+  el('circle',{cx:X(fx),cy:Y(fy),r:50,fill:'none',stroke:'#15171A','stroke-width':3,'stroke-dasharray':'6 6'},s);
+  el('circle',{cx:X(fx),cy:Y(fy),r:7,fill:'#D23A22',stroke:'#fff','stroke-width':3},s);
+  near(fx,fy).hits.forEach(h=>{const g=shape(s,h.it); g.setAttribute('opacity',1);});
+}
+function side(){
+  const S=$('#side');
+  if(mode==='build'){
+    const ev=EVENTS.filter(e=>e.day<=day);
+    const n=ITEMS.filter(i=>i.day<=day).length;
+    S.innerHTML=`<div class="box"><h3>Day ${day} on site</h3><div class="stats"><div>Items recorded<b>${n}</b></div><div>Trades<b>${new Set(ITEMS.filter(i=>i.day<=day).map(i=>i.t)).size}</b></div><div>Paperwork filled<b>0</b></div></div><p class="tip">Nobody typed anything. Each item came from a phone scan or a hat recording, matched to the plans by Site Core.</p></div>
+      <div class="box"><h3>Live record</h3><div class="log">${ev.slice().reverse().map((e,i)=>`<div class="${i===0&&timer?'fresh':''}"><span>Day ${e.day}</span><div><b>${e.t==='insp'?'Inspection':TR[e.t].n}</b> · ${e.label}${e.n>1?' and '+(e.n-1)+' more':''}<br><span>${e.t==='insp'?'Town of Wappinger':TR[e.t].crew}</span></div></div>`).join('')}</div></div>`;
+  } else if(mode==='cut'){
+    if(!tapAt){ S.innerHTML=`<div class="box cut"><h3>Before you cut</h3><div class="verdict">Tap the wall</div><p>Tap anywhere you plan to drill or cut. It checks everything within 6 inches, using the record from when the wall was open.</p></div>`; return; }
+    const r=near(tapAt.fx,tapAt.fy), live=r.hits.find(h=>h.it.t==='elec'&&h.it.k==='wire'&&h.d<.34), water=r.hits.find(h=>h.it.t==='plumb'&&h.d<.34);
+    const v=live?['no','Stop, live cable']:water?['no','Stop, water line']:r.hits.length?['warn','Careful, something close']:['ok','Clear to cut'];
+    S.innerHTML=`<div class="box cut"><h3>At ${(tapAt.fx).toFixed(1)} ft over, ${(tapAt.fy).toFixed(1)} ft up</h3><div class="verdict ${v[0]}">${v[1]}</div>
+      <div class="hits">${r.hits.length?r.hits.map(h=>`<div class="hit"><i style="background:${h.it.col||TR[h.it.t].c}"></i><div><b>${h.it.label}</b><small>${TR[h.it.t].n} · ${TR[h.it.t].crew} · day ${h.it.day}${h.it.depth?' · '+h.it.depth+' deep':''}${h.it.info?' · '+h.it.info:''}</small></div><em>${h.d<.05?'Here':inch(h.d)+' away'}</em></div>`).join(''):'<p>Nothing within 6 inches.</p>'}</div>
+      <p class="tip">Nearest stud is ${inch(r.stud)} away. Try the counter outlets, the sink wall, or the space near the window.</p></div>`;
+  } else {
+    S.innerHTML=`<div class="box"><h3>142 Riverside Dr · Kitchen</h3><div class="owner"><svg class="qr" viewBox="0 0 21 21">${qr()}</svg><div><p><b>Building Genome record</b></p><p class="tip" style="margin:4px 0 0">Scan to open. Goes with the house when it's sold.</p></div></div></div>
+      <div class="box"><h3>What's in this record</h3><div class="stats"><div>Walls<b>38</b></div><div>Items<b>1,284</b></div><div>Trades<b>6</b></div><div>Photos<b>2,910</b></div><div>Inspections<b>4</b></div><div>Warranty docs<b>17</b></div></div></div>
+      <div class="box"><h3>Who did the work</h3><div class="log">${Object.keys(TR).filter(k=>k!=='dry').concat(['dry']).map(k=>`<div><span><i style="display:inline-block;width:12px;height:12px;border-radius:3px;background:${TR[k].c}"></i></span><div><b>${TR[k].n}</b><br><span>${TR[k].crew}</span></div></div>`).join('')}</div></div>`;
+  }
+}
+function qr(){let o='',seed=7;const r=()=>(seed=(seed*16807)%2147483647)/2147483647;for(let y=0;y<21;y++)for(let x=0;x<21;x++){const f=(x<7&&y<7)||(x>13&&y<7)||(x<7&&y>13);const on=f?((x%14===0||x%14===6||y%14===0||y%14===6)||(x%14>1&&x%14<5&&y%14>1&&y%14<5)):r()>.5;if(on)o+=`<rect x="${x}" y="${y}" width="1" height="1"/>`;}return o;}
+function layers(){
+  $('#layers').innerHTML=Object.keys(TR).map(k=>`<label><input type="checkbox" data-t="${k}" ${on[k]?'checked':''}><i style="background:${TR[k].c}"></i>${TR[k].n}</label>`).join('');
+}
+function setDay(d){day=d; $('#day').value=d; $('#dayLbl').textContent='Day '+d+(d>=30?' · walls closed':d>=24?' · inspected':''); draw(); side();}
+$('#layers').addEventListener('change',e=>{const t=e.target.dataset.t; if(t){on[t]=e.target.checked?1:0; draw();}});
+$('#day').addEventListener('input',e=>{stop(); setDay(+e.target.value);});
+function stop(){clearInterval(timer); timer=null; $('#play').textContent='Play';}
+$('#play').onclick=()=>{ if(timer){stop();return;} if(day>=42) setDay(1); $('#play').textContent='Pause'; timer=setInterval(()=>{ if(day>=42){stop();return;} setDay(day+1); },350); };
+$('#modes').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; mode=b.dataset.m; stop(); tapAt=null;
+  document.querySelectorAll('#modes button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  $('#timeRow').style.display=mode==='build'?'':'none'; $('#layers').style.display=mode==='build'?'':'none';
+  if(mode==='cut'){ tapAt={fx:4.8,fy:4.3}; } draw(); side();});
+$('#wall').addEventListener('pointerdown',e=>{ if(mode!=='cut') return; const r=$('#wall').getBoundingClientRect(); const px=(e.clientX-r.left)/r.width*1240, py=(e.clientY-r.top)/r.height*860;
+  const fx=(px-20)/100, fy=8-(py-20)/100; if(fx<0||fx>12||fy<0||fy>8) return; tapAt={fx,fy}; draw(); side();});
+on.dry=1; layers(); setDay(24);
+document.querySelector('.menu')?.addEventListener('click',e=>{const l=document.getElementById('links');const o=l.classList.toggle('open');e.target.setAttribute('aria-expanded',o)});
+})();
+</script>
+</body>
+</html>
