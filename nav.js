@@ -7,6 +7,7 @@ const PAGES = [
   {f:'index.html', t:'Home', d:'The pitch in one page', top:1},
   {f:'product.html', t:'Products', d:'Every product and what it does', top:1},
   {f:'hardware.html', t:'Hardware', d:'3D models with every part and cost', top:1},
+  {f:'trades.html', t:'Trades', d:'A tool for each trade that checks the work', top:1},
   {f:'demos.html', t:'Demos', d:'Everything you can click through', top:1},
   {f:'genome.html', t:'Building Genome', d:'See inside a finished wall', demo:1},
   {f:'site.html', t:'Live job site', d:'Site Core and a whole crew, live', demo:1},
@@ -45,10 +46,10 @@ if(foot){
 }
 const st = document.createElement('style');
 st.textContent = `
-.fnav{display:flex;flex-direction:column;gap:18px;padding-top:28px;border-top:1px solid var(--line)}
+.fnav{display:flex!important;flex-direction:column;flex-wrap:nowrap!important;justify-content:flex-start!important;gap:18px;padding-top:28px;border-top:1px solid var(--line)}
 .fnext{display:flex;flex-direction:column;gap:2px;padding:18px 20px;border-radius:12px;background:var(--ink);color:#fff;text-decoration:none;max-width:420px}
 .fnext small{color:var(--hat);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:12px}.fnext b{font:800 26px var(--display);text-transform:uppercase}.fnext span{opacity:.75;font-size:14px}
-.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;align-items:start;width:100%}
 .fgrid a{display:flex;flex-direction:column;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);text-decoration:none;color:var(--ink)}
 .fgrid a[aria-current]{border-color:var(--ink)}.fgrid b{font-size:15px}.fgrid span{font-size:13px;color:var(--quiet)}
 .fsmall{font-size:13px;color:var(--quiet);margin:0}`;

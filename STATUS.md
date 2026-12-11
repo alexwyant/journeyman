@@ -4,6 +4,8 @@ Updated 2026-12-11. Whoever works on this (a person or their Claude) updates thi
 
 **Where it stands:** Ready to show. Demos page walks through five demos in order (Genome, live job site, app, projector, savings calculator). Hardware page has 3D models and parts lists for the Clip, Crown, Tester Link, Site Core and Room Harness. Every page shares one menu and a footer that links to every page.
 
+**New Dec 11:** Trades page: a different direction from cameras and projectors. Small modules on tools crews already own (Tool Link battery adapter, Nail Check for framers, Torque Record for electricians, Press Proof for plumbers, Charge Record for HVAC) that check the work and save it to the Genome. Recommended start: Tool Link plus Nail Check.
+
 **Next:** Show it to your brother and get his read on the numbers. Pick a name. Talk to 2 or 3 electricians about the Clip and the Genome before building hardware.
 
 ## Decisions so far
@@ -16,6 +18,7 @@ Updated 2026-12-11. Whoever works on this (a person or their Claude) updates thi
 - Name: Journeyman is a working name. Chalkline was turned down. New ideas still needed.
 
 ## Open questions
+- Start with Tool Link plus Nail Check, or the Clip?
 - Which electricians or contractors will test it this winter?
 - New construction first, or remodel and service?
 - The name.
