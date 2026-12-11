@@ -6,6 +6,8 @@ Updated 2026-12-11. Whoever works on this (a person or their Claude) updates thi
 
 **New Dec 11:** Trades page: a different direction from cameras and projectors. Small modules on tools crews already own (Tool Link battery adapter, Nail Check for framers, Torque Record for electricians, Press Proof for plumbers, Charge Record for HVAC) that check the work and save it to the Genome. Recommended start: Tool Link plus Nail Check.
 
+**Cleanup Dec 11 (afternoon):** Home and Products pages rewritten short around Genome, Site Core and the Clip. Hardware models rebuilt to look like real products. Business model now uses the current prices and includes Site Core revenue (year 5: about $23.7M recurring, 82% gross margin, $1.3M peak cash, all assumptions). Plan and Trades pages trimmed.
+
 **Next:** Show it to your brother and get his read on the numbers. Pick a name. Talk to 2 or 3 electricians about the Clip and the Genome before building hardware.
 
 ## Decisions so far

@@ -3,187 +3,53 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Journeyman · Products</title>
-<meta name="description" content="The Journeyman product family: the Crown hard hat module, the Site Brain app, Look to Bid, Beam, Pins and the tester link, with what is built and what is next.">
+<title>Products · Journeyman</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M8 44c0-14 10-26 24-26s24 12 24 26z' fill='%23FFC400'/%3E%3Crect x='4' y='44' width='56' height='7' rx='3' fill='%23FFC400'/%3E%3Crect x='10' y='56' width='44' height='4' fill='%2316B862'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <style>
-.ph{padding:clamp(40px,6vw,72px) 0 34px;border-bottom:1px solid var(--line)}
-.ph .lead{margin-top:16px}
-.jump{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
-.jump a{text-decoration:none;font-weight:600;font-size:14px;padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
-.prod{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,48px);align-items:start}
-@media(max-width:900px){.prod{grid-template-columns:1fr}}
-.prod .pic{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;position:sticky;top:84px}
-@media(max-width:900px){.prod .pic{position:static}}
-.prod .pic svg{width:100%;height:auto;display:block}
-.prod h2{margin:10px 0 12px}
-.spec{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:20px}
-@media(max-width:520px){.spec{grid-template-columns:1fr}}
-.spec div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
-.spec b{display:block;font:700 19px var(--display);text-transform:uppercase}
-.spec span{font-size:14px;color:var(--ink2)}
-.est{font-size:12px;color:var(--quiet);font-style:italic}
-.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:10px}
-@media(max-width:820px){.flow{grid-template-columns:1fr 1fr;gap:10px}}
-.flow div{background:var(--card);border:1px solid var(--line);padding:18px;position:relative}
-.flow div:first-child{border-radius:12px 0 0 12px}.flow div:last-child{border-radius:0 12px 12px 0}
-@media(max-width:820px){.flow div{border-radius:12px!important}}
-.flow b{font:800 34px/1 var(--display);color:var(--hat2);display:block;margin-bottom:6px}
-.flow h3{font-size:20px;margin-bottom:6px}.flow p{font-size:14.5px;color:var(--ink2)}
-.road{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;position:relative}
-@media(max-width:900px){.road{grid-template-columns:1fr 1fr}}@media(max-width:520px){.road{grid-template-columns:1fr}}
-.road .card{border-top:5px solid var(--line)}.road .card.now{border-top-color:var(--hat)}
-.road .when{font:700 13px var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--quiet)}
-.road h3{margin:6px 0 8px}
-.bom td:first-child{width:46%;font-weight:600}
-.sec-head .tag{justify-self:start}
+.ph{padding:clamp(24px,3.5vw,48px) 0 8px}.ph h1{font-size:clamp(38px,5vw,68px);margin-top:12px}
+.grp{padding:clamp(20px,3vw,36px) 0;border-top:1px solid var(--line);margin-top:24px}
+.grp h2{font-size:clamp(26px,3vw,36px);margin:8px 0 16px}
+.rows{display:flex;flex-direction:column;gap:10px}
+.row{display:grid;grid-template-columns:220px 1fr auto;gap:8px 20px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 20px;text-decoration:none;color:var(--ink)}
+a.row:hover{border-color:var(--ink)}
+.row h3{font-size:24px}.row p{font-size:16px;color:var(--ink2)}
+.row .st{font:700 12px var(--body);letter-spacing:.08em;text-transform:uppercase;padding:5px 9px;border-radius:6px;background:var(--card2);white-space:nowrap}
+.row .st.now{background:var(--hat)}
+.row .price{display:block;font-size:13px;color:var(--quiet);margin-top:2px}
+@media(max-width:760px){.row{grid-template-columns:1fr}.row .st{justify-self:start}}
+.note{font-size:13px;color:var(--quiet);margin:14px 0 48px}
 </style>
 </head>
 <body>
-<nav class="nav"><div class="wrap">
-  <a class="brand" href="index.html"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 44c0-14 10-26 24-26s24 12 24 26z" fill="#FFC400"/><rect x="4" y="44" width="56" height="7" rx="3" fill="#FFC400"/><rect x="26" y="24" width="12" height="6" rx="2" fill="#15171A"/><rect x="10" y="56" width="44" height="4" fill="#16B862"/></svg>Journeyman</a>
-  <button class="menu" type="button" aria-expanded="false" aria-controls="links">Menu</button>
-  <div class="links" id="links"></div>
-</div></nav>
+<nav class="nav"><div class="wrap"><a class="brand" href="index.html">Journeyman</a><div class="links" id="links"></div></div></nav>
+<main class="wrap">
+  <header class="ph"><div class="kicker">Products</div><h1>One record. Everything feeds it.</h1></header>
 
-<header class="ph"><div class="wrap">
-  <div class="kicker">Products</div>
-  <h1 style="margin-top:14px;font-size:clamp(40px,6vw,76px)">Tools that do real work on site</h1>
-  <p class="lead">Every product shares one vision core and writes to one record of the job. Each one is marked honestly: what is built, what is next and what comes later.</p>
-  <div class="jump"><a href="#crown">Crown hard hat</a><a href="#software">What the software adds</a><a href="#brain">Site Brain app</a><a href="#bid">Look to Bid</a><a href="#beam">Beam</a><a href="#pins">Pins</a><a href="#tester">Tester link</a><a href="#trust">Privacy</a><a href="#road">Roadmap</a></div>
-</div></header>
+  <section class="grp"><div class="kicker">The core</div><h2>What every job gets</h2><div class="rows">
+    <a class="row" href="genome.html"><h3>Building Genome</h3><div><p>The permanent record of what's inside every wall.</p><span class="price">Per job, paid by the builder</span></div><span class="st now">Demo ready</span></a>
+    <a class="row" href="site.html"><h3>Site Core</h3><div><p>The job site box. Runs it all without cell signal.</p><span class="price">$149 per site a month</span></div><span class="st now">Demo ready</span></a>
+    <a class="row" href="app.html"><h3>The app</h3><div><p>Worker's phone and foreman's screen, always in sync.</p><span class="price">$29 per user a month</span></div><span class="st now">Demo ready</span></a>
+  </div></section>
 
-<section id="crown"><div class="wrap prod">
-  <div class="pic">
-    <svg viewBox="0 0 520 380" role="img" aria-label="Side drawing of the Crown module on a hard hat, with each part labeled">
-      <rect width="520" height="380" fill="#F6F4EF" rx="10"/>
-      <path d="M110 250c0-82 66-140 150-140s150 58 150 140z" fill="#FFC400"/>
-      <path d="M260 110c-30 0-56 10-76 26" stroke="#F2B600" stroke-width="6" fill="none"/>
-      <rect x="70" y="246" width="380" height="20" rx="10" fill="#F2B600"/>
-      <rect x="320" y="176" width="118" height="56" rx="12" fill="#17191D"/>
-      <circle cx="410" cy="204" r="14" fill="#0B1D3A" stroke="#BFC4CB" stroke-width="4"/>
-      <rect x="342" y="192" width="30" height="24" rx="4" fill="#0B1D3A"/><circle cx="357" cy="204" r="6" fill="#16B862"/>
-      <circle cx="388" cy="204" r="4" fill="#5A1040"/>
-      <rect x="64" y="176" width="70" height="52" rx="10" fill="#17191D"/>
-      <g fill="#37D67A"><circle cx="82" cy="216" r="3"/><circle cx="94" cy="216" r="3"/><circle cx="106" cy="216" r="3"/></g>
-      <circle cx="260" cy="232" r="18" fill="#17191D"/><circle cx="260" cy="232" r="8" fill="#F2B600"/>
-      <path d="M440 204 L520 150 L520 258 Z" fill="#16B862" opacity=".18"/>
-      <g font-family="Barlow, sans-serif" font-size="14" font-weight="600" fill="#15171A">
-        <line x1="357" y1="190" x2="330" y2="120" stroke="#15171A"/><text x="250" y="114">Projector</text>
-        <line x1="410" y1="190" x2="440" y2="120" stroke="#15171A"/><text x="420" y="114">Camera</text>
-        <line x1="388" y1="210" x2="470" y2="300" stroke="#15171A"/><text x="430" y="318">Depth sensor</text>
-        <line x1="260" y1="250" x2="260" y2="310" stroke="#15171A"/><text x="200" y="328">Speaker over each ear</text>
-        <line x1="99" y1="176" x2="99" y2="130" stroke="#15171A"/><text x="60" y="122">Battery in back</text>
-      </g>
-    </svg>
-    <p class="est" style="margin-top:8px">Drawing for scale and layout, not a final industrial design. <a href="demo.html#hat">Spin the 3D model</a>.</p>
-  </div>
-  <div>
-    <span class="tag next">Building first</span>
-    <h2>Crown, the hard hat module</h2>
-    <p class="lead">A module that clips on a standard hard hat. It sees what the worker sees, draws on the wall, talks and listens, and keeps a record of the shift.</p>
-    <div class="spec">
-      <div><b>Projector</b><span>Laser, no focusing. About 5 ft wide at 6 ft away.</span> <span class="est">estimate</span></div>
-      <div><b>Camera</b><span>12 MP, 102 degree wide lens. Records the full shift.</span></div>
-      <div><b>Depth sensor</b><span>Measures distance to everything in view so the hat knows where the wall is.</span></div>
-      <div><b>Audio</b><span>Mics under the brim, a speaker over each ear like a quarterback helmet.</span></div>
-      <div><b>Battery</b><span>Swappable pack in back, target a 10 hour shift.</span> <span class="est">estimate</span></div>
-      <div><b>Brain</b><span>Tracking and plans run on the hat. Basements and steel buildings do not stop it.</span></div>
-    </div>
-    <h3 style="margin-top:28px">First prototype, about $187 in parts</h3>
-    <div class="tscroll" style="margin-top:10px"><table class="t bom">
-      <tr><th>Part</th><th>Job</th></tr>
-      <tr><td>Raspberry Pi Zero 2 W</td><td>Brain for version 0</td></tr>
-      <tr><td>Camera Module 3 Wide</td><td>Video and photos</td></tr>
-      <tr><td>Three I2S microphones</td><td>Hears questions over site noise</td></tr>
-      <tr><td>Two small speakers, MAX98357A amps</td><td>Answers out loud</td></tr>
-      <tr><td>Bosch BNO055 motion sensor</td><td>Head position and direction</td></tr>
-      <tr><td>Two 21700 cells</td><td>Power for the shift</td></tr>
-      <tr><td>128 GB high endurance card</td><td>Video storage</td></tr>
-      <tr><td>Privacy switch and LED, 3D printed clip</td><td>Camera off in one flick, everyone can see when it records</td></tr>
-    </table></div>
-    <p class="src">Prices to be confirmed when ordered. The projector and depth sensor come in prototype 2.</p>
-  </div>
-</div></section>
+  <section class="grp"><div class="kicker">On the worker</div><h2>Hands free help</h2><div class="rows">
+    <a class="row" href="hardware.html#clip"><h3>Clip</h3><div><p>On the work belt. Projects marks, measures, answers.</p><span class="price">$49 per worker a month, hardware included</span></div><span class="st">3D model</span></a>
+    <a class="row" href="hardware.html#crown"><h3>Crown</h3><div><p>The hard hat version of the Clip.</p><span class="price">$99 per worker a month</span></div><span class="st">3D model</span></a>
+  </div></section>
 
-<section id="software" class="yellow"><div class="wrap">
-  <div class="sec-head"><div class="kicker">Hardware plus software</div><h2>The hat is the body. The software is why crews keep it.</h2>
-    <p class="lead" style="color:#2a2400">A camera on a hat is not new. What it does with what it sees is. Every one of these runs on the same hat, and every update adds more.</p></div>
-  <div class="grid g3">
-    <div class="card"><h3>Plans that talk back</h3><p class="q">Ask any question about the job out loud and hear the answer with the sheet number. Works in a basement with no signal.</p></div>
-    <div class="card"><h3>Layout without a tape</h3><p class="q">Box heights, drill points and stud spacing drawn on the wall from the plan, right where you look.</p></div>
-    <div class="card"><h3>Catch it before the inspector</h3><p class="q">Compares what is built with what is drawn and flags the miss while it is a 5 minute fix, not a callback.</p></div>
-    <div class="card"><h3>Every wall, recorded</h3><p class="q">An as built record of pipes, cables and studs before drywall. Gold for service calls, remodels and warranty claims.</p></div>
-    <div class="card"><h3>Paperwork that writes itself</h3><p class="q">Daily report, punch list, photos by room and sign off, built from the shift. The foreman reviews instead of typing.</p></div>
-    <div class="card"><h3>Smarter every month</h3><p class="q">The same hat learns new checks and new trades over the air. Crews pay the same and get more.</p></div>
-  </div>
-</div></section>
-
-<section id="brain"><div class="wrap">
-  <div class="sec-head"><span class="tag built">Working draft</span><h2>Site Brain, the app</h2>
-    <p class="lead">The software every tool feeds. Workers ask and log on the job. Foremen see issues, progress and the daily report without chasing anyone.</p></div>
-  <div class="flow">
-    <div><b>1</b><h3>Load the plans</h3><p>Upload the drawings and specs for the job. Each sheet is read and indexed.</p></div>
-    <div><b>2</b><h3>Ask out loud</h3><p>"Switch height in 204?" The answer comes from this job's plans, with the sheet it came from.</p></div>
-    <div><b>3</b><h3>Show the work</h3><p>A photo or a look from the hat is checked against the plan. Problems become issues with a location.</p></div>
-    <div><b>4</b><h3>Close the day</h3><p>Daily report, open issues and sign off are written for the foreman automatically.</p></div>
-  </div>
-  <div class="grid g2" style="margin-top:22px">
-    <div class="card"><h3>Built in version 0.4</h3><ul class="ticks"><li>Worker and foreman screens</li><li>Eight trades, three sample jobs with three weeks of data</li><li>Answers from plan PDFs with the source sheet</li><li>Photo checks, issues, material tags, daily report, sign off</li><li>Runs locally with no installs</li></ul></div>
-    <div class="card"><h3>Not done yet</h3><ul class="ticks"><li>Answers tested with a live AI key on real plans</li><li>Spanish, for the crews that work in it</li><li>Offline plans on the hat itself</li><li>Hosting for pilot crews</li></ul></div>
-  </div>
-</div></section>
-
-<section id="bid"><div class="wrap prod">
-  <div class="pic"><svg viewBox="0 0 520 320" role="img" aria-label="A phone looking at a room, showing wall area, gallons and a quote">
-    <rect width="520" height="320" fill="#F6F4EF" rx="10"/><polygon points="40,60 260,20 480,60 480,270 260,300 40,270" fill="#EDE7DA" stroke="#D5D1C6"/>
-    <line x1="260" y1="20" x2="260" y2="300" stroke="#D5D1C6"/>
-    <g stroke="#16B862" stroke-width="3" fill="none" stroke-dasharray="9 6"><polygon points="52,72 252,36 252,286 52,258"/><polygon points="268,36 468,72 468,258 268,286"/></g>
-    <rect x="180" y="96" width="160" height="200" rx="18" fill="#15171A"/><rect x="190" y="110" width="140" height="172" rx="8" fill="#FFFFFF"/>
-    <g font-family="Barlow Condensed, sans-serif" font-weight="800" fill="#15171A"><text x="260" y="146" font-size="26" text-anchor="middle">412 SQ FT</text><text x="260" y="180" font-size="17" fill="#3C4148" text-anchor="middle">2 COATS · 2.4 GAL</text><rect x="200" y="200" width="120" height="44" rx="6" fill="#FFC400"/><text x="260" y="229" font-size="20" text-anchor="middle">QUOTE $1,180</text></g>
-    <text x="260" y="266" font-family="Barlow, sans-serif" font-size="12" fill="#5E656D" text-anchor="middle">Example only</text>
-  </svg></div>
-  <div><span class="tag next">Next, phone first</span><h2>Look to Bid, for painters</h2>
-    <p class="lead">Walk the room with a phone and get wall area, gallons and a quote before you leave the driveway. It uses the same vision core as the hat, so it ships fast and reaches trades that never wear a hard hat.</p>
-    <ul class="ticks"><li>Measures walls, ceilings and trim from a short video</li><li>Subtracts doors and windows</li><li>Gallons by coats and coverage, priced with the crew's own rates</li><li>Sends a clean quote to the customer on the spot</li></ul>
-    <p class="src" style="margin-top:14px">Why it matters: it brings in paying users and video data early, before the hat hardware is ready.</p></div>
-</div></section>
-
-<section><div class="wrap">
-  <div class="sec-head"><div class="kicker">Later products</div><h2>Same core, more of the job</h2></div>
-  <div class="grid g3">
-    <div class="card" id="beam"><span class="tag later">Year 2</span><h3 style="margin-top:10px">Beam</h3><p class="q">A tripod projector that lays out a whole room at once for the layout crew, from the same plan the hats use.</p></div>
-    <div class="card" id="pins"><span class="tag later">Year 2</span><h3 style="margin-top:10px">Pins</h3><p class="q">Cheap tags on boxes, panels and materials. The hat reads them, so the record knows what was installed where.</p></div>
-    <div class="card" id="tester"><span class="tag later">Year 2</span><h3 style="margin-top:10px">Tester link</h3><p class="q">Meters and testers send readings straight into the record, tied to the circuit and the room. No clipboard.</p></div>
-  </div>
-</div></section>
-
-<section id="trust" class="dark"><div class="wrap">
-  <div class="sec-head"><div class="kicker">Privacy and trust</div><h2>Built so crews want to wear it</h2>
-    <p class="lead">A camera on a worker's head only works if the worker trusts it. These are rules, not settings.</p></div>
-  <div class="grid g4">
-    <div class="card"><h3>Off switch</h3><p>A physical switch kills the camera. A light shows everyone when it records.</p></div>
-    <div class="card"><h3>Never scores people</h3><p>No productivity rankings of workers. The record is about the work.</p></div>
-    <div class="card"><h3>Your record</h3><p>A worker keeps a record of the work they did, and can take it with them.</p></div>
-    <div class="card"><h3>Site rules first</h3><p>Camera free zones and consent laws are respected per site, set by the foreman.</p></div>
-  </div>
-</div></section>
-
-<section id="road"><div class="wrap">
-  <div class="sec-head"><div class="kicker">Roadmap</div><h2>Gates, not guesses</h2><p class="lead">Each step has a test. If it fails, we change the plan before spending more.</p></div>
-  <div class="road">
-    <div class="card now"><div class="when">Dec 2026 to Jan 2027</div><h3>Phone test</h3><p class="q">5 crews on the phone app. Pass: 3 of 5 still using it on day 14.</p></div>
-    <div class="card"><div class="when">Feb to Apr 2027</div><h3>10 prototype hats</h3><p class="q">Hand built units on real jobs. Pass: crews ask to keep them.</p></div>
-    <div class="card"><div class="when">May to Aug 2027</div><h3>Paid pilots</h3><p class="q">Crews pay monthly. Pass: they renew without a discount.</p></div>
-    <div class="card"><div class="when">Sep to Nov 2027</div><h3>Seed round</h3><p class="q">About $1.5M to build the first production run and hire.</p></div>
-  </div>
-</div></section>
-
+  <section class="grp"><div class="kicker">On the tools</div><h2>Tools that check the work</h2><div class="rows">
+    <a class="row" href="trades.html"><h3>Tool Link</h3><div><p>An adapter that makes any cordless tool report what it did.</p></div><span class="st">Concept</span></a>
+    <a class="row" href="trades.html"><h3>Nail Check</h3><div><p>Framers: catches missed nails before the wall is covered.</p></div><span class="st">Concept</span></a>
+    <a class="row" href="trades.html"><h3>Torque Record</h3><div><p>Electricians: proof every connection was tightened right.</p></div><span class="st">Concept</span></a>
+    <a class="row" href="trades.html"><h3>Press Proof</h3><div><p>Plumbers: confirms every fitting was fully pressed.</p></div><span class="st">Concept</span></a>
+    <a class="row" href="hardware.html#tester"><h3>Tester Link</h3><div><p>Clips over any meter and saves the reading.</p></div><span class="st">3D model</span></a>
+    <a class="row" href="hardware.html#harness"><h3>Room Harness</h3><div><p>Each room's wiring, cut and labeled from the plans.</p></div><span class="st">3D model</span></a>
+  </div></section>
+  <p class="note">Prices are planned and not tested with buyers yet. Nothing here is built as hardware yet.</p>
+</main>
 <footer id="foot"></footer>
-<script>document.querySelector('.menu').addEventListener('click',e=>{const l=document.getElementById('links');const o=l.classList.toggle('open');e.currentTarget.setAttribute('aria-expanded',o);});</script>
 <script src="nav.js"></script>
 </body>
 </html>

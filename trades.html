@@ -19,13 +19,13 @@
 @media(max-width:860px){.trades{grid-template-columns:1fr}}
 .t{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:10px}
 .t .tr{font:700 12px var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--quiet)}
-.t h3{font-size:28px}.t .tool{font-size:17px;font-weight:600}
+.t h3{font-size:28px}.t .tool{font-size:17px;color:var(--ink2)}
 .t dl{display:grid;grid-template-columns:110px 1fr;gap:6px 12px;margin:4px 0 0;font-size:14px}
 .t dt{color:var(--quiet);font-weight:700}.t dd{margin:0;color:var(--ink2)}
 .t .v{margin-top:auto;padding-top:10px;border-top:1px dashed var(--line);font-size:14px;font-weight:700}
 .tag{display:inline-block;font:700 11px var(--body);letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:5px;background:var(--hat);margin-right:6px}
 table{width:100%;border-collapse:collapse;font-size:15px;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}th{background:var(--card2);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+table{min-width:560px}th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}th{background:var(--card2);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
 tr.top td{background:#FFF8DB;font-weight:600}
 .dots i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--line);margin-right:3px}.dots i.on{background:var(--ink)}
 .note{font-size:14px;color:var(--quiet);margin-top:12px;line-height:1.5}
@@ -39,15 +39,14 @@ tr.top td{background:#FFF8DB;font-weight:600}
 <header class="ph"><div class="wrap">
   <div class="kicker">Trade by trade · a different direction</div>
   <h1 style="margin-top:12px">Tools that check the work while they do it.</h1>
-  <p class="lead">Not cameras and not projectors. The tools a crew already holds, a nailer, a torque driver, a press tool, refrigerant gauges, each fitted with a small module. Every nail, terminal, fitting and charge gets recorded where it happened, checked on the spot, and saved to the Building Genome.</p>
+  <p class="lead">Small modules on the tools crews already own. Every nail, connection and fitting is checked on the spot and saved to the Building Genome.</p>
 </div></header>
 <main class="wrap">
 <section class="big">
   <div><div class="kicker" style="color:#d6d9dc">The idea in one line</div><h2 style="margin-top:10px">The work proves itself.</h2>
-    <p>Today, checking work means someone looks at it later: the foreman, the inspector, or the homeowner when something leaks. We put the check inside the tool. The tool knows <b>what it just did</b> (force, torque, pressure, time) and Site Core knows <b>where in the building it happened</b>. Together they flag a bad nail, a loose lug or a half pressed fitting <b>before the wall closes</b>.</p>
-    <p>Every tool event is also training data. The more crews use it, the better it gets at telling good work from bad. Nobody else has that data.</p></div>
+    <p>The tool knows <b>what it just did</b>. Site Core knows <b>where it happened</b>. Together they catch a bad nail or a loose connection <b>before the wall closes</b>, and every event trains the model.</p></div>
   <svg viewBox="0 0 360 260" aria-hidden="true"><rect width="360" height="260" rx="14" fill="#23282e"/>
-    <rect x="140" y="105" width="80" height="50" rx="8" fill="#FFC400"/><text x="180" y="135" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="16" fill="#15171A">SITE CORE</text>
+    <rect x="140" y="105" width="80" height="50" rx="8" fill="#FFC400"/><text x="180" y="135" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="13" fill="#15171A">SITE CORE</text>
     <g font-family="Barlow, sans-serif" font-size="13" font-weight="700" fill="#fff">
       <rect x="14" y="18" width="110" height="40" rx="8" fill="#3a4048"/><text x="69" y="43" text-anchor="middle">Nailer</text>
       <rect x="236" y="18" width="110" height="40" rx="8" fill="#3a4048"/><text x="291" y="43" text-anchor="middle">Torque driver</text>
@@ -61,30 +60,10 @@ tr.top td{background:#FFF8DB;font-weight:600}
   <div class="kicker">The four biggest trades</div>
   <h2>One tool each, same platform</h2>
   <div class="trades">
-    <div class="t"><span class="tr">Framing and carpentry</span><h3>Nail Check</h3><p class="tool">A clip on module for pneumatic and cordless nailers.</p>
-      <dl><dt>The pain</dt><dd>Shear walls need a set nail pattern. Missed or overdriven nails are hard to see and get caught at inspection, or never.</dd>
-      <dt>What it does</dt><dd>Counts every shot, feels whether it set right, and Site Core places it on the wall. Gaps in the pattern light up on the foreman's screen before sheathing is covered.</dd>
-      <dt>Gets smarter</dt><dd>Each shot's sound and recoil teaches it to tell a good set from a miss, a split or a shiner.</dd>
-      <dt>Out there now</dt><dd>Shot counters exist on some cordless nailers. We have not found anything that maps nails to a wall and checks the pattern.</dd></dl>
-      <p class="v"><span class="tag">Strong</span>New, sells to builders who fail shear wall inspections</p></div>
-    <div class="t"><span class="tr">Electricians</span><h3>Torque Record</h3><p class="tool">A module for torque screwdrivers and drivers on panel and lug work.</p>
-      <dl><dt>The pain</dt><dd>The electrical code requires terminals to be tightened to the maker's torque with a calibrated tool. Proving it was done is mostly a signature.</dd>
-      <dt>What it does</dt><dd>Logs every terminal: torque reached, time, which breaker or lug. Beeps if one was missed or under. Hands the inspector a report.</dd>
-      <dt>Gets smarter</dt><dd>Torque curves show stripped screws and cross threading, and help predict which connections run hot later.</dd>
-      <dt>Out there now</dt><dd>Calibrated torque screwdrivers are common. Per terminal records tied to the panel are rare.</dd></dl>
-      <p class="v"><span class="tag">Strong</span>Fills a real code requirement, fits the panel work electricians already do</p></div>
-    <div class="t"><span class="tr">Plumbers</span><h3>Press Proof</h3><p class="tool">A module for press fitting tools, plus a test gauge that logs itself.</p>
-      <dl><dt>The pain</dt><dd>One fitting that wasn't fully pressed can leak months later inside a finished wall. Pressure tests are written on paper, if at all.</dd>
-      <dt>What it does</dt><dd>Confirms each press finished its full cycle and places it on the run. Logs the pressure test with a start, end and drop, saved to the Genome.</dd>
-      <dt>Gets smarter</dt><dd>Press force curves reveal a bad jaw or a missed fitting. Test logs learn what a slow leak looks like.</dd>
-      <dt>Out there now</dt><dd>Some press tools count cycles and digital levels log slope over Bluetooth. Nothing we found maps each fitting in the building.</dd></dl>
-      <p class="v"><span class="tag">Good</span>Clear value, works with tools plumbers already own</p></div>
-    <div class="t"><span class="tr">HVAC</span><h3>Charge Record</h3><p class="tool">Clip on pressure and temperature probes that save every system's start up.</p>
-      <dl><dt>The pain</dt><dd>Wrong refrigerant charge and leaky ducts cut efficiency and kill equipment early. The start up numbers usually get lost.</dd>
-      <dt>What it does</dt><dd>Records the charge, superheat, subcool and airflow at start up and saves them to the Genome as the system's baseline.</dd>
-      <dt>Gets smarter</dt><dd>With baselines from thousands of systems, it can tell an owner years later that theirs is drifting toward failure.</dd>
-      <dt>Out there now</dt><dd>Wireless probes are already common from several makers. Our angle is the lifetime record, not the probe.</dd></dl>
-      <p class="v"><span class="tag" style="background:var(--card2)">Later</span>Crowded hardware, but the record is worth a lot to owners</p></div>
+    <div class="t"><span class="tr">Framers</span><h3>Nail Check</h3><p class="tool">Counts every nail and places it on the wall. Missed spots show up before the wall is covered.</p><p class="v"><span class="tag">Start here</span>New. We found nothing that maps nails to a wall.</p></div>
+    <div class="t"><span class="tr">Electricians</span><h3>Torque Record</h3><p class="tool">Logs every connection as it's tightened and hands the inspector a report.</p><p class="v"><span class="tag">Second</span>Code already requires the torque. Proof is the gap.</p></div>
+    <div class="t"><span class="tr">Plumbers</span><h3>Press Proof</h3><p class="tool">Confirms each fitting was fully pressed and logs the pressure test.</p><p class="v"><span class="tag" style="background:var(--card2)">Third</span>One missed fitting is a leak inside a finished wall.</p></div>
+    <div class="t"><span class="tr">HVAC</span><h3>Charge Record</h3><p class="tool">Saves each system's start up numbers as its lifetime baseline.</p><p class="v"><span class="tag" style="background:var(--card2)">Later</span>Probes already exist. The record is the value.</p></div>
   </div>
 </section>
 
@@ -92,16 +71,8 @@ tr.top td{background:#FFF8DB;font-weight:600}
   <div class="kicker">For every trade</div>
   <h2>Two things every worker could use</h2>
   <div class="trades">
-    <div class="t"><span class="tr">All trades</span><h3>Tool Link</h3><p class="tool">A thin adapter between any cordless tool and its battery.</p>
-      <dl><dt>What it does</dt><dd>Turns any brand of drill, saw or driver into a tool that reports what it did and where, through Site Core. Also finds lost tools and flags theft.</dd>
-      <dt>Why it matters</dt><dd>It is how Nail Check, Torque Record and Press Proof reach tools crews already own, without asking them to buy new ones.</dd>
-      <dt>Cost</dt><dd>Estimated $25 to $35 in parts. One design per battery platform.</dd></dl>
-      <p class="v"><span class="tag">Platform</span>The way in for every trade</p></div>
-    <div class="t"><span class="tr">All trades</span><h3>Site Ears</h3><p class="tool">Hearing protection with the job's assistant built in.</p>
-      <dl><dt>What it does</dt><dd>Blocks site noise, lets the crew talk to each other, and answers out loud from the plans. Reads out measurements and tool results.</dd>
-      <dt>Why it matters</dt><dd>Workers already must wear hearing protection near loud tools. Talking to the plans needs no screen and no free hand.</dd>
-      <dt>Out there now</dt><dd>Smart earmuffs that filter speech from noise exist. None we found know the job's plans or the Genome.</dd></dl>
-      <p class="v"><span class="tag" style="background:var(--card2)">Partner</span>Better to partner with an earmuff maker than build our own</p></div>
+    <div class="t"><span class="tr">All trades</span><h3>Tool Link</h3><p class="tool">A thin adapter between any cordless tool and its battery. The tool reports what it did and where.</p><p class="v"><span class="tag">Platform</span>How the checks reach tools crews already own. About $30 in parts (estimate).</p></div>
+    <div class="t"><span class="tr">All trades</span><h3>Site Ears</h3><p class="tool">Hearing protection that answers from the plans and lets the crew talk.</p><p class="v"><span class="tag" style="background:var(--card2)">Partner</span>Smart earmuffs exist. Better to partner than build.</p></div>
   </div>
 </section>
 
@@ -119,7 +90,7 @@ tr.top td{background:#FFF8DB;font-weight:600}
 <section class="sec">
   <div class="kicker">Side by side</div>
   <h2>Where to start</h2>
-  <table>
+  <div style="overflow-x:auto"><table>
     <tr><th>Idea</th><th>New?</th><th>Cost to prototype</th><th>Workers it reaches</th><th>Data value</th></tr>
     <tr class="top"><td>Tool Link + Nail Check</td><td class="dots"><i class="on"></i><i class="on"></i><i class="on"></i></td><td>Low, about $40 a unit (estimate)</td><td>Every framer, then every trade</td><td class="dots"><i class="on"></i><i class="on"></i><i class="on"></i></td></tr>
     <tr class="top"><td>Torque Record</td><td class="dots"><i class="on"></i><i class="on"></i><i></i></td><td>Low</td><td>Every electrician</td><td class="dots"><i class="on"></i><i class="on"></i><i class="on"></i></td></tr>
@@ -127,8 +98,8 @@ tr.top td{background:#FFF8DB;font-weight:600}
     <tr><td>Clip (projector)</td><td class="dots"><i class="on"></i><i class="on"></i><i></i></td><td>Medium, optics are hard</td><td>Every trade</td><td class="dots"><i class="on"></i><i class="on"></i><i></i></td></tr>
     <tr><td>Charge Record</td><td class="dots"><i class="on"></i><i></i><i></i></td><td>Low, but crowded</td><td>HVAC techs</td><td class="dots"><i class="on"></i><i class="on"></i><i></i></td></tr>
     <tr><td>Site Ears</td><td class="dots"><i class="on"></i><i></i><i></i></td><td>Partner</td><td>Every trade</td><td class="dots"><i class="on"></i><i></i><i></i></td></tr>
-  </table>
-  <p class="note">My pick: start with Tool Link and Nail Check. It is new, cheap to build, works with tools crews already own, and every shot feeds the Building Genome. Torque Record is the second product because it uses the same Tool Link and solves a code requirement. All costs here are early estimates. Before building, check patents on tool sensing and talk to 3 framers and 3 electricians.</p>
+  </table></div>
+  <p class="note">Our pick: Tool Link plus Nail Check first. Costs are early estimates. Check patents and talk to 3 framers and 3 electricians before building.</p>
 </section>
 </main>
 <footer id="foot"></footer>

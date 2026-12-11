@@ -69,20 +69,53 @@
       <div class="box"><table class="bom" id="bom"></table><div class="cost" id="cost"></div><p class="note">Prices are single unit retail from the parts list, rounded, to be verified before ordering. At 1,000 units most parts drop 30 to 50 percent.</p></div>
     </div>
   </div>
-  <section class="how box"><h3>How to read this</h3><ol>
-    <li><b>Pull apart</b> spreads the parts so you can see how it goes together.</li>
-    <li><b>Tap a row</b> in the parts list and that part lights up on the model.</li>
-    <li>Prototype cost is what we pay for one hand built unit. Target is the cost at a first run of 1,000.</li>
-  </ol></section>
 </main>
 
 <footer id="foot"></footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/geometries/RoundedBoxGeometry.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
 <script>
 (function(){
 'use strict';
 const T=window.THREE, $=s=>document.querySelector(s);
 const C={hat:0xFFC400,hat2:0xE5AE00,ink:0x16181b,dark:0x2a2e33,metal:0x9aa3ab,green:0x16B862,glass:0x1b2a3a,copper:0xc8773a,white:0xf2f2ee,red:0xD23A22,blue:0x1F5FBF,board:0x1d5c3a,wood:0xb88a55};
+
+// ---------- realistic look: env lighting, rounded parts, real materials ----------
+const MAT={};
+function mat(c,o){o=o||{};const k=c+JSON.stringify(o);if(MAT[k])return MAT[k];
+  return MAT[k]=new T.MeshPhysicalMaterial(Object.assign({color:c,roughness:.5,metalness:0,envMapIntensity:.45},o));}
+const M={
+  hdpe:()=>mat(0xE0A500,{roughness:.38,clearcoat:.5,clearcoatRoughness:.3}),
+  rubberY:()=>mat(0xD99A00,{roughness:.8}),
+  soft:()=>mat(0x1f2225,{roughness:.6}),
+  softDark:()=>mat(0x1b1d20,{roughness:.7}),
+  glass:()=>mat(0x05070a,{roughness:.04,clearcoat:1,clearcoatRoughness:.02,metalness:.2}),
+  lens:()=>mat(0x0a1620,{roughness:.02,clearcoat:1,metalness:.5}),
+  alu:()=>mat(0xb8bdc2,{roughness:.32,metalness:.9}),
+  steel:()=>mat(0x8f969c,{roughness:.28,metalness:.95}),
+  pcb:()=>mat(0x0f5132,{roughness:.45,clearcoat:.4}),
+  chip:()=>mat(0x111214,{roughness:.35}),
+  gold:()=>mat(0xd4a84a,{roughness:.25,metalness:1}),
+  cellBlue:()=>mat(0x2563c9,{roughness:.35,clearcoat:.5}),
+  foam:()=>mat(0x2e3135,{roughness:1}),
+  nmWhite:()=>mat(0xf1efe8,{roughness:.55}),
+  nmYellow:()=>mat(0xf2c230,{roughness:.55}),
+  ply:()=>mat(0xc9a679,{roughness:.8}),
+};
+const glow=(c,i)=>new T.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:i||1.2});
+function rb(w,h,d,r,m,seg){return new T.Mesh(new T.RoundedBoxGeometry(w,h,d,seg||4,Math.min(r,w/2-.001,h/2-.001,d/2-.001)),m);}
+function plate(w,h,d,r,m,bev){r=Math.min(r,w/2-.001,h/2-.001);bev=Math.min(bev==null?Math.min(.04,d/3):bev,d/2-.001);const sh=new T.Shape(),x=-w/2+bev,y=-h/2+bev,W=w-2*bev,H=h-2*bev,rr=Math.max(.001,r-bev);
+  sh.moveTo(x+rr,y);sh.lineTo(x+W-rr,y);sh.quadraticCurveTo(x+W,y,x+W,y+rr);sh.lineTo(x+W,y+H-rr);sh.quadraticCurveTo(x+W,y+H,x+W-rr,y+H);sh.lineTo(x+rr,y+H);sh.quadraticCurveTo(x,y+H,x,y+H-rr);sh.lineTo(x,y+rr);sh.quadraticCurveTo(x,y,x+rr,y);
+  const geo=new T.ExtrudeGeometry(sh,{depth:d-2*bev,bevelEnabled:true,bevelThickness:bev,bevelSize:bev,bevelSegments:5,curveSegments:20});geo.translate(0,0,-(d-2*bev)/2);return new T.Mesh(geo,m);}
+function cyl(rt,rb_,h,m,seg){return new T.Mesh(new T.CylinderGeometry(rt,rb_,h,seg||40),m);}
+function texMat(draw,w,h,o){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=8;return new T.MeshPhysicalMaterial(Object.assign({map:t,roughness:.5,envMapIntensity:.4},o||{}));}
+function lensAt(g,add,part,x,y,z,r,off,rot){const grp=[];
+  const barrel=cyl(r*1.25,r*1.35,.06,M.soft());barrel.rotation.x=Math.PI/2;barrel.position.set(x,y,z);grp.push(barrel);
+  const ring=new T.Mesh(new T.TorusGeometry(r*1.05,r*.12,16,48),M.alu());ring.position.set(x,y,z+.032);grp.push(ring);
+  const glass=new T.Mesh(new T.SphereGeometry(r,32,16,0,Math.PI*2,0,Math.PI/2.6),M.lens());glass.rotation.x=Math.PI/2;glass.position.set(x,y,z+.02);grp.push(glass);
+  grp.forEach(m=>add(m,part,off));}
+function screws(add,part,pts,z,off){pts.forEach(([x,y])=>{const s=cyl(.022,.022,.012,M.steel(),16);s.rotation.x=Math.PI/2;s.position.set(x,y,z);add(s,part,off);});}
 
 // ---------- products: build(), parts with id, label, explode offset, BOM rows ----------
 const P={};
@@ -103,34 +136,38 @@ P.crown={name:'Crown',sub:'Hard hat module',what:'Clips on any standard hard hat
   ['shell','Shell and clips','3D printed housing, rail clips fit any cap style hat',1,12],
  ],
  build(g,add){
-  const shellM=new T.MeshPhysicalMaterial({color:0xF0B000,roughness:.32,clearcoat:.6,clearcoatRoughness:.25}), shell=new T.Mesh(new T.SphereGeometry(1,48,32,0,Math.PI*2,0,Math.PI/2),shellM); shell.scale.set(1.05,.9,1.25); add(shell,'hat');
-  const brim=new T.Mesh(new T.CylinderGeometry(1.32,1.36,.06,48),std(C.hat2,.5)); brim.scale.set(1,1,1.18); brim.position.y=.02; add(brim,'hat');
-  const ridge=new T.Mesh(new T.TorusGeometry(.95,.05,10,48,Math.PI),shellM); ridge.rotation.y=Math.PI/2; ridge.scale.set(1.25,.92,1); add(ridge,'hat');
-  // front module on the brim
-  const mod=rbox(.9,.32,.3,C.ink); mod.position.set(0,.36,1.12); add(mod,'shell',[0,.1,.9]);
-  const lens=new T.Mesh(new T.CylinderGeometry(.085,.085,.06,32),std(C.glass,.1,.3)); lens.rotation.x=Math.PI/2; lens.position.set(-.18,.38,1.29); add(lens,'cam',[0,.15,1.4]);
-  const ring=new T.Mesh(new T.TorusGeometry(.09,.015,10,32),std(C.metal,.3,.8)); ring.position.set(-.18,.38,1.3); add(ring,'cam',[0,.15,1.4]);
-  const tof=rbox(.12,.07,.04,0x0c0c0c); tof.position.set(.05,.38,1.28); add(tof,'tof',[0,.25,1.3]);
-  const pj=rbox(.18,.1,.05,0x202428); pj.position.set(.27,.38,1.28); add(pj,'proj',[.3,.1,1.4]);
-  const pw=new T.Mesh(new T.PlaneGeometry(.14,.06),new T.MeshStandardMaterial({color:C.green,emissive:C.green,emissiveIntensity:.8})); pw.position.set(.27,.38,1.306); add(pw,'proj',[.3,.1,1.4]);
-  const led=new T.Mesh(new T.SphereGeometry(.018,12,12),new T.MeshStandardMaterial({color:C.red,emissive:C.red,emissiveIntensity:1})); led.position.set(.4,.47,1.27); add(led,'priv',[.5,.3,1.1]);
-  const sw=rbox(.07,.04,.05,C.dark); sw.position.set(-.4,.5,1.2); add(sw,'priv',[-.5,.3,1.1]);
-  const board=rbox(.6,.03,.22,C.board); board.position.set(0,.36,1.1); add(board,'brain',[0,.55,.6]);
-  const chip=rbox(.12,.02,.12,0x111); chip.position.set(-.05,.385,1.1); add(chip,'brain',[0,.55,.6]);
-  const sd=rbox(.08,.012,.1,0x2b5fb0); sd.position.set(.2,.39,1.1); add(sd,'sd',[.4,.7,.6]);
-  const imu=rbox(.1,.02,.1,0x6a2b8f); imu.position.set(-.25,.39,1.1); add(imu,'imu',[-.4,.7,.6]);
-  // mic holes along the module top
-  for(let i=0;i<3;i++){const m=new T.Mesh(new T.CylinderGeometry(.018,.018,.02,12),std(0x555,.6));m.position.set(-.25+i*.25,.525,1.12);add(m,'mics',[0,.5,1]);}
+  // shell: a real full brim hard hat profile, turned on a lathe, then stretched front to back
+  const prof=[[0,1.04],[.22,1.03],[.45,.99],[.64,.9],[.8,.76],[.91,.58],[.98,.4],[1.02,.24],[1.05,.14],[1.16,.1],[1.3,.065],[1.42,.03],[1.46,.005],[1.43,-.01],[1.3,.02],[1.12,.06],[1.0,.08]].map(p=>new T.Vector2(p[0],p[1]));
+  const shellG=new T.LatheGeometry(prof,96); const shell=new T.Mesh(shellG,M.hdpe()); shell.material.side=T.DoubleSide; shell.scale.set(1,1,1.2); add(shell,'hat');
+  // three raised ribs over the crown
+  [-.22,0,.22].forEach(x=>{const pts=[];for(let i=0;i<=40;i++){const a=-1.25+2.5*i/40;const r=1.0;pts.push(new T.Vector3(x*(1-Math.abs(a)*.18),.08+Math.cos(a)*.98,Math.sin(a)*r*1.2));}
+    const rib=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),80,x?.035:.05,10),M.hdpe()); add(rib,'hat');});
+  // suspension band inside
+  const band=new T.Mesh(new T.TorusGeometry(.86,.035,10,64),M.softDark()); band.rotation.x=Math.PI/2; band.scale.set(1,1.18,1); band.position.y=.22; add(band,'hat');
+  // front module
+  const body=plate(1.0,.36,.3,.1,M.soft(),.05); body.position.set(0,.5,1.15); body.rotation.x=-.12; add(body,'shell',[0,.1,.9]);
+  const face=plate(.92,.28,.03,.07,M.glass(),.008); face.position.set(0,.5,1.31); face.rotation.x=-.12; add(face,'shell',[0,.1,.9]);
+  const clipM=rb(.5,.14,.36,.04,M.softDark()); clipM.position.set(0,.34,1.12); add(clipM,'shell',[0,.1,.9]);
+  lensAt(g,add,'cam',-.24,.5,1.33,.075,[0,.15,1.4]);
+  const tof=rb(.13,.07,.02,.02,mat(0x111111,{roughness:.1,clearcoat:1})); tof.position.set(.02,.52,1.335); add(tof,'tof',[0,.25,1.3]);
+  const pj=rb(.2,.1,.02,.03,glow(0x1fd16a,.9)); pj.position.set(.26,.5,1.34); add(pj,'proj',[.3,.1,1.4]);
+  const led=new T.Mesh(new T.SphereGeometry(.016,16,12),glow(0xff3b2f,1.6)); led.position.set(.4,.585,1.33); add(led,'priv',[.5,.3,1.1]);
+  const sw=rb(.09,.035,.06,.012,M.alu()); sw.position.set(-.42,.68,1.14); add(sw,'priv',[-.5,.3,1.1]);
+  for(let i=0;i<3;i++){const m=cyl(.012,.012,.02,mat(0x050505),12);m.position.set(-.2+i*.2,.68,1.16);add(m,'mics',[0,.5,1]);}
+  screws(add,'shell',[[-.44,.38],[.44,.38]],1.3,[0,.1,.9]);
+  // inside parts, seen when pulled apart
+  const board=rb(.7,.03,.22,.01,M.pcb()); board.position.set(0,.5,1.12); add(board,'brain',[0,.75,.6]);
+  const soc=rb(.13,.02,.13,.01,M.chip()); soc.position.set(-.08,.525,1.12); add(soc,'brain',[0,.75,.6]);
+  const sd=rb(.09,.012,.11,.005,mat(0x1b4fa8,{roughness:.4})); sd.position.set(.22,.525,1.12); add(sd,'sd',[.4,.9,.6]);
+  const imu=rb(.08,.015,.08,.005,M.chip()); imu.position.set(-.27,.525,1.12); add(imu,'imu',[-.4,.9,.6]);
   // ear speakers on the suspension
-  [-1,1].forEach(s=>{const sp=new T.Mesh(new T.CylinderGeometry(.13,.13,.06,28),std(C.dark,.5)); sp.rotation.z=Math.PI/2; sp.position.set(s*1.0,-.18,.1); add(sp,'spk',[s*.5,-.1,0]);
-    const gr=new T.Mesh(new T.CircleGeometry(.11,24),std(0x0c0c0c,.9)); gr.rotation.y=s*Math.PI/2; gr.position.set(s*1.035,-.18,.1); add(gr,'spk',[s*.5,-.1,0]);
-    const arm=rbox(.04,.34,.06,C.ink); arm.position.set(s*1.0,.02,.1); add(arm,'shell',[s*.3,0,0]);});
-  // rear battery
-  const bp=rbox(.6,.28,.22,C.ink); bp.position.set(0,.3,-1.18); add(bp,'batt',[0,.2,-.9]);
-  [-.14,.14].forEach(x=>{const c=new T.Mesh(new T.CylinderGeometry(.1,.1,.5,24),std(0x2c7be5,.4)); c.rotation.z=Math.PI/2; c.position.set(x*1.4-.0,.3,-1.18); c.scale.set(1,1,1); c.position.x=0; c.position.y=.3+x*.6; add(c,'batt',[0,.2+x*1.5,-1.4]);});
-  // cable from front to back over the ridge
-  const curve=new T.CatmullRomCurve3([new T.Vector3(.38,.45,1.0),new T.Vector3(.4,.92,.4),new T.Vector3(.4,.92,-.4),new T.Vector3(.38,.42,-1.05)]);
-  add(new T.Mesh(new T.TubeGeometry(curve,40,.02,8),std(C.ink,.6)),'shell',[0,.3,0]);
+  [-1,1].forEach(s=>{const pod=rb(.14,.26,.2,.06,M.soft()); pod.position.set(s*.9,.02,.12); add(pod,'spk',[s*.5,-.15,0]);
+    const grill=cyl(.075,.075,.02,mat(0x0d0d0d,{roughness:.9}),28); grill.rotation.z=Math.PI/2; grill.position.set(s*.98,.02,.12); add(grill,'spk',[s*.5,-.15,0]);});
+  // rear battery and the cable over the ribs
+  const bp=rb(.62,.3,.2,.07,M.soft()); bp.position.set(0,.42,-1.22); bp.rotation.x=.25; add(bp,'batt',[0,.2,-.9]);
+  for(let i=0;i<5;i++){const r=rb(.5,.02,.03,.008,M.softDark()); r.position.set(0,.33+i*.045,-1.33+i*.012); r.rotation.x=.25; add(r,'batt',[0,.2,-.9]);}
+  const curve=new T.CatmullRomCurve3([new T.Vector3(.42,.62,1.02),new T.Vector3(.46,.95,.55),new T.Vector3(.46,1.08,0),new T.Vector3(.46,.95,-.6),new T.Vector3(.36,.55,-1.08)]);
+  add(new T.Mesh(new T.TubeGeometry(curve,60,.018,10),M.softDark()),'shell',[0,.3,0]);
  }};
 P.tester={name:'Tester Link',sub:'Clip on reader',what:'A small camera that clips over the screen of any meter, from any brand. It reads the number and saves it to the job with a photo and the room.',
  specs:[['Works with','Any meter'],['Battery','2 weeks'],['Link','Bluetooth to phone'],['Reads','Volts, amps, ohms']],
@@ -145,20 +182,30 @@ P.tester={name:'Tester Link',sub:'Clip on reader',what:'A small camera that clip
   ['meter','Meter (theirs)','Their own meter, any brand. Not part of our cost.',0,0],
  ],
  build(g,add){
-  const body=rbox(1.1,1.9,.38,0xe0a800); body.position.set(0,0,0); add(body,'meter');
-  const face=rbox(.92,1.72,.05,C.ink); face.position.set(0,0,.2); add(face,'meter');
-  const lcd=new T.Mesh(new T.PlaneGeometry(.7,.36),new T.MeshStandardMaterial({color:0x9fb08a,emissive:0x34402a,emissiveIntensity:.4})); lcd.position.set(0,.52,.23); add(lcd,'meter');
-  const dial=new T.Mesh(new T.CylinderGeometry(.3,.3,.08,40),std(0x3a3f45,.5)); dial.rotation.x=Math.PI/2; dial.position.set(0,-.15,.26); add(dial,'meter');
-  const knob=rbox(.5,.08,.06,0xdddddd); knob.position.set(0,-.15,.31); knob.rotation.z=.5; add(knob,'meter');
-  [[-.25,-.7],[0,-.7],[.25,-.7]].forEach(([x,y],i)=>{const j=new T.Mesh(new T.CylinderGeometry(.06,.06,.06,20),std(i===2?C.red:0x111,.5)); j.rotation.x=Math.PI/2; j.position.set(x,y,.24); add(j,'meter');});
-  // clip-on reader over the display
-  const cap=rbox(.86,.5,.26,C.ink); cap.position.set(0,.52,.42); add(cap,'shell',[0,.4,.9]);
-  const lens=new T.Mesh(new T.CylinderGeometry(.05,.05,.04,24),std(C.glass,.1,.3)); lens.rotation.x=Math.PI/2; lens.position.set(0,.52,.29); add(lens,'brain',[0,.55,.7]);
-  const pcb=rbox(.6,.03,.3,C.board); pcb.position.set(0,.52,.47); pcb.rotation.x=Math.PI/2; add(pcb,'brain',[0,.55,.7]);
-  const bat=rbox(.5,.3,.06,0x2c7be5); bat.position.set(0,.52,.53); add(bat,'batt',[0,.7,1.2]);
-  const ring=new T.Mesh(new T.TorusGeometry(.12,.015,8,32),new T.MeshStandardMaterial({color:0xffffff,emissive:0xffffff,emissiveIntensity:.6})); ring.position.set(0,.52,.3); add(ring,'led',[0,.55,.6]);
-  const b=new T.Mesh(new T.CylinderGeometry(.06,.06,.04,20),std(C.hat,.5)); b.position.set(.3,.79,.42); add(b,'btn',[.3,.9,.9]);
-  [-1,1].forEach(s=>{const arm=rbox(.06,.4,.5,C.dark); arm.position.set(s*.59,.52,.25); add(arm,'clip',[s*.5,.4,.6]);});
+  const holster=plate(1.42,2.5,.55,.26,M.rubberY(),.1); add(holster,'meter');
+  const body=plate(1.2,2.3,.5,.18,mat(0x2b2d30,{roughness:.55}),.06); body.position.z=.06; add(body,'meter');
+  const lcdBez=plate(1.0,.66,.04,.08,M.softDark(),.012); lcdBez.position.set(0,.66,.32); add(lcdBez,'meter');
+  const lcd=new T.Mesh(new T.PlaneGeometry(.86,.5),texMat((x,w,h)=>{x.fillStyle='#a9b89a';x.fillRect(0,0,w,h);x.fillStyle='rgba(0,0,0,.08)';x.fillRect(0,0,w,h*.15);x.fillStyle='#1d2418';x.font='700 150px "DSEG7 Classic", "Courier New", monospace';x.textAlign='right';x.textBaseline='middle';x.fillText('120.4',w*.86,h*.56);x.font='700 54px Arial';x.fillText('V',w*.96,h*.7);x.font='700 34px Arial';x.textAlign='left';x.fillText('AC',w*.05,h*.2);},512,300,{roughness:.25,clearcoat:.6}));
+  lcd.position.set(0,.66,.345); add(lcd,'meter');
+  const ringTex=texMat((x,w,h)=>{x.fillStyle='#34373b';x.fillRect(0,0,w,h);x.translate(w/2,h/2);x.fillStyle='#e8e8e8';x.font='700 34px Arial';x.textAlign='center';x.textBaseline='middle';
+    ['OFF','V~','V⎓','mV','Ω','A','mA','µA'].forEach((t,i)=>{const a=-2.4+i*0.69;x.save();x.rotate(a);x.fillText(t,0,-200);x.restore();});},512,512);
+  const dialFace=new T.Mesh(new T.CircleGeometry(.5,48),ringTex); dialFace.position.set(0,-.18,.315); add(dialFace,'meter');
+  const knob=cyl(.3,.32,.12,mat(0x2a2c2f,{roughness:.5}),48); knob.rotation.x=Math.PI/2; knob.position.set(0,-.18,.37); add(knob,'meter');
+  for(let i=0;i<24;i++){const a=i/24*Math.PI*2;const k=rb(.03,.05,.1,.01,mat(0x1d1f22));k.position.set(Math.cos(a)*.31,-.18+Math.sin(a)*.31,.37);k.rotation.z=a;add(k,'meter');}
+  const ptr=rb(.5,.08,.04,.02,mat(0xf2f2f2,{roughness:.4})); ptr.position.set(0,-.18,.44); ptr.rotation.z=-.7; add(ptr,'meter');
+  [[-.38,0x111111],[0,0x111111],[.38,0xc62828]].forEach(([x,c])=>{const j=cyl(.09,.09,.08,mat(c,{roughness:.4}),28);j.rotation.x=Math.PI/2;j.position.set(x,-.88,.33);add(j,'meter');
+    const hole=cyl(.035,.035,.09,M.steel(),16);hole.rotation.x=Math.PI/2;hole.position.set(x,-.88,.34);add(hole,'meter');});
+  for(let i=0;i<4;i++){const b=rb(.2,.09,.05,.03,mat(0x4a4e53,{roughness:.6}));b.position.set(-.33+i*.22,.24,.33);add(b,'meter');}
+  // the reader that clips over the screen
+  const cap=plate(1.08,.66,.3,.12,M.soft(),.06); cap.position.set(0,.66,.5); add(cap,'shell',[0,.45,.9]);
+  const capFace=plate(.96,.54,.02,.08,M.glass(),.006); capFace.position.set(0,.66,.655); add(capFace,'shell',[0,.45,.9]);
+  lensAt(g,add,'brain',-.3,.66,.665,.05,[0,.6,.9]);
+  const led=new T.Mesh(new T.TorusGeometry(.07,.01,8,24),glow(0xffffff,1)); led.position.set(-.3,.66,.67); add(led,'led',[0,.6,.6]);
+  const b=rb(.12,.05,.1,.02,M.rubberY()); b.position.set(.38,1.0,.5); add(b,'btn',[.3,.9,.9]);
+  const stat=new T.Mesh(new T.SphereGeometry(.018,12,8),glow(0x1fd16a,1.5)); stat.position.set(.38,.85,.66); add(stat,'btn',[.3,.9,.9]);
+  [-1,1].forEach(s=>{const arm=rb(.08,.5,.52,.03,M.steel()); arm.position.set(s*.62,.66,.26); add(arm,'clip',[s*.5,.4,.6]);});
+  const bat=rb(.6,.34,.06,.02,M.cellBlue()); bat.position.set(.15,.66,.43); add(bat,'batt',[0,.75,1.3]);
+  const pcb=rb(.7,.4,.02,.01,M.pcb()); pcb.position.set(0,.66,.38); add(pcb,'brain',[0,.6,.9]);
  }};
 P.core={name:'Site Core',sub:'Job site AI box',what:'One rugged box in the gang box. It runs the AI for every hat and phone on site, so nothing waits on cell signal, and it keeps the job record until it can upload.',
  specs:[['AI','67 TOPS'],['Runs','A full shift on battery'],['Serves','Up to 25 hats'],['Storage','2 TB']],
@@ -174,19 +221,39 @@ P.core={name:'Site Core',sub:'Job site AI box',what:'One rugged box in the gang 
   ['fan','Fan and filter','Keeps dust out and the computer cool',1,20],
  ],
  build(g,add){
-  const base=rbox(2.2,.9,1.5,0x2e3238); base.position.set(0,0,0); add(base,'case');
-  const lid=rbox(2.2,.12,1.5,0x3a3f46); lid.position.set(0,.86,-.7); lid.rotation.x=-1.25; add(lid,'case',[0,.6,-.6]);
-  [-1,1].forEach(s=>{const l=rbox(.25,.18,.1,C.hat); l.position.set(s*.75,.15,.76); add(l,'case');});
-  const foam=rbox(2.0,.05,1.3,0x151515); foam.position.set(0,.43,0); add(foam,'case');
-  const jet=rbox(.9,.06,.7,C.board); jet.position.set(-.45,.5,.15); add(jet,'brain',[-.3,1.2,.2]);
-  const heat=rbox(.6,.22,.5,0x7d858c); heat.position.set(-.45,.65,.15); add(heat,'brain',[-.3,1.2,.2]);
-  for(let i=0;i<8;i++){const f=rbox(.02,.2,.48,0x9aa3ab);f.position.set(-.72+i*.075,.78,.15);add(f,'brain',[-.3,1.2,.2]);}
-  const ssd=rbox(.4,.02,.1,0x111); ssd.position.set(-.45,.54,-.18); add(ssd,'ssd',[-.6,1.4,-.4]);
-  const bat=rbox(.8,.35,.55,0x2c7be5); bat.position.set(.55,.62,.2); add(bat,'batt',[.6,1,.4]);
-  const radio=rbox(.5,.1,.35,0xeeeeee); radio.position.set(.55,.5,-.35); add(radio,'radio',[.7,1.1,-.6]);
-  const pwr=rbox(.35,.05,.3,C.board); pwr.position.set(-.1,.48,-.42); add(pwr,'pwr',[0,1.3,-.8]);
-  const fan=new T.Mesh(new T.CylinderGeometry(.18,.18,.06,24),std(0x111,.6)); fan.position.set(-.75,.52,-.42); add(fan,'fan',[-.8,1.2,-.8]);
-  [-1,1].forEach(s=>{const a=new T.Mesh(new T.CylinderGeometry(.03,.04,.9,12),std(0x111,.6)); a.position.set(s*.85,1.4,-1.0); a.rotation.x=-.3; add(a,'ant',[s*.4,.8,-.4]);});
+  const caseM=mat(0x1c1e21,{roughness:.55}), W=2.6,H=1.05,D=1.8;
+  const base=rb(W,H,D,.14,caseM); base.position.y=H/2; add(base,'case');
+  for(let i=0;i<5;i++){const r=rb(.06,.7,D+.04,.03,caseM);r.position.set(-1+i*.5,H*.55,0);if(i!==2)add(r,'case');}
+  const rim=rb(W+.04,.08,D+.04,.04,mat(0x2a2d31,{roughness:.5})); rim.position.y=H-.02; add(rim,'case');
+  // open lid
+  const lidG=new T.Group(); lidG.position.set(0,H,-D/2);
+  const lid=rb(W,.4,D,.14,caseM); lid.position.set(0,.2,D/2); lidG.add(lid);
+  const lidFoam=rb(W-.2,.08,D-.2,.04,M.foam()); lidFoam.position.set(0,-.02,D/2); lidG.add(lidFoam);
+  for(let i=0;i<4;i++){const r=rb(W-.4,.05,.12,.02,caseM);r.position.set(0,.42,.3+i*.4);lidG.add(r);}
+  lidG.rotation.x=-1.95; g.add(lidG);
+  lidG.updateMatrixWorld(true); [...lidG.children].forEach(c=>{c.applyMatrix4(lidG.matrixWorld); add(c,'case',[0,.4,-.6]);}); g.remove(lidG);
+  // latches and handle
+  [-.8,.8].forEach(x=>{const l=rb(.32,.24,.08,.04,M.rubberY());l.position.set(x,H-.18,D/2+.04);add(l,'case');});
+  const hc=new T.CatmullRomCurve3([new T.Vector3(-.45,0,0),new T.Vector3(-.35,.16,0),new T.Vector3(.35,.16,0),new T.Vector3(.45,0,0)]);
+  const handle=new T.Mesh(new T.TubeGeometry(hc,30,.05,12),M.softDark()); handle.position.set(0,.5,D/2+.08); handle.rotation.x=Math.PI/2; add(handle,'case');
+  // inside: foam bed
+  const foam=rb(W-.18,.06,D-.18,.03,M.foam()); foam.position.y=H-.1; add(foam,'case');
+  const top=H-.07;
+  const pcb=rb(1.0,.04,.8,.01,M.pcb()); pcb.position.set(-.6,top+.02,.15); add(pcb,'brain',[-.3,1.3,.3]);
+  const hs=rb(.7,.08,.6,.02,M.alu()); hs.position.set(-.6,top+.08,.15); add(hs,'brain',[-.3,1.3,.3]);
+  for(let i=0;i<11;i++){const f=rb(.025,.26,.56,.005,M.alu());f.position.set(-.92+i*.064,top+.24,.15);add(f,'brain',[-.3,1.3,.3]);}
+  const fanF=rb(.42,.07,.42,.04,M.softDark()); fanF.position.set(-.6,top+.4,.15); add(fanF,'fan',[-.8,1.6,-.2]);
+  for(let i=0;i<7;i++){const bl=rb(.17,.012,.05,.01,mat(0x111111));bl.position.set(-.6,top+.445,.15);bl.rotation.y=i/7*Math.PI*2;bl.translateX(.09);add(bl,'fan',[-.8,1.6,-.2]);}
+  const nv=rb(.38,.02,.1,.005,M.chip()); nv.position.set(-.6,top+.05,-.3); add(nv,'ssd',[-.6,1.5,-.6]);
+  const nvl=new T.Mesh(new T.PlaneGeometry(.3,.07),texMat((x,w,h)=>{x.fillStyle='#e8e8e8';x.fillRect(0,0,w,h);x.fillStyle='#111';x.font='700 30px Arial';x.fillText('NVMe 2TB',12,40);},256,60)); nvl.rotation.x=-Math.PI/2; nvl.position.set(-.6,top+.062,-.3); add(nvl,'ssd',[-.6,1.5,-.6]);
+  const bat=rb(.9,.5,.62,.05,mat(0x18191b,{roughness:.45})); bat.position.set(.62,top+.25,.18); add(bat,'batt',[.6,1.1,.4]);
+  const bl=new T.Mesh(new T.PlaneGeometry(.7,.3),texMat((x,w,h)=>{x.fillStyle='#18191b';x.fillRect(0,0,w,h);x.fillStyle='#E7B10A';x.fillRect(0,0,w,14);x.fillStyle='#fff';x.font='800 48px Barlow, Arial';x.fillText('LiFePO4',20,80);x.font='600 34px Arial';x.fillStyle='#bbb';x.fillText('12.8 V  30 Ah',20,130);},380,160)); bl.position.set(.62,top+.27,.491); add(bl,'batt',[.6,1.1,.4]);
+  [-.25,.25].forEach(x=>{const t=cyl(.04,.04,.05,x<0?mat(0xc62828):mat(0x111111),16);t.position.set(.62+x,top+.52,.18);add(t,'batt',[.6,1.1,.4]);});
+  const radio=rb(.6,.12,.36,.04,mat(0xf0f0ee,{roughness:.4})); radio.position.set(.55,top+.06,-.45); add(radio,'radio',[.8,1.2,-.7]);
+  const rl=new T.Mesh(new T.SphereGeometry(.02,8,8),glow(0x1fd16a,1.5)); rl.position.set(.3,top+.12,-.27); add(rl,'radio',[.8,1.2,-.7]);
+  const pwr=rb(.4,.04,.3,.01,M.pcb()); pwr.position.set(-.05,top+.02,-.45); add(pwr,'pwr',[0,1.4,-.9]);
+  [[-.9],[.9]].forEach(([x])=>{const a=cyl(.035,.05,1.1,mat(0x111111,{roughness:.5}),16);a.position.set(x,H+1.0,-D/2-.25);a.rotation.x=-.25;add(a,'ant',[x*.3,.8,-.4]);
+    const base2=cyl(.07,.07,.08,M.steel(),20);base2.position.set(x,H+.45,-D/2-.11);base2.rotation.x=-.25;add(base2,'ant',[x*.3,.8,-.4]);});
  }};
 P.harness={name:'Room Harness',sub:'Plan-to-Harness kit',what:'Each room\'s wiring arrives cut to length and labeled from the plans. Pull the tag, it tells you which box it runs to. No measuring, no scrap.',
  specs:[['Per room','One bag'],['Saves','About 40 min a room'],['Scrap','Close to zero'],['Labels','Box to box']],
@@ -200,14 +267,26 @@ P.harness={name:'Room Harness',sub:'Plan-to-Harness kit',what:'Each room\'s wiri
   ['map','Room card','Card that shows each run on the wall, matches the projector',1,.8],
  ],
  build(g,add){
-  const bag=new T.Mesh(new T.BoxGeometry(2.4,.12,1.6),std(0xe9e6dc,.9)); bag.position.y=-.06; add(bag,'bag');
-  const card=new T.Mesh(new T.PlaneGeometry(.9,.6),new T.MeshStandardMaterial({color:0xffffff})); card.rotation.x=-Math.PI/2; card.position.set(.65,.01,.35); add(card,'map',[.4,.6,.3]);
-  const cols=[0xf5f5f5,0xf5f5f5,0xf5f5f5,0xf5f5f5,0xf5f5f5,0xf5f5f5];
-  [[-.7,-.35],[-.15,-.35],[.4,-.35],[-.7,.3],[-.15,.3],[.95,-.35]].forEach(([x,z],i)=>{
-    const coil=new T.Mesh(new T.TorusGeometry(.24,.05,12,40),std(i===5?0xff7a1a:0xf3efe2,.6)); coil.rotation.x=Math.PI/2; coil.position.set(x,.06,z); add(coil,i===5?'wire3':'wire',[0,.4+i*.05,0]);
-    const tag=rbox(.14,.02,.08,C.hat); tag.position.set(x+.25,.1,z); add(tag,'tags',[0,.6+i*.05,0]);
+  const board=rb(3.6,.08,2.4,.03,M.ply()); board.position.y=-.04; add(board,'bag');
+  const bag=rb(3.2,.04,2.0,.06,mat(0x1f2328,{roughness:.8})); bag.position.y=.02; add(bag,'bag');
+  const tagTex=(t,s)=>texMat((x,w,h)=>{x.fillStyle='#E7B10A';x.fillRect(0,0,w,h);x.fillStyle='#111';x.font='800 40px Barlow, Arial';x.fillText(t,14,50);x.font='600 28px Arial';x.fillText(s,14,92);x.fillRect(w-70,18,52,52);x.fillStyle='#E7B10A';x.fillRect(w-62,26,16,16);x.fillRect(w-38,50,12,12);},300,110,{roughness:.6});
+  const runs=[['B1 to B2','14/2 · 9 ft','nmWhite',-1.0,-.45],['B2 to B3','14/2 · 11 ft','nmWhite',-.05,-.45],['B3 to SW1','14/2 · 7 ft','nmWhite',.9,-.45],['SW1 to L1','14/3 · 6 ft','nmWhite',-1.0,.4],['Panel to B1','12/2 · 32 ft','nmYellow',-.05,.4]];
+  runs.forEach(([a,b,m,x,z],i)=>{
+    const pts=[];const turns=4;for(let k=0;k<=200;k++){const u=k/200,t=u*turns*Math.PI*2;const r=.36-u*.1;pts.push(new T.Vector3(x+Math.cos(t)*r,.075+u*.06,z+Math.sin(t)*r));}
+    const coil=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),320,.03,12),M[m]()); add(coil,i===3?'wire3':'wire',[0,.5+i*.06,0]);
+    const tail=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([new T.Vector3(x+.3,.2,z),new T.Vector3(x+.45,.16,z+.1),new T.Vector3(x+.55,.12,z+.12)]),20,.032,10),M[m]()); add(tail,i===3?'wire3':'wire',[0,.5+i*.06,0]);
+    const tg=new T.Mesh(new T.BoxGeometry(.42,.01,.16),[M.rubberY(),M.rubberY(),tagTex(a,b),M.rubberY(),M.rubberY(),M.rubberY()]); tg.position.set(x+.62,.13,z+.14); tg.rotation.y=-.3; add(tg,'tags',[0,.8+i*.05,0]);
   });
-  for(let i=0;i<10;i++){const w=rbox(.08,.06,.05,i%2?0xff7a1a:0xcccccc); w.position.set(.4+(i%5)*.1,.04,.2+Math.floor(i/5)*.08); add(w,'wago',[0,.8,0]);}
+  // lever connectors in a small tray
+  const tray=rb(.7,.1,.45,.03,mat(0xdfe3e6,{roughness:.3,transmission:.3,transparent:true,opacity:.85})); tray.position.set(1.05,.07,.45); add(tray,'wago',[0,1.0,0]);
+  for(let i=0;i<12;i++){const x=.82+(i%4)*.15, z=.32+Math.floor(i/4)*.13;
+    const w=rb(.12,.07,.09,.015,mat(0xeef2f5,{roughness:.15,transparent:true,opacity:.7})); w.position.set(x,.15,z); add(w,'wago',[0,1.0,0]);
+    for(let j=0;j<3;j++){const lv=rb(.03,.03,.07,.008,mat(0xff7a1a,{roughness:.4})); lv.position.set(x-.035+j*.035,.2,z); add(lv,'wago',[0,1.0,0]);}}
+  // room card
+  const card=new T.Mesh(new T.PlaneGeometry(1.0,.68),texMat((x,w,h)=>{x.fillStyle='#fbfbf8';x.fillRect(0,0,w,h);x.fillStyle='#111';x.font='800 36px Barlow, Arial';x.fillText('KITCHEN · ROOM KIT',20,46);x.strokeStyle='#333';x.lineWidth=4;x.strokeRect(30,70,w-60,h-100);
+    x.strokeStyle='#E7B10A';x.lineWidth=6;x.beginPath();x.moveTo(60,300);x.lineTo(160,300);x.lineTo(160,140);x.lineTo(300,140);x.lineTo(300,220);x.stroke();
+    x.fillStyle='#1F5FBF';[[160,300],[300,220],[160,140]].forEach(([a,b])=>x.fillRect(a-12,b-16,24,32));x.font='600 22px Arial';x.fillStyle='#555';x.fillText('Pull a tag, it tells you where it goes',40,h-12);},512,350,{roughness:.7}));
+  card.rotation.x=-Math.PI/2; card.rotation.z=.08; card.position.set(1.0,.045,-.5); add(card,'map',[.3,.6,-.2]);
  }};
 P.clip={name:'Clip',sub:'Belt clip, every trade',what:'Clips on a work belt, a vest or a tripod, so it works for every trade, hard hat or not. It projects lines and marks on the wall, measures, hears you and answers. The heavy thinking runs on Site Core, so the Clip stays light.',
  specs:[['Weight','About 180 g'],['Battery','Full shift, swappable'],['Projects','Level, plumb, marks, outlines'],['Mounts','Belt, vest, tripod, magnet']],
@@ -225,25 +304,33 @@ P.clip={name:'Clip',sub:'Belt clip, every trade',what:'Clips on a work belt, a v
   ['pwr','Charging','USB-C charging and power board',1,4],
  ],
  build(g,add){
-  const body=new T.Mesh(new T.CylinderGeometry(.95,1.0,.6,48),std(0x23272c,.55)); body.rotation.x=Math.PI/2; add(body,'shell');
-  const band=new T.Mesh(new T.TorusGeometry(.98,.07,12,48),std(C.hat,.45)); add(band,'shell');
-  const face=new T.Mesh(new T.CircleGeometry(.86,48),std(0x121417,.3)); face.position.z=.305; add(face,'shell');
-  const lens=new T.Mesh(new T.CylinderGeometry(.16,.16,.08,32),std(C.glass,.1,.3)); lens.rotation.x=Math.PI/2; lens.position.set(-.35,.25,.33); add(lens,'cam',[-.2,.4,1.2]);
-  const lr=new T.Mesh(new T.TorusGeometry(.17,.02,8,32),std(C.metal,.3,.8)); lr.position.set(-.35,.25,.34); add(lr,'cam',[-.2,.4,1.2]);
-  const tof=rbox(.18,.1,.05,0x050505); tof.position.set(.3,.3,.33); add(tof,'tof',[.3,.6,1.1]);
-  const pw=new T.Mesh(new T.PlaneGeometry(.42,.2),new T.MeshStandardMaterial({color:C.green,emissive:C.green,emissiveIntensity:.9})); pw.position.set(0,-.32,.335); add(pw,'proj',[0,-.4,1.3]);
-  const pb=rbox(.5,.28,.3,0x1a1d20); pb.position.set(0,-.32,.15); add(pb,'proj',[0,-.4,1.3]);
-  const pcb=new T.Mesh(new T.CylinderGeometry(.8,.8,.04,40),std(C.board,.6)); pcb.rotation.x=Math.PI/2; pcb.position.z=.05; add(pcb,'brain',[0,0,.7]);
-  const chip=rbox(.25,.25,.04,0x111111); chip.position.set(.2,0,.09); add(chip,'brain',[0,0,.7]);
-  const imu=rbox(.12,.12,.03,0x6a2b8f); imu.position.set(-.3,-.2,.09); add(imu,'imu',[-.5,-.3,.6]);
-  const mic=new T.Mesh(new T.CylinderGeometry(.04,.04,.02,12),std(0x444444,.6)); mic.rotation.x=Math.PI/2; mic.position.set(.55,-.1,.33); add(mic,'audio',[.6,0,1]);
-  const spk=new T.Mesh(new T.CylinderGeometry(.22,.22,.05,24),std(0x0c0c0c,.8)); spk.rotation.z=Math.PI/2; spk.position.set(.99,0,0); add(spk,'audio',[.6,0,.2]);
-  [-.22,.22].forEach(x=>{const c=new T.Mesh(new T.CylinderGeometry(.17,.17,1.1,24),std(0x2c7be5,.4)); c.rotation.z=Math.PI/2; c.position.set(0,x,-.12); add(c,'batt',[0,x*2.2,-.9]);});
-  const usb=rbox(.18,.06,.1,0x777777); usb.position.set(0,-1.0,0); add(usb,'pwr',[0,-.6,0]);
-  const clip=rbox(.36,1.5,.06,0x9aa3ab); clip.position.set(0,-.1,-.42); add(clip,'mount',[0,0,-1.0]);
-  const sw=new T.Mesh(new T.CylinderGeometry(.22,.22,.12,24),std(0x6d747b,.4,.6)); sw.rotation.x=Math.PI/2; sw.position.set(0,.3,-.36); add(sw,'mount',[0,0,-1.0]);
-  const lip=rbox(.36,.12,.2,0x9aa3ab); lip.position.set(0,-.82,-.34); add(lip,'mount',[0,0,-1.0]);
-  const btn=new T.Mesh(new T.CylinderGeometry(.09,.09,.05,20),std(C.hat,.4)); btn.position.set(0,1.0,.05); add(btn,'shell');
+  const bump=plate(1.86,1.86,.46,.5,M.rubberY(),.12); bump.position.z=-.02; add(bump,'shell');
+  const body=plate(1.74,1.74,.6,.44,M.soft(),.1); add(body,'shell');
+  const face=plate(1.5,1.5,.03,.34,M.glass(),.01); face.position.z=.3; add(face,'shell');
+  lensAt(g,add,'cam',-.36,.3,.33,.13,[-.2,.4,1.2]);
+  const tof=rb(.2,.1,.02,.03,mat(0x111111,{roughness:.08,clearcoat:1})); tof.position.set(.3,.34,.33); add(tof,'tof',[.3,.6,1.1]);
+  const pw=rb(.5,.16,.025,.06,glow(0x1fd16a,1)); pw.position.set(0,-.36,.33); add(pw,'proj',[0,-.4,1.3]);
+  const pb=rb(.56,.26,.3,.05,M.softDark()); pb.position.set(0,-.36,.15); add(pb,'proj',[0,-.4,1.3]);
+  for(let i=0;i<4;i++){const m=cyl(.014,.014,.02,mat(0x050505),12);m.rotation.x=Math.PI/2;m.position.set(.5+i*.06,-.05,.33);add(m,'audio',[.6,0,1]);}
+  const ring=new T.Mesh(new T.TorusGeometry(.05,.012,8,24),glow(0xffffff,.9)); ring.position.set(.6,.55,.33); add(ring,'shell');
+  const logo=new T.Mesh(new T.PlaneGeometry(.5,.09),texMat((x,w,h)=>{x.fillStyle='#0b0c0e';x.fillRect(0,0,w,h);x.fillStyle='#E7B10A';x.font='800 46px Barlow, Arial';x.textAlign='center';x.textBaseline='middle';x.fillText('JOURNEYMAN',w/2,h/2+2);},320,58,{transparent:true}));
+  logo.position.set(0,-.62,.325); add(logo,'shell');
+  const spk=cyl(.2,.2,.04,mat(0x0b0b0b,{roughness:.9}),32); spk.rotation.z=Math.PI/2; spk.position.set(.88,0,0); add(spk,'audio',[.6,0,.2]);
+  const btn=rb(.22,.08,.12,.035,M.rubberY()); btn.position.set(0,.9,0); add(btn,'shell');
+  const usb=rb(.16,.05,.08,.02,mat(0x222222)); usb.position.set(0,-.9,0); add(usb,'pwr',[0,-.6,0]);
+  // inside
+  const pcb=cyl(.7,.7,.03,M.pcb(),48); pcb.rotation.x=Math.PI/2; pcb.position.z=.06; add(pcb,'brain',[0,0,.8]);
+  const soc=rb(.24,.24,.03,.01,M.chip()); soc.position.set(.2,0,.09); add(soc,'brain',[0,0,.8]);
+  const shield=rb(.28,.2,.03,.01,M.alu()); shield.position.set(-.2,-.2,.09); add(shield,'brain',[0,0,.8]);
+  const imu=rb(.1,.1,.02,.005,M.chip()); imu.position.set(-.3,.15,.09); add(imu,'imu',[-.5,-.3,.6]);
+  [-.22,.22].forEach(y=>{const c=cyl(.16,.16,1.1,M.cellBlue(),32);c.rotation.z=Math.PI/2;c.position.set(0,y,-.14);add(c,'batt',[0,y*2.4,-.9]);
+    [-.55,.55].forEach(x=>{const cap=cyl(.06,.06,.012,M.steel(),20);cap.rotation.z=Math.PI/2;cap.position.set(x,y,-.14);add(cap,'batt',[0,y*2.4,-.9]);});});
+  // spring steel belt clip on a swivel
+  const bclip=rb(.42,1.3,.05,.06,M.steel()); bclip.position.set(0,.05,-.45); add(bclip,'mount',[0,0,-1.0]);
+  const lipCurve=new T.CatmullRomCurve3([new T.Vector3(0,-.6,-.45),new T.Vector3(0,-.72,-.42),new T.Vector3(0,-.7,-.33)]);
+  const lip=new T.Mesh(new T.TubeGeometry(lipCurve,20,.025,8),M.steel()); lip.scale.x=8; add(lip,'mount',[0,0,-1.0]);
+  const sw=cyl(.24,.24,.1,M.alu(),40); sw.rotation.x=Math.PI/2; sw.position.set(0,.35,-.38); add(sw,'mount',[0,0,-1.0]);
+  const mag=cyl(.18,.18,.03,mat(0x3a3d41,{roughness:.3,metalness:.6}),40); mag.rotation.x=Math.PI/2; mag.position.set(0,.35,-.44); add(mag,'mount',[0,0,-1.0]);
  }};
 const ORDER=['clip','crown','tester','core','harness'];
 
@@ -251,20 +338,22 @@ const ORDER=['clip','crown','tester','core','harness'];
 function std(c,r,m){return new T.MeshStandardMaterial({color:c,roughness:r==null?.5:r,metalness:m||0});}
 function rbox(w,h,d,c){const m=new T.Mesh(new T.BoxGeometry(w,h,d),std(c,.5)); return m;}
 const cv=$('#cv'), view=$('#view');
-const R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true,preserveDrawingBuffer:true}); R.setPixelRatio(Math.min(2,devicePixelRatio||1)); R.shadowMap.enabled=true; R.outputEncoding=T.sRGBEncoding;
+const R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true,preserveDrawingBuffer:true}); R.setPixelRatio(Math.min(2,devicePixelRatio||1)); R.shadowMap.enabled=true; R.shadowMap.type=T.PCFSoftShadowMap; R.outputEncoding=T.sRGBEncoding; R.toneMapping=T.ACESFilmicToneMapping; R.toneMappingExposure=.78; R.physicallyCorrectLights=false;
 const S=new T.Scene(), cam=new T.PerspectiveCamera(35,4/3,.05,100);
-S.add(new T.HemisphereLight(0xffffff,0x8a8478,.75));
-const key=new T.DirectionalLight(0xffffff,.9); key.position.set(3,5,4); key.castShadow=true; key.shadow.mapSize.set(1024,1024); S.add(key);
-const rim=new T.DirectionalLight(0xfff2cc,.35); rim.position.set(-4,2,-3); S.add(rim);
-const floor=new T.Mesh(new T.CircleGeometry(4,48),new T.ShadowMaterial({opacity:.18})); floor.rotation.x=-Math.PI/2; floor.position.y=-1.05; floor.receiveShadow=true; S.add(floor);
+try{const pm=new T.PMREMGenerator(R); S.environment=pm.fromScene(new T.RoomEnvironment(),.04).texture;}catch(e){}
+S.add(new T.HemisphereLight(0xffffff,0x8a8478,.12));
+const key=new T.DirectionalLight(0xffffff,.55); key.position.set(3,5,4); key.castShadow=true; key.shadow.mapSize.set(2048,2048); key.shadow.radius=4; key.shadow.bias=-.0005; S.add(key);
+const rim=new T.DirectionalLight(0xfff2cc,.15); rim.position.set(-4,2,-3); S.add(rim);
+const floor=new T.Mesh(new T.CircleGeometry(4,48),new T.ShadowMaterial({opacity:.22})); floor.rotation.x=-Math.PI/2; floor.position.y=-1.05; floor.receiveShadow=true; S.add(floor);
 let G=null, parts=[], cur='crown', boom=0, boomTo=0, spin=true, sel=null;
-let yaw=.6, pitch=.35, dist=5.2;
+let yaw=.6, pitch=.35, dist=5.2, dist0=5.2;
 function size(){const w=view.clientWidth,h=view.clientHeight; R.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix();}
 function load(id){
   cur=id; if(G) S.remove(G); G=new T.Group(); parts=[]; sel=null;
-  P[id].build(G,(mesh,part,off)=>{mesh.castShadow=true; mesh.userData={part,home:mesh.position.clone(),off:new T.Vector3(...(off||[0,0,0])).multiplyScalar(.9)}; parts.push(mesh); G.add(mesh);});
+  P[id].build(G,(mesh,part,off)=>{mesh.castShadow=true; mesh.receiveShadow=true; mesh.material=Array.isArray(mesh.material)?mesh.material.map(x=>x.clone()):mesh.material.clone(); mesh.userData={part,home:mesh.position.clone(),off:new T.Vector3(...(off||[0,0,0])).multiplyScalar(.9)}; parts.push(mesh); G.add(mesh);});
   const bb=new T.Box3().setFromObject(G), c=bb.getCenter(new T.Vector3()); G.position.sub(c); G.position.y+= -bb.min.y+c.y-1.0; S.add(G);
-  yaw=.6; pitch=.35; dist=5.2; boom=0; boomTo=0; $('#explode').setAttribute('aria-pressed','false');
+  dist0=Math.max(4.4, bb.getSize(new T.Vector3()).length()*1.55);
+  yaw=.6; pitch=.35; dist=dist0; boom=0; boomTo=0; $('#explode').setAttribute('aria-pressed','false');
   info(); bom(); $('#label').classList.remove('on');
   document.querySelectorAll('#picker button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id));
   try{history.replaceState(null,'','#'+id);}catch(e){}
@@ -278,7 +367,7 @@ function bom(){
 }
 function pick(part){
   sel=part; document.querySelectorAll('#bom tbody tr').forEach(t=>t.classList.toggle('on',t.dataset.part===part));
-  parts.forEach(m=>{const on=!part||m.userData.part===part; m.material.transparent=!on; m.material.opacity=on?1:.18; if(m.material.emissive&&m.userData.e==null) m.userData.e=m.material.emissiveIntensity; });
+  parts.forEach(m=>{const on=!part||m.userData.part===part; (Array.isArray(m.material)?m.material:[m.material]).forEach(mt=>{ if(mt.userData.o==null){ mt.userData.o=mt.opacity; mt.userData.t=mt.transparent; } mt.transparent=on?mt.userData.t:true; mt.opacity=on?mt.userData.o:.15; mt.depthWrite=on; }); });
   const row=P[cur].bom.find(r=>r[0]===part), L=$('#label');
   if(row){L.innerHTML=`<b>${row[1]}</b>${row[2]}`; L.classList.add('on');} else L.classList.remove('on');
   if(part && !boomTo){boomTo=1; $('#explode').setAttribute('aria-pressed','true');}
@@ -289,16 +378,16 @@ $('#picker').addEventListener('click',e=>{const b=e.target.closest('button'); if
 $('#bom').addEventListener('click',e=>{const t=e.target.closest('tr[data-part]'); if(t) pick(sel===t.dataset.part?null:t.dataset.part);});
 $('#explode').onclick=()=>{boomTo=boomTo?0:1; $('#explode').setAttribute('aria-pressed',!!boomTo); if(!boomTo) pick(null);};
 $('#spin').onclick=()=>{spin=!spin; $('#spin').setAttribute('aria-pressed',spin);};
-$('#reset').onclick=()=>{yaw=.6;pitch=.35;dist=5.2;pick(null);boomTo=0;$('#explode').setAttribute('aria-pressed','false');};
+$('#reset').onclick=()=>{yaw=.6;pitch=.35;dist=dist0;pick(null);boomTo=0;$('#explode').setAttribute('aria-pressed','false');};
 // controls
 const pts=new Map(); let moved=0, pinch=0;
 cv.addEventListener('pointerdown',e=>{pts.set(e.pointerId,[e.clientX,e.clientY]); moved=0; cv.setPointerCapture(e.pointerId); spin=false; $('#spin').setAttribute('aria-pressed','false');});
 cv.addEventListener('pointermove',e=>{const p=pts.get(e.pointerId); if(!p) return;
-  if(pts.size===2){const a=[...pts.values()]; const d0=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]); pts.set(e.pointerId,[e.clientX,e.clientY]); const b=[...pts.values()]; const d1=Math.hypot(b[0][0]-b[1][0],b[0][1]-b[1][1]); dist=Math.min(10,Math.max(2,dist*d0/d1)); moved=9; return;}
+  if(pts.size===2){const a=[...pts.values()]; const d0=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]); pts.set(e.pointerId,[e.clientX,e.clientY]); const b=[...pts.values()]; const d1=Math.hypot(b[0][0]-b[1][0],b[0][1]-b[1][1]); dist=Math.min(14,Math.max(2,dist*d0/d1)); moved=9; return;}
   const dx=e.clientX-p[0], dy=e.clientY-p[1]; moved+=Math.abs(dx)+Math.abs(dy); yaw-=dx*.008; pitch=Math.min(1.3,Math.max(-.2,pitch+dy*.006)); pts.set(e.pointerId,[e.clientX,e.clientY]);});
 const up=e=>{const was=pts.has(e.pointerId); pts.delete(e.pointerId); if(was && moved<6 && pts.size===0) tap(e);};
 cv.addEventListener('pointerup',up); cv.addEventListener('pointercancel',e=>pts.delete(e.pointerId));
-cv.addEventListener('wheel',e=>{e.preventDefault(); dist=Math.min(10,Math.max(2,dist*(e.deltaY>0?1.08:.93)));},{passive:false});
+cv.addEventListener('wheel',e=>{e.preventDefault(); dist=Math.min(14,Math.max(2,dist*(e.deltaY>0?1.08:.93)));},{passive:false});
 const ray=new T.Raycaster();
 function tap(e){const r=cv.getBoundingClientRect(); ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:-(e.clientY-r.top)/r.height*2+1},cam);
   const hit=ray.intersectObjects(parts.filter(m=>!m.material.transparent||!sel),false)[0]; const part=hit&&hit.object.userData.part;
