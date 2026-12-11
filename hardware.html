@@ -119,8 +119,8 @@ function screws(add,part,pts,z,off){pts.forEach(([x,y])=>{const s=cyl(.022,.022,
 
 // ---------- products: build(), parts with id, label, explode offset, BOM rows ----------
 const P={};
-P.crown={name:'Crown',sub:'Hard hat module',what:'Clips on any standard hard hat. Projects layout on the wall, hears and answers out loud, and records the shift.',
- specs:[['Battery','Full 10 h shift'],['Weight','About 290 g'],['Projector','Laser line, 2 m'],['Records','1080p, all shift']],
+P.crown={name:'Crown',sub:'Hard hat pod',demo:['demo.html','See it draw on a wall'],what:'A small pod that clips to the brim of any hard hat, like a headlamp. It draws layout on the wall, hears and answers out loud, and records the shift.',
+ specs:[['Battery','Full 10 h shift'],['Weight','About 180 g'],['Projector','Laser line, 2 m'],['Records','1080p, all shift']],
  proto:268, target:96,
  bom:[
   ['brain','Compute board','Raspberry Pi Zero 2 W, runs the camera, mics and projector',1,15],
@@ -130,10 +130,10 @@ P.crown={name:'Crown',sub:'Hard hat module',what:'Clips on any standard hard hat
   ['mics','Mic array','Three I2S MEMS mics, picks your voice out of site noise',3,5],
   ['spk','Speakers','Two small drivers by the ears, MAX98357A amps',2,9],
   ['imu','Motion sensor','BNO055, knows where the head is pointing',1,30],
-  ['batt','Battery pack','Two 21700 cells at the back, balances the weight',2,8],
+  ['batt','Battery pack','Two 21700 cells clipped to the back of the brim, balances the weight',2,8],
   ['sd','Storage','128 GB high endurance card, about 10 h of video',1,20],
   ['priv','Privacy switch','Hard switch cuts camera and mics, LED shows when it records',1,2],
-  ['shell','Shell and clips','3D printed housing, rail clips fit any cap style hat',1,12],
+  ['shell','Pod and brim clip','3D printed pod with a steel spring clip, fits any brim',1,12],
  ],
  build(g,add){
   // shell: a real full brim hard hat profile, turned on a lathe, then stretched front to back
@@ -144,30 +144,34 @@ P.crown={name:'Crown',sub:'Hard hat module',what:'Clips on any standard hard hat
     const rib=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),80,x?.035:.05,10),M.hdpe()); add(rib,'hat');});
   // suspension band inside
   const band=new T.Mesh(new T.TorusGeometry(.86,.035,10,64),M.softDark()); band.rotation.x=Math.PI/2; band.scale.set(1,1.18,1); band.position.y=.22; add(band,'hat');
-  // front module
-  const body=plate(1.0,.36,.3,.1,M.soft(),.05); body.position.set(0,.5,1.15); body.rotation.x=-.12; add(body,'shell',[0,.1,.9]);
-  const face=plate(.92,.28,.03,.07,M.glass(),.008); face.position.set(0,.5,1.31); face.rotation.x=-.12; add(face,'shell',[0,.1,.9]);
-  const clipM=rb(.5,.14,.36,.04,M.softDark()); clipM.position.set(0,.34,1.12); add(clipM,'shell',[0,.1,.9]);
-  lensAt(g,add,'cam',-.24,.5,1.33,.075,[0,.15,1.4]);
-  const tof=rb(.13,.07,.02,.02,mat(0x111111,{roughness:.1,clearcoat:1})); tof.position.set(.02,.52,1.335); add(tof,'tof',[0,.25,1.3]);
-  const pj=rb(.2,.1,.02,.03,glow(0x1fd16a,.9)); pj.position.set(.26,.5,1.34); add(pj,'proj',[.3,.1,1.4]);
-  const led=new T.Mesh(new T.SphereGeometry(.016,16,12),glow(0xff3b2f,1.6)); led.position.set(.4,.585,1.33); add(led,'priv',[.5,.3,1.1]);
-  const sw=rb(.09,.035,.06,.012,M.alu()); sw.position.set(-.42,.68,1.14); add(sw,'priv',[-.5,.3,1.1]);
-  for(let i=0;i<3;i++){const m=cyl(.012,.012,.02,mat(0x050505),12);m.position.set(-.2+i*.2,.68,1.16);add(m,'mics',[0,.5,1]);}
-  screws(add,'shell',[[-.44,.38],[.44,.38]],1.3,[0,.1,.9]);
-  // inside parts, seen when pulled apart
-  const board=rb(.7,.03,.22,.01,M.pcb()); board.position.set(0,.5,1.12); add(board,'brain',[0,.75,.6]);
-  const soc=rb(.13,.02,.13,.01,M.chip()); soc.position.set(-.08,.525,1.12); add(soc,'brain',[0,.75,.6]);
-  const sd=rb(.09,.012,.11,.005,mat(0x1b4fa8,{roughness:.4})); sd.position.set(.22,.525,1.12); add(sd,'sd',[.4,.9,.6]);
-  const imu=rb(.08,.015,.08,.005,M.chip()); imu.position.set(-.27,.525,1.12); add(imu,'imu',[-.4,.9,.6]);
+  // the pod: sits on the front of the brim like a headlamp, held by a steel spring clip under the brim edge
+  const O=[0,.2,1.1];
+  const hinge=rb(.3,.07,.16,.02,M.softDark()); hinge.position.set(0,.115,1.5); hinge.rotation.x=.24; add(hinge,'shell',O);
+  const pin=cyl(.022,.022,.36,M.steel(),16); pin.rotation.z=Math.PI/2; pin.position.set(0,.15,1.5); add(pin,'shell',O);
+  const jawT=rb(.22,.018,.3,.008,M.steel()); jawT.position.set(0,.075,1.6); jawT.rotation.x=.24; add(jawT,'shell',O);
+  const jawB=rb(.22,.018,.34,.008,M.steel()); jawB.position.set(0,-.015,1.58); jawB.rotation.x=.24; add(jawB,'shell',O);
+  const jawE=rb(.22,.1,.018,.008,M.steel()); jawE.position.set(0,-.01,1.775); add(jawE,'shell',O);
+  const body=plate(.58,.2,.2,.085,M.soft(),.04); body.position.set(0,.27,1.5); body.rotation.x=-.1; add(body,'shell',O);
+  const face=plate(.52,.15,.02,.06,M.glass(),.006); face.position.set(0,.262,1.606); face.rotation.x=-.1; add(face,'shell',O);
+  lensAt(g,add,'cam',-.15,.262,1.615,.05,[0,.25,1.5]);
+  const tof=rb(.07,.045,.012,.012,mat(0x111111,{roughness:.1,clearcoat:1})); tof.position.set(.0,.268,1.62); add(tof,'tof',[0,.4,1.45]);
+  const pj=rb(.12,.06,.012,.02,glow(0x1fd16a,.9)); pj.position.set(.15,.262,1.622); add(pj,'proj',[.25,.25,1.5]);
+  const led=new T.Mesh(new T.SphereGeometry(.011,16,12),glow(0xff3b2f,1.6)); led.position.set(.235,.315,1.61); add(led,'priv',[.4,.45,1.2]);
+  const sw=rb(.07,.022,.05,.008,M.alu()); sw.position.set(-.2,.375,1.48); add(sw,'priv',[-.4,.45,1.2]);
+  for(let i=0;i<3;i++){const m=cyl(.008,.008,.012,mat(0x050505),12);m.position.set(-.06+i*.09,.374,1.5);add(m,'mics',[0,.6,1.1]);}
+  // inside the pod, seen when pulled apart
+  const board=rb(.46,.014,.14,.006,M.pcb()); board.position.set(0,.27,1.49); add(board,'brain',[0,.85,.75]);
+  const soc=rb(.08,.012,.08,.005,M.chip()); soc.position.set(-.06,.283,1.49); add(soc,'brain',[0,.85,.75]);
+  const sd=rb(.06,.008,.075,.003,mat(0x1b4fa8,{roughness:.4})); sd.position.set(.14,.283,1.49); add(sd,'sd',[.35,1.0,.75]);
+  const imu=rb(.05,.01,.05,.003,M.chip()); imu.position.set(-.17,.283,1.49); add(imu,'imu',[-.35,1.0,.75]);
   // ear speakers on the suspension
-  [-1,1].forEach(s=>{const pod=rb(.14,.26,.2,.06,M.soft()); pod.position.set(s*.9,.02,.12); add(pod,'spk',[s*.5,-.15,0]);
-    const grill=cyl(.075,.075,.02,mat(0x0d0d0d,{roughness:.9}),28); grill.rotation.z=Math.PI/2; grill.position.set(s*.98,.02,.12); add(grill,'spk',[s*.5,-.15,0]);});
-  // rear battery and the cable over the ribs
-  const bp=rb(.62,.3,.2,.07,M.soft()); bp.position.set(0,.42,-1.22); bp.rotation.x=.25; add(bp,'batt',[0,.2,-.9]);
-  for(let i=0;i<5;i++){const r=rb(.5,.02,.03,.008,M.softDark()); r.position.set(0,.33+i*.045,-1.33+i*.012); r.rotation.x=.25; add(r,'batt',[0,.2,-.9]);}
-  const curve=new T.CatmullRomCurve3([new T.Vector3(.42,.62,1.02),new T.Vector3(.46,.95,.55),new T.Vector3(.46,1.08,0),new T.Vector3(.46,.95,-.6),new T.Vector3(.36,.55,-1.08)]);
-  add(new T.Mesh(new T.TubeGeometry(curve,60,.018,10),M.softDark()),'shell',[0,.3,0]);
+  [-1,1].forEach(s=>{const pod=rb(.1,.2,.16,.045,M.soft()); pod.position.set(s*.9,.02,.12); add(pod,'spk',[s*.5,-.15,0]);
+    const grill=cyl(.055,.055,.016,mat(0x0d0d0d,{roughness:.9}),28); grill.rotation.z=Math.PI/2; grill.position.set(s*.955,.02,.12); add(grill,'spk',[s*.5,-.15,0]);});
+  // slim battery at the back of the brim, and a flat cable tucked along the brim edge
+  const bp=plate(.5,.16,.2,.07,M.soft(),.04); bp.position.set(0,.25,-1.48); bp.rotation.x=.1; add(bp,'batt',[0,.2,-1.0]);
+  const bj=rb(.3,.018,.3,.008,M.steel()); bj.position.set(0,.085,-1.58); bj.rotation.x=-.24; add(bj,'batt',[0,.2,-1.0]);
+  const cp=[];for(let i=0;i<=30;i++){const a=.2+(Math.PI-.4)*i/30;cp.push(new T.Vector3(Math.sin(a)*1.27,.085,Math.cos(a)*1.27*1.2));}
+  add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(cp),80,.014,8),M.softDark()),'shell',[.25,.1,0]);
  }};
 P.tester={name:'Tester Link',sub:'Clip on reader',what:'A small camera that clips over the screen of any meter, from any brand. It reads the number and saves it to the job with a photo and the room.',
  specs:[['Works with','Any meter'],['Battery','2 weeks'],['Link','Bluetooth to phone'],['Reads','Volts, amps, ohms']],
@@ -207,7 +211,7 @@ P.tester={name:'Tester Link',sub:'Clip on reader',what:'A small camera that clip
   const bat=rb(.6,.34,.06,.02,M.cellBlue()); bat.position.set(.15,.66,.43); add(bat,'batt',[0,.75,1.3]);
   const pcb=rb(.7,.4,.02,.01,M.pcb()); pcb.position.set(0,.66,.38); add(pcb,'brain',[0,.6,.9]);
  }};
-P.core={name:'Site Core',sub:'Job site AI box',what:'One rugged box in the gang box. It runs the AI for every hat and phone on site, so nothing waits on cell signal, and it keeps the job record until it can upload.',
+P.core={name:'Site Core',sub:'Job site AI box',demo:['site.html','See it run a job site'],what:'One rugged box in the gang box. It runs the AI for every hat and phone on site, so nothing waits on cell signal, and it keeps the job record until it can upload.',
  specs:[['AI','67 TOPS'],['Runs','A full shift on battery'],['Serves','Up to 25 hats'],['Storage','2 TB']],
  proto:742, target:430,
  bom:[
@@ -288,7 +292,7 @@ P.harness={name:'Room Harness',sub:'Plan-to-Harness kit',what:'Each room\'s wiri
     x.fillStyle='#1F5FBF';[[160,300],[300,220],[160,140]].forEach(([a,b])=>x.fillRect(a-12,b-16,24,32));x.font='600 22px Arial';x.fillStyle='#555';x.fillText('Pull a tag, it tells you where it goes',40,h-12);},512,350,{roughness:.7}));
   card.rotation.x=-Math.PI/2; card.rotation.z=.08; card.position.set(1.0,.045,-.5); add(card,'map',[.3,.6,-.2]);
  }};
-P.clip={name:'Clip',sub:'Belt clip, every trade',what:'Clips on a work belt, a vest or a tripod, so it works for every trade, hard hat or not. It projects lines and marks on the wall, measures, hears you and answers. The heavy thinking runs on Site Core, so the Clip stays light.',
+P.clip={name:'Clip',sub:'Belt clip, every trade',demo:['demo.html','See it draw on a wall'],what:'Clips on a work belt, a vest or a tripod, so it works for every trade, hard hat or not. It projects lines and marks on the wall, measures, hears you and answers. The heavy thinking runs on Site Core, so the Clip stays light.',
  specs:[['Weight','About 180 g'],['Battery','Full shift, swappable'],['Projects','Level, plumb, marks, outlines'],['Mounts','Belt, vest, tripod, magnet']],
  proto:160, target:58,
  bom:[
@@ -358,7 +362,7 @@ function load(id){
   document.querySelectorAll('#picker button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id));
   try{history.replaceState(null,'','#'+id);}catch(e){}
 }
-function info(){const p=P[cur]; $('#info').innerHTML=`<div class="kicker">${p.sub}</div><h2 style="margin-top:8px">${p.name}</h2><p>${p.what}</p><div class="specs">${p.specs.map(s=>`<div>${s[0]}<b>${s[1]}</b></div>`).join('')}</div>`;}
+function info(){const p=P[cur]; $('#info').innerHTML=`<div class="kicker">${p.sub}</div><h2 style="margin-top:8px">${p.name}</h2><p>${p.what}</p><div class="specs">${p.specs.map(s=>`<div>${s[0]}<b>${s[1]}</b></div>`).join('')}</div>${p.demo?`<a class="btn" style="margin-top:14px;display:inline-block" href="${p.demo[0]}">${p.demo[1]}</a>`:''}`;}
 const $$=n=>'$'+(n%1?n.toFixed(2):n.toLocaleString());
 function bom(){
   const p=P[cur], rows=p.bom, total=rows.reduce((a,r)=>a+r[3]*r[4],0);
