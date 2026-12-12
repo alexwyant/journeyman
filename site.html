@@ -3,46 +3,70 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Live job site · a real house, wall by wall · Journeyman</title>
-<meta name="description" content="A real two family house model in 3D. Watch crews rough it in, Site Core save every wall, then tap any finished wall to see what is inside.">
+<title>Live job site · a real house, every trade, one record · Journeyman</title>
+<meta name="description" content="A real two family house with the real pipes, wires and fixtures from its engineering model. Play the job day by day, then tap any finished wall to see what is inside.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M8 44c0-14 10-26 24-26s24 12 24 26z' fill='%23FFC400'/%3E%3Crect x='4' y='44' width='56' height='7' rx='3' fill='%23FFC400'/%3E%3Crect x='10' y='56' width='44' height='4' fill='%2316B862'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <style>
-.ph{padding:clamp(20px,3vw,36px) 0 6px}.ph h1{font-size:clamp(34px,4.2vw,58px);margin-top:12px}.ph .lead{margin-top:8px;max-width:34em}
-.bar{display:flex;gap:14px 22px;flex-wrap:wrap;align-items:center;margin:14px 0}
-.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:11px;padding:3px;gap:2px}
-.seg button{font:700 14px var(--body);padding:8px 13px;border-radius:8px;border:0;background:none;cursor:pointer;color:var(--ink2);white-space:nowrap}
+.ph{padding:clamp(20px,3vw,36px) 0 4px}.ph h1{font-size:clamp(34px,4.2vw,58px);margin-top:12px}.ph .lead{margin-top:8px;max-width:36em}
+.bar{display:flex;gap:10px 18px;flex-wrap:wrap;align-items:center;margin:14px 0 12px}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:11px;padding:3px;gap:2px;max-width:100%;overflow-x:auto;scrollbar-width:none}
+.seg::-webkit-scrollbar{display:none}
+.seg button{font:700 14px var(--body);padding:8px 12px;border-radius:8px;border:0;background:none;cursor:pointer;color:var(--ink2);white-space:nowrap;flex:none}
 .seg button[aria-pressed=true]{background:var(--ink);color:#fff}
-.bar .lab{font:700 11px var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--quiet);margin-right:-12px}
+.seg button small{display:block;font-weight:600;font-size:11px;opacity:.7;letter-spacing:.02em}
+.days button{padding:6px 10px;text-align:left;position:relative}
+.days button.done::after{content:"";position:absolute;right:5px;top:6px;width:7px;height:7px;border-radius:50%;background:var(--beam)}
 .stage{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:16px;align-items:start;margin-bottom:22px}
 @media(max-width:980px){.stage{grid-template-columns:1fr}}
 .view{position:relative;border-radius:16px;overflow:hidden;background:#cfd8de;aspect-ratio:16/11;touch-action:none}
 @media(max-width:700px){.view{aspect-ratio:4/5}}
 .view canvas{width:100%;height:100%;display:block}
 .load{position:absolute;inset:0;display:grid;place-items:center;font:700 16px var(--body);color:#3b444c}
-.hint{position:absolute;left:12px;top:12px;background:rgba(21,23,26,.82);color:#fff;font-size:13px;font-weight:600;padding:7px 11px;border-radius:8px;pointer-events:none}
-.clock{position:absolute;right:12px;top:12px;background:rgba(255,255,255,.92);font:800 22px var(--display);padding:4px 11px;border-radius:8px}
-.wallcard{position:absolute;left:12px;right:12px;bottom:12px;max-width:430px;background:rgba(255,255,255,.97);border-radius:12px;padding:14px 16px;box-shadow:0 8px 30px rgba(0,0,0,.25);display:none}
-.wallcard.on{display:block}
-.wallcard h3{font-size:22px;margin-bottom:2px;padding-right:30px}.wallcard .t{font-size:13px;color:var(--quiet);margin-bottom:8px}
-.wallcard ul{list-style:none;margin:0;padding:0;font-size:15px}.wallcard li{display:flex;gap:9px;align-items:center;padding:4px 0;border-top:1px solid var(--line)}
-.wallcard li i{width:11px;height:11px;border-radius:3px;flex:none}
-.wallcard .sv{margin-top:8px;font-size:13px;font-weight:700}
-.wallcard .x{position:absolute;right:8px;top:6px;border:0;background:none;font-size:24px;line-height:1;cursor:pointer;color:var(--quiet);padding:6px}
+.pill{position:absolute;left:12px;top:12px;display:flex;flex-direction:column;gap:6px;align-items:flex-start;pointer-events:none}
+.pill span{background:rgba(21,23,26,.82);color:#fff;font-size:12.5px;font-weight:600;padding:6px 10px;border-radius:8px}
+.pill .sim{background:rgba(255,255,255,.9);color:var(--ink2)}
+.clock{position:absolute;right:12px;top:12px;background:rgba(255,255,255,.94);font:800 20px/1.1 var(--display);padding:5px 11px;border-radius:8px;text-align:right}
+.clock small{display:block;font:700 11px var(--body);color:var(--quiet);text-transform:uppercase;letter-spacing:.06em}
+.banner{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);background:rgba(21,23,26,.86);color:#fff;border-radius:12px;padding:12px 20px;text-align:center;opacity:0;transition:opacity .4s;pointer-events:none}
+.banner.on{opacity:1}.banner b{display:block;font:800 30px/1 var(--display);text-transform:uppercase;color:var(--hat)}.banner span{font-size:14px}
+.card{position:relative;background:var(--card);border:2px solid var(--ink);border-radius:12px;padding:14px 16px;display:none;max-height:560px;overflow:auto}
+.card.on{display:block}
+.card h3{font-size:21px;margin-bottom:2px;padding-right:30px}.card .t{font-size:13px;color:var(--quiet);margin-bottom:8px}
+.card ul{list-style:none;margin:0;padding:0;font-size:14.5px}.card li{display:grid;grid-template-columns:12px 1fr;gap:4px 9px;align-items:start;padding:6px 0;border-top:1px solid var(--line)}
+.card li i{width:12px;height:12px;border-radius:3px;margin-top:4px}.card li em{grid-column:2;font-style:normal;font-size:12.5px;color:var(--quiet);margin-top:-3px}
+.card .x{position:absolute;right:6px;top:4px;border:0;background:none;font-size:26px;line-height:1;cursor:pointer;color:var(--quiet);padding:6px}
+.card figure{margin:10px 0 0}.card figure img{width:100%;border-radius:8px;display:block;background:#ddd;aspect-ratio:16/9;object-fit:cover}
+.card figcaption{font-size:12px;color:var(--quiet);margin-top:4px}
+.card .acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.card .acts button{font:700 14px var(--body);padding:9px 12px;border-radius:8px;border:2px solid var(--ink);background:var(--card);cursor:pointer}
+.card .acts button.y{background:var(--hat);border-color:var(--hat)}
+.verdict{font:800 26px/1.05 var(--display);text-transform:uppercase;margin:2px 0 8px}.verdict.ok{color:#0E6A38}.verdict.no{color:var(--stop)}.verdict.warn{color:#9a6a00}
 .side{display:flex;flex-direction:column;gap:12px}
 .box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
 .box h3{font-size:20px;margin-bottom:10px}
 .nums{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 .nums div{background:var(--card2);border-radius:8px;padding:8px 10px;font-size:12px;color:var(--quiet)}.nums b{display:block;font:800 26px var(--display);color:var(--ink)}
-.feed{max-height:290px;overflow:auto;font-size:14px}
-.feed>div{display:grid;grid-template-columns:44px 1fr;gap:8px;padding:7px 0;border-top:1px solid var(--line)}.feed>div:first-child{border-top:none}
-.feed span{color:var(--quiet)}.feed b{font-weight:700}.feed .bad b{color:#B0301C}.feed .new{animation:fl 1.2s}@keyframes fl{from{background:#FFF1B3}}
-.crew{display:flex;flex-direction:column;gap:6px;font-size:14px}.crew div{display:flex;align-items:center;gap:8px}.crew i{width:12px;height:12px;border-radius:50%;flex:none}.crew span{color:var(--quiet);margin-left:auto;font-size:13px}
+.feed{max-height:300px;overflow:auto;font-size:14px}
+.feed>div{display:grid;grid-template-columns:52px 1fr;gap:8px;padding:7px 0;border-top:1px solid var(--line)}.feed>div:first-child{border-top:none}
+.feed span{color:var(--quiet);font-size:12.5px}.feed b{font-weight:700}.feed .bad b{color:#B0301C}.feed .new{animation:fl 1.2s}@keyframes fl{from{background:#FFF1B3}}
+.feed small{display:block;color:var(--quiet);font-size:12px}
+.crew{display:flex;flex-direction:column;gap:6px;font-size:14px}.crew div{display:flex;align-items:center;gap:8px}.crew i{width:12px;height:12px;border-radius:50%;flex:none}.crew span{color:var(--quiet);margin-left:auto;font-size:13px;text-align:right}
+.crew .off{opacity:.38}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{font:700 13px var(--body);padding:7px 11px;border-radius:999px;border:1px solid var(--line);background:var(--card2);cursor:pointer;display:flex;gap:6px;align-items:center}
+.chips button i{width:10px;height:10px;border-radius:50%}.chips button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:#fff}
+.tot{font-size:14px;margin-top:10px}.tot div{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px solid var(--line)}.tot b{font-weight:700}
 .how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:18px}
 @media(max-width:860px){.how{grid-template-columns:1fr}}.how p{font-size:15px;color:var(--ink2)}
 .credit{font-size:13px;color:var(--quiet);margin-bottom:40px;line-height:1.5}.credit a{color:inherit}
+.scan{position:fixed;inset:0;z-index:50;background:#111;display:none;flex-direction:column}
+.scan.on{display:flex}.scan video,.scan .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.scan .bg{background:#e9e6df}
+.scan canvas{position:absolute;inset:0;width:100%;height:100%}
+.scan .top{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;background:rgba(21,23,26,.8);color:#fff;font-size:14px}
+.scan .top button{font:700 15px var(--body);padding:9px 14px;border-radius:8px;border:0;background:var(--hat);cursor:pointer;flex:none}
 </style>
 </head>
 <body>
@@ -50,35 +74,41 @@
 <header class="ph"><div class="wrap">
   <div class="kicker">Live job site · real house model</div>
   <h1>One house. Every trade. One record.</h1>
-  <p class="lead">A real two family house. Watch a day of rough in, then close the walls and tap any one to see what's inside.</p>
+  <p class="lead">Real pipes, wires and fixtures from this house's engineering model. Play the job day by day, then tap any wall.</p>
   <div class="bar">
-    <span class="lab">Stage</span>
-    <div class="seg" id="stageSeg"><button type="button" data-st="frame">Framing</button><button type="button" data-st="rough" aria-pressed="true">Rough in</button><button type="button" data-st="closed">Closed up</button><button type="button" data-st="xray">See through</button></div>
-    <span class="lab">Show</span>
-    <div class="seg" id="lvlSeg"><button type="button" data-lv="0" aria-pressed="true">House</button><button type="button" data-lv="1">Floor 1</button><button type="button" data-lv="2">Floor 2</button></div>
-    <div class="seg"><button type="button" id="play" aria-pressed="true">Pause day</button><button type="button" id="fast" aria-pressed="false">Fast</button><button type="button" id="sig" aria-pressed="false">Cut cell signal</button></div>
+    <div class="seg days" id="days"></div>
+    <div class="seg"><button type="button" id="play" aria-pressed="true">Pause</button><button type="button" id="fast" aria-pressed="false">Fast</button></div>
+  </div>
+  <div class="bar">
+    <div class="seg" id="modeSeg"><button type="button" data-m="job" aria-pressed="true">Job</button><button type="button" data-m="see">See through</button><button type="button" data-m="cut">Before you cut</button><button type="button" data-m="owner">Owner</button></div>
+    <div class="seg" id="lvlSeg"><button type="button" data-lv="0">House</button><button type="button" data-lv="1" aria-pressed="true">Floor 1</button><button type="button" data-lv="2">Floor 2</button></div>
+    <div class="seg"><button type="button" id="sig" aria-pressed="false">Cut cell signal</button></div>
   </div>
 </div></header>
 <main class="wrap">
 <div class="stage">
-  <div class="view" id="view"><canvas id="gl" role="img" aria-label="3D model of a two story, two family house with crews working inside"></canvas>
+  <div class="view" id="view"><canvas id="gl" role="img" aria-label="3D model of a two story, two family house with crews roughing it in"></canvas>
     <div class="load" id="load">Loading the house…</div>
-    <div class="hint" id="hint">Drag to turn. Tap a wall.</div><div class="clock" id="clock">7:00</div>
-    <div class="wallcard" id="card"><button class="x" type="button" id="cardX" aria-label="Close">×</button><h3 id="cT"></h3><div class="t" id="cS"></div><ul id="cL"></ul><div class="sv" id="cV"></div></div>
+    <div class="pill"><span id="hint">Drag to turn. Tap a wall.</span><span class="sim">Simulation · sample crew and times</span></div>
+    <div class="clock" id="clock"></div>
+    <div class="banner" id="banner"><b id="bnT"></b><span id="bnS"></span></div>
   </div>
-  <div class="side">
-    <div class="box"><h3>Right now</h3><div class="nums"><div>Walls saved<b id="nGen">0%</b></div><div>Questions answered<b id="nQ">0</b></div><div>Problems caught<b id="nP">0</b></div><div>Site Core<b id="nS" style="font-size:20px;line-height:26px">Online</b></div></div></div>
-    <div class="box"><h3>Crew</h3><div class="crew" id="crew"></div></div>
+  <div class="side" id="side">
+    <div class="card" id="card"><button class="x" type="button" id="cardX" aria-label="Close">×</button><div id="cardIn"></div></div>
+    <div class="box"><h3>The record</h3><div class="nums"><div>Items saved<b id="nItems">0</b></div><div>Walls closed<b id="nWalls">0</b></div><div>Problems caught<b id="nP">0</b></div><div>Site Core<b id="nS" style="font-size:20px;line-height:26px">Online</b></div></div></div>
+    <div class="box" id="crewBox"><h3>On site today</h3><div class="crew" id="crew"></div></div>
+    <div class="box" id="ownerBox" hidden><h3>Handed to the owner</h3><div class="chips" id="chips"></div><div class="tot" id="tot"></div></div>
     <div class="box"><h3>Site Core log</h3><div class="feed" id="feed"></div></div>
   </div>
 </div>
 <section class="how">
-  <div class="box"><h3>Works with no signal</h3><p>Site Core runs on site. Cut the cell signal above and nothing stops.</p></div>
-  <div class="box"><h3>Every trade, one box</h3><p>Electrician on a Clip, plumber on a phone. All of it lands in one record.</p></div>
-  <div class="box"><h3>The record builds itself</h3><p>Rooms turn green as their walls are saved. Nobody types anything.</p></div>
+  <div class="box"><h3>Real systems</h3><p>Every pipe, outlet, light and radiator sits where the house's engineers drew it.</p></div>
+  <div class="box"><h3>Saved as it goes in</h3><p>Each trade's phone or Clip sends its work to Site Core. Nobody types a report.</p></div>
+  <div class="box"><h3>Yours for good</h3><p>Before you drill, check the wall. When the house sells, the record goes with it.</p></div>
 </section>
-<p class="credit">The house is the "Duplex Apartment" architecture model: BSI (2020) "Duplex Apartment Test Files", buildingSMART International, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, from <a href="https://github.com/buildingsmart-community/Community-Sample-Test-Files">its public repository</a>. We converted it for the web. Walls, floors, rooms, doors and windows are from that model. The studs, wiring and pipes are sample data we placed inside its stud walls by common trade rules, and the crew's day is simulated.</p>
+<p class="credit">The house and its systems are the "Duplex Apartment" models: BSI (2020) "Duplex Apartment Test Files", buildingSMART International, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, from <a href="https://github.com/buildingsmart-community/Community-Sample-Test-Files">its public repository</a> (architecture and MEP files). We converted them for the web and drew pipe runs as centre lines at their modelled size. Walls, rooms, outlets, switches, lights, panels, fixtures, valves, radiators, pipes and conduit are from those models. Studs, cable runs, bored holes and nail plates are sample data we placed by common trade rules. Crews, times, photos and the problem flags are simulated.</p>
 </main>
+<div class="scan" id="scan" role="dialog" aria-label="Scan a wall"><div class="bg"></div><video id="scanV" playsinline muted></video><canvas id="scanC"></canvas><div class="top"><span id="scanMsg"></span><button type="button" id="scanX">Done</button></div></div>
 <footer id="foot"></footer>
 <script src="nav.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -86,16 +116,27 @@
 <script>
 (function(){
 'use strict';
-const $=id=>document.getElementById(id), view=$('view'), canvas=$('gl');
+const $=id=>document.getElementById(id), view=$('view'), canvas=$('gl'), IN=.0254;
+const inch=m=>{const q=Math.max(0,Math.round(m/IN*8)/8),w=Math.floor(q),f=q-w,F={.125:'1/8',.25:'1/4',.375:'3/8',.5:'1/2',.625:'5/8',.75:'3/4',.875:'7/8'}[f];return (w?w:'')+(F?(w?' ':'')+F:(w?'':'0'))+' in';};
 const ft=m=>{const t=Math.round(m*39.3701);const f=Math.floor(t/12),i=t%12;return f?(i?f+' ft '+i+' in':f+' ft'):i+' in';};
-const TYPE={'Interior - Partition (92mm Stud)':'Interior wall, 3 5/8 in studs','Interior - Plumbing (152mm Stud)':'Plumbing wall, 6 in studs','Interior - Furring (152 mm Stud)':'Furred wall, 6 in studs','Interior - Furring (38 mm Stud)':'Furring, 1 1/2 in','Exterior - Brick on Block':'Outside wall, brick on block','Party Wall - CMU Residential Unit Dimising Wall':'Party wall, block','Foundation - Concrete (417mm)':'Foundation, concrete','Foundation - Concrete (435mm)':'Foundation, concrete'};
+const hex=c=>'#'+c.toString(16).padStart(6,'0');
+const TYPE={'Interior - Partition (92mm Stud)':'Interior wall, 2x4 studs','Interior - Plumbing (152mm Stud)':'Plumbing wall, 2x6 studs','Interior - Furring (152 mm Stud)':'Wet wall, 2x6 studs','Interior - Furring (38 mm Stud)':'Furring wall','Exterior - Brick on Block':'Outside wall, brick on block','Party Wall - CMU Residential Unit Dimising Wall':'Party wall, block','Foundation - Concrete (417mm)':'Foundation, concrete','Foundation - Concrete (435mm)':'Foundation, concrete'};
 const COL={slab:0xbdb8ac,wood:0xb48a5c,tile:0xdedbd2,roof:0x5f6d4c,patio:0x9d9a92,stair:0xa57c50,footing:0x99968f,rail:0x33383d,window:0xf2f2ee,glass:0x9fc4d8,beam:0xb08a5a,furn:0xe6dfd2,ceiling:0xf4f2ec,door:0x8d6b4b,other:0xcccccc,
-  ext:0x9c563f,party:0xa9a8a2,found:0x9a978f,stud:0xefece4,lumber:0xd9b27c,box:0x2b6fd6,cable:0xf2c200,drain:0xf7f7f2,hot:0xd93a2b,cold:0x2a78d6};
-const TR={elec:{c:0xE0A800,n:'Electrician'},app:{c:0xF07F1A,n:'Apprentice'},plumb:{c:0x1F6FD1,n:'Plumber'},frame:{c:0x8A5A2B,n:'Framer'},lead:{c:0x15171A,n:'Foreman'}};
-let H,renderer,scene,cam,ctl,clip,stage='rough',level=0,playing=true,speed=1,signal=true,time=7*60,last=0,sel=null;
-const G={}, wallMesh=[], roomMesh={}, saved={}, workers=[]; let studs,boxes,cables,pipes,plates,detail,core,ring;
+  ext:0x9c563f,party:0xa9a8a2,found:0x9a978f,stud:0xefece4,lumber:0xd9b27c,box:0x2b6fd6,cable:0xf2c200,plate:0x7d858c,
+  cold:0x2a78d6,hot:0xd93a2b,waste:0xe7e4da,storm:0x9fb0bd,heat:0xc27a3a,conduit:0xa7afb6};
+const SYS={cold:'Cold water',hot:'Hot water',waste:'Drain',storm:'Roof drain',heat:'Heating pipe',conduit:'Conduit'};
+// crew: trade, device, colour
+const CREW={F1:{n:'Framer',d:'phone',c:0x8A5A2B,tr:'frame'},F2:{n:'Framer',d:'phone',c:0x8A5A2B,tr:'frame'},P1:{n:'Plumber',d:'phone',c:0x1F6FD1,tr:'plumb'},P2:{n:'Plumber helper',d:'phone',c:0x1F6FD1,tr:'plumb'},
+  H1:{n:'Heating tech',d:'Clip',c:0xC2552B,tr:'hvac'},E1:{n:'Electrician',d:'Clip',c:0xE0A800,tr:'elec'},E2:{n:'Apprentice',d:'Clip',c:0xE0A800,tr:'elec'},D1:{n:'Drywall',d:'phone',c:0x8a9097,tr:'dry'},D2:{n:'Drywall',d:'phone',c:0x8a9097,tr:'dry'},L1:{n:'Foreman',d:'phone',c:0x15171A,tr:'lead'}};
+const DAYS=[{n:'Frame',crew:['F1','F2','L1']},{n:'Drains',crew:['P1','P2']},{n:'Water',crew:['P1','P2']},{n:'Heat',crew:['H1','L1']},{n:'Boxes',crew:['E1','E2']},{n:'Wire',crew:['E1','E2','P1','L1']},{n:'Drywall',crew:['D1','D2']},{n:'Trim',crew:['P1','E1','H1','L1']}];
+const DAY0=7*60, DAY1=15.5*60, T=(d,m)=>(d-1)*1440+m, dayOf=t=>Math.floor(t/1440)+1, minOf=t=>t%1440;
+const hm=m=>{const h=Math.floor(m/60),mm=Math.floor(m%60);return (h>12?h-12:h)+':'+String(mm).padStart(2,'0')+(h>=12?' pm':' am');};
+const when=t=>'Day '+dayOf(t)+', '+hm(minOf(t));
+let H,E,renderer,scene,cam,ctl,clip,level=1,mode='job',playing=true,speed=1,signal=true,now=T(1,DAY0),last=0,sel=null,cutAt=null,filt=null,dirty=true;
+const G={},wallMesh=[],workers=[],layers=[],itemMesh=[],pulses=[];let detail,pins,pinMat,core,ring,marker,R=[],evts=[],ev=0,nP=0,lastDay=0;
 
-Promise.all([fetch('data/house.json').then(r=>r.json()),fetch('data/house.bin').then(r=>r.arrayBuffer())]).then(([j,b])=>{H=j;init(b);}).catch(e=>{$('load').textContent='Could not load the house model.';console.error(e);});
+Promise.all([fetch('data/house.json').then(r=>r.json()),fetch('data/house.bin').then(r=>r.arrayBuffer()),fetch('data/mep.json').then(r=>r.json()),fetch('data/mep.bin').then(r=>r.arrayBuffer())])
+ .then(([j,b,m,mb])=>{H=j;E=m;init(b,mb);}).catch(e=>{$('load').textContent='Could not load the house model.';console.error(e);});
 
 function geo(buf,o){const p=new Int16Array(buf,o.vo,o.vc),f=new Float32Array(p.length);for(let i=0;i<p.length;i++)f[i]=p[i]/1000;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(f,3));g.setIndex(new THREE.BufferAttribute(new Uint32Array(buf,o.io,o.ic),1));g.computeVertexNormals();const n=g.attributes.normal.array,uv=new Float32Array(f.length/3*2);for(let i=0,j=0;i<f.length;i+=3,j+=2){const ax=Math.abs(n[i]),ay=Math.abs(n[i+1]),az=Math.abs(n[i+2]);if(ay>=ax&&ay>=az){uv[j]=f[i];uv[j+1]=f[i+2];}else if(ax>=az){uv[j]=f[i+2];uv[j+1]=f[i+1];}else{uv[j]=f[i];uv[j+1]=f[i+1];}}g.setAttribute('uv',new THREE.BufferAttribute(uv,2));return g;}
 function M(c,o){return new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.85,metalness:0,clippingPlanes:[clip],side:THREE.DoubleSide},o||{}));}
@@ -111,137 +152,318 @@ const TEX={
   gravel:()=>tex(256,256,[1.5,1.5],(x,w,h)=>{x.fillStyle='#6f7a59';x.fillRect(0,0,w,h);speck(x,w,h,5000,.14);}),
   grass:()=>tex(256,256,[3,3],(x,w,h)=>{x.fillStyle='#7c8d5d';x.fillRect(0,0,w,h);for(let i=0;i<5000;i++){x.fillStyle=`rgba(${40+rnd(i)*60|0},${90+rnd(i+1)*70|0},${30+rnd(i+2)*40|0},.35)`;x.fillRect(rnd(i+3)*w,rnd(i+4)*h,1.5,3);}}),
   lumber:()=>tex(128,256,[.3,1.2],(x,w,h)=>{x.fillStyle='#dcb682';x.fillRect(0,0,w,h);for(let i=0;i<260;i++){x.fillStyle=`rgba(120,80,30,${.06+rnd(i)*.1})`;x.fillRect(rnd(i+1)*w,rnd(i+2)*h,1,10+rnd(i+3)*60);}}),
+  drywall:()=>tex(256,256,[1.22,2.44],(x,w,h)=>{x.fillStyle='#efede6';x.fillRect(0,0,w,h);speck(x,w,h,1500,.03);x.fillStyle='rgba(150,145,135,.35)';x.fillRect(0,0,2,h);x.fillRect(0,0,w,2);for(let i=0;i<14;i++){x.beginPath();x.arc(w*.5,h*(i+.5)/14,2,0,7);x.fill();}}),
 };
-const MAPS={ext:'brick',party:'block',found:'concrete',wood:'wood',tile:'tile',slab:'concrete',patio:'concrete',roof:'gravel',footing:'concrete',stair:'wood'};
-function inst(list,geom,mat,fn){const m=new THREE.InstancedMesh(geom,mat,list.length),d=new THREE.Object3D();list.forEach((it,i)=>{fn(it,d);d.updateMatrix();m.setMatrixAt(i,d.matrix);});m.castShadow=true;return m;}
-function seg(a,b,r,d){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),L=A.distanceTo(B);d.position.copy(A).add(B).multiplyScalar(.5);d.scale.set(r,L||.001,r);d.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),B.sub(A).normalize());}
-function cableSegs(list){const s=[];list.forEach(c=>{for(let i=0;i<c.pts.length-1;i++)s.push({a:c.pts[i],b:c.pts[i+1],w:c.w});});return s;}
+const MAPS={ext:'brick',party:'block',found:'concrete',wood:'wood',tile:'tile',slab:'concrete',patio:'concrete',roof:'gravel',footing:'concrete',stair:'wood',stud:'drywall'};
+const UP=new THREE.Vector3(0,1,0);
+function seg(a,b,r,d){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),L=A.distanceTo(B);d.position.copy(A).add(B).multiplyScalar(.5);d.scale.set(r,L||.001,r);d.quaternion.setFromUnitVectors(UP,B.sub(A).normalize());}
+const room=id=>H.rooms.find(r=>r.id===id), cx=r=>(r.min[0]+r.max[0])/2, cz=r=>(r.min[2]+r.max[2])/2;
+const unitOf=p=>p[2]>0?'A':'B';
+function roomNear(p,lvl){let b=null,bd=1e9;H.rooms.forEach(r=>{if(r.lvl!==lvl)return;const d=Math.max(0,r.min[0]-p[0],p[0]-r.max[0])+Math.max(0,r.min[2]-p[2],p[2]-r.max[2]);if(d<bd){bd=d;b=r;}});return b;}
+const rname=id=>{const r=room(id);return r?r.name+', unit '+r.unit:'Below the floor';};
 
-function init(buf){
-  renderer=new THREE.WebGLRenderer({canvas,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+/* ---------- the record: every piece, when it went in and who put it there ---------- */
+function buildRecord(){
+  const recs=[];
+  const wallC=w=>[(w.min[0]+w.max[0])/2,(w.min[1]+w.max[1])/2,(w.min[2]+w.max[2])/2];
+  const add=(r,p,lvl)=>{r.p=p;r.lvl=lvl;if(r.room===undefined){const rm=lvl>0?roomNear(p,lvl):null;r.room=rm?rm.id:null;}r.unit=r.room?r.room[0]:unitOf(p);recs.push(r);return r;};
+  // day 1 framing: studs by wall (sample, placed by rule)
+  H.studs.forEach((s,i)=>{const w=H.walls[s[6]];add({L:'stud',i,day:1,w:w.i},wallC(w),w.lvl);});
+  E.pipes.forEach((p,i)=>{const d={waste:2,storm:2,cold:3,hot:3,heat:4,conduit:5}[p.k];add({L:p.k,i,day:d,w:p.w,room:p.room||undefined},p.a.map((v,k)=>(v+p.b[k])/2),Math.max(p.lvl,0));});
+  E.joints.forEach((j,i)=>{const d={waste:2,storm:2,cold:3,hot:3,heat:4,conduit:5}[j.k];add({L:'j'+j.k,i,day:d,w:j.w},j.p,Math.max(j.lvl,0));});
+  const IDAY={tub:2,shower:2,valve:3,boiler:4,pump:4,panel:5,outlet:5,switch:5,tstat:5,radiator:8,toilet:8,sink:8,light:8,smoke:8};
+  E.items.forEach((it,i)=>{add({L:'item',i,day:IDAY[it.k],w:it.w,room:it.room||undefined},it.c,it.lvl);});
+  E.cables.forEach((c,i)=>{add({L:'cable',i,day:6,w:c.w},c.pts[0],c.lvl);});
+  E.plates.forEach((p,i)=>{add({L:'plate',i,day:6,w:p.w},p.p,H.walls[p.w].lvl);});
+  // drywall: one record per stud wall
+  H.walls.filter(w=>w.kind==='stud').forEach(w=>add({L:'dry',i:w.i,day:7,w:w.i},wallC(w),w.lvl));
+  // who: split each day's work between that day's crew, room by room
+  const TRADE={stud:'frame',dry:'dry',plate:'plumb',cable:'elec',item:null};
+  DAYS.forEach((D,di)=>{const day=di+1,list=recs.filter(r=>r.day===day);if(!list.length)return;
+    const crews=D.crew.filter(c=>c!=='L1');
+    const tradeOf=r=>{if(r.L==='item'){const k=E.items[r.i].tr;return k;}if(TRADE[r.L])return TRADE[r.L];const s=r.L.replace(/^j/,'');return s==='heat'?'hvac':s==='conduit'?'elec':'plumb';};
+    const byTrade={};list.forEach(r=>{(byTrade[tradeOf(r)]=byTrade[tradeOf(r)]||[]).push(r);});
+    Object.entries(byTrade).forEach(([tr,rs])=>{let cs=crews.filter(c=>CREW[c].tr===tr);if(!cs.length)cs=crews.slice(0,1);
+      cs.forEach((c,ci)=>{const mine=cs.length>1?rs.filter(r=>(r.unit==='A')===(ci===0)):rs;
+        const rooms=[...new Set(mine.map(r=>r.room||'_'+r.lvl))].sort((a,b)=>{const ra=room(a),rb=room(b);return (ra?ra.lvl:0)-(rb?rb.lvl:0)||(ra?cx(ra)+cz(ra):0)-(rb?cx(rb)+cz(rb):0);});
+        const start=day===6&&tr==='plumb'?DAY0:DAY0+10,end=day===6&&tr==='plumb'?DAY0+120:DAY1-20,per=(end-start)/rooms.length;
+        rooms.forEach((rid,k)=>{const here=mine.filter(r=>(r.room||'_'+r.lvl)===rid);const t0=start+k*per;
+          here.forEach((r,j)=>{r.t=T(day,t0+per*(.08+.8*(j+.5)/here.length));r.by=c;});
+          evts.push({t:T(day,t0+per*.95),c,room:rid,n:here.length,recs:here,day});
+          (CREW[c].route=CREW[c].route||[]).push({t0:T(day,t0),t1:T(day,t0+per),room:rid});});});});});
+  // the foreman walks every room on his days
+  [1,4,6,8].forEach(day=>{const rs=H.rooms.filter(r=>!/Stair/.test(r.name));rs.forEach((r,k)=>{const per=(DAY1-DAY0)/rs.length;(CREW.L1.route=CREW.L1.route||[]).push({t0:T(day,DAY0+k*per),t1:T(day,DAY0+(k+1)*per),room:r.id});});});
+  // simulated moments that show what the record is for
+  const firstIn=(L,pred)=>recs.filter(r=>r.L===L&&pred(r)).sort((a,b)=>a.t-b.t)[0];
+  const tub=firstIn('item',r=>E.items[r.i].k==='tub'),pl=recs.filter(r=>r.L==='plate').sort((a,b)=>a.t-b.t)[0];
+  const lowBox=firstIn('item',r=>E.items[r.i].k==='switch');
+  if(tub)evts.push({t:tub.t+25,c:tub.by,msg:`Asked: drain height for this tub? Answer from the model: shown at the wall. Saved with a photo.`,q:1});
+  evts.push({t:T(3,DAY0+140),c:'P1',msg:'Shutoff valves set in both utility rooms. Locations saved.'});
+  evts.push({t:T(4,DAY0+200),c:'H1',msg:'Heating pipe run through the bedroom wall saved with its depth.'});
+  if(lowBox)evts.push({t:lowBox.t+40,c:lowBox.by,msg:`${rname(lowBox.room)}: a switch box is 2 in off the plan. Flagged before drywall.`,bad:1});
+  if(pl)evts.push({t:pl.t+5,c:'P1',msg:`Pipe closer than 1 1/4 in to the stud face. Nail plate added and saved (${E.plates.length} in the house).`});
+  evts.push({t:T(6,DAY1-40),c:'L1',msg:'Rough in inspection day. Every open wall is on the record before drywall.'});
+  evts.push({t:T(8,DAY1-15),c:'L1',msg:'Trim done. The record is ready to hand to the owner.'});
+  evts.sort((a,b)=>a.t-b.t);
+  return recs;
+}
+
+function init(buf,mbuf){
+  renderer=new THREE.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));
   renderer.localClippingEnabled=true;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.72;renderer.outputEncoding=THREE.sRGBEncoding;
   scene=new THREE.Scene();scene.background=(()=>{const c=document.createElement('canvas');c.width=4;c.height=256;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,256);g.addColorStop(0,'#8fb3d6');g.addColorStop(.6,'#c9d9e4');g.addColorStop(1,'#e6e4da');x.fillStyle=g;x.fillRect(0,0,4,256);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t;})();scene.fog=new THREE.Fog(0xb9c7d1,50,110);
-  cam=new THREE.PerspectiveCamera(38,1,.3,200);cam.position.set(14.5,10,14.5);
-  ctl=new THREE.OrbitControls(cam,canvas);ctl.target.set(0,2.2,0);ctl.enableDamping=true;ctl.maxPolarAngle=1.5;ctl.minDistance=6;ctl.maxDistance=48;ctl.autoRotate=true;ctl.autoRotateSpeed=.5;
-  canvas.addEventListener('pointerdown',()=>{ctl.autoRotate=false;$('hint').style.display='none';},{once:true});
+  cam=new THREE.PerspectiveCamera(38,1,.1,200);cam.position.set(7.5,7.2,8.5);
+  ctl=new THREE.OrbitControls(cam,canvas);ctl.target.set(-.4,.9,.4);ctl.enableDamping=true;ctl.maxPolarAngle=1.5;ctl.minDistance=2.5;ctl.maxDistance=48;ctl.autoRotate=true;ctl.autoRotateSpeed=.45;
+  canvas.addEventListener('pointerdown',()=>{ctl.autoRotate=false;$('hint').textContent='Tap a wall to see inside.';},{once:true});
   clip=new THREE.Plane(new THREE.Vector3(0,-1,0),100);
-  scene.add(new THREE.HemisphereLight(0xdfe9f2,0x6f705f,.5));
-  const sun=new THREE.DirectionalLight(0xfff1d6,1.25);sun.position.set(14,22,9);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);const sc=sun.shadow.camera;sc.left=-18;sc.right=18;sc.top=18;sc.bottom=-18;sc.far=60;sun.shadow.bias=-.0006;scene.add(sun);
+  scene.add(new THREE.HemisphereLight(0xdfe9f2,0x6f705f,.55));
+  const sun=new THREE.DirectionalLight(0xfff1d6,1.2);sun.position.set(14,22,9);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);const sc=sun.shadow.camera;sc.left=-18;sc.right=18;sc.top=18;sc.bottom=-18;sc.far=60;sun.shadow.bias=-.0006;scene.add(sun);
   const ground=new THREE.Mesh(new THREE.CircleGeometry(70,48),new THREE.MeshStandardMaterial({map:(t=>{t.repeat.set(24,24);return t;})(TEX.grass()),roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.y=-.16;ground.receiveShadow=true;scene.add(ground);
-  H.groups.forEach(g=>{const o=g.k==='glass'?{transparent:true,opacity:.35,roughness:.1}:g.k==='roof'?{roughness:1}:{};if(MAPS[g.k]){o.map=TEX[MAPS[g.k]]();}const m=new THREE.Mesh(geo(buf,g),M(MAPS[g.k]?0xffffff:(COL[g.k]||COL.other),o));m.castShadow=g.k!=='glass';m.receiveShadow=true;G[g.k]=m;scene.add(m);});
+  H.groups.forEach(g=>{if(g.k==='ceiling')return;const o=g.k==='glass'?{transparent:true,opacity:.35,roughness:.1}:g.k==='roof'?{roughness:1}:{};if(MAPS[g.k]){o.map=TEX[MAPS[g.k]]();}const m=new THREE.Mesh(geo(buf,g),M(MAPS[g.k]?0xffffff:(COL[g.k]||COL.other),o));m.castShadow=g.k!=='glass';m.receiveShadow=true;G[g.k]=m;scene.add(m);});
   const wm={};H.walls.forEach(w=>{const o={transparent:true};if(MAPS[w.kind]){wm[w.kind]=wm[w.kind]||TEX[MAPS[w.kind]]();o.map=wm[w.kind];}const m=new THREE.Mesh(geo(buf,w),M(MAPS[w.kind]?0xffffff:COL[w.kind],o));m.castShadow=m.receiveShadow=true;m.userData.w=w;wallMesh[w.i]=m;scene.add(m);});
-  const unit=new THREE.BoxGeometry(1,1,1),cyl=new THREE.CylinderGeometry(1,1,1,10);
-  studs=inst(H.studs,unit,M(0xffffff,{map:TEX.lumber()}),(s,d)=>{d.position.set(s[0],s[1],s[2]);d.scale.set(s[3],s[4],s[5]);});studs.receiveShadow=true;scene.add(studs);
-  boxes=inst(H.boxes,unit,M(COL.box,{roughness:.5}),(b,d)=>{d.position.set(...b.p);const w=H.walls[b.w];d.scale.set(w.ax?.05:.06,.1,w.ax?.06:.05);});scene.add(boxes);
-  cables=inst(cableSegs(H.cables),cyl,M(COL.cable,{roughness:.6}),(s,d)=>seg(s.a,s.b,.009,d));scene.add(cables);
-  pipes=new THREE.Group();['drain','hot','cold'].forEach(t=>pipes.add(inst(H.pipes.filter(p=>p.t===t),cyl,M(COL[t],{roughness:.45}),(p,d)=>seg(p.a,p.b,p.r,d))));scene.add(pipes);
-  plates=inst(H.boxes,unit,M(0xf6f4ee,{roughness:.4}),(b,d)=>{const w=H.walls[b.w],o=(b.side||1)*.028;d.position.set(b.p[0]+(w.ax?o:0),b.p[1],b.p[2]+(w.ax?0:o));d.scale.set(w.ax?.012:.075,.118,w.ax?.075:.012);});plates.castShadow=false;scene.add(plates);
-  detail=new THREE.Group();scene.add(detail);
-  H.rooms.forEach(r=>{const g=new THREE.PlaneGeometry(r.max[0]-r.min[0]-.1,r.max[2]-r.min[2]-.1);const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0x16B862,transparent:true,opacity:0,clippingPlanes:[clip],depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set((r.min[0]+r.max[0])/2,r.min[1]+.03,(r.min[2]+r.max[2])/2);roomMesh[r.id]=m;scene.add(m);});
+  R=buildRecord();
+  // layers: one instanced mesh per kind, sorted by time, so "what is on the record by now" is just a count
+  const unit=new THREE.BoxGeometry(1,1,1),cyl=new THREE.CylinderGeometry(1,1,1,12),ball=new THREE.SphereGeometry(1,12,8);
+  const mkLayer=(name,list,geom,mat,fill)=>{list.sort((a,b)=>a.t-b.t);const parts=[];list.forEach(r=>fill(r,parts));if(!parts.length)return;const m=new THREE.InstancedMesh(geom,mat,parts.length),d=new THREE.Object3D();parts.forEach((p,i)=>{p.set(d);d.updateMatrix();m.setMatrixAt(i,d.matrix);});m.castShadow=true;m.receiveShadow=true;m.count=0;scene.add(m);const L={name,m,ts:parts.map(p=>p.t),recs:parts.map(p=>p.r),sys:name.replace(/^j/,'')};layers.push(L);return L;};
+  const byL=l=>R.filter(r=>r.L===l);
+  mkLayer('stud',byL('stud'),unit,M(0xffffff,{map:TEX.lumber()}),(r,P)=>{const s=H.studs[r.i];P.push({t:r.t,r,set:d=>{d.position.set(s[0],s[1],s[2]);d.scale.set(s[3],s[4],s[5]);d.quaternion.identity();}});});
+  Object.keys(SYS).forEach(k=>{const mat=M(COL[k],{roughness:k==='heat'||k==='conduit'?.35:.5,metalness:k==='heat'||k==='conduit'?.4:0,emissive:COL[k],emissiveIntensity:.18});
+    mkLayer(k,byL(k),cyl,mat,(r,P)=>{const p=E.pipes[r.i];P.push({t:r.t,r,set:d=>seg(p.a,p.b,p.od/2,d)});});
+    mkLayer('j'+k,byL('j'+k),cyl,mat,(r,P)=>{const j=E.joints[r.i];j.e.forEach(e=>P.push({t:r.t,r,set:d=>seg(e,j.p,j.od/2*1.12,d)}));P.push({t:r.t,r,set:d=>{d.position.set(...j.p);d.scale.setScalar(j.od/2*1.2);d.quaternion.identity();}});});});
+  mkLayer('cable',byL('cable'),cyl,M(COL.cable,{roughness:.6}),(r,P)=>{const c=E.cables[r.i];for(let k=0;k<c.pts.length-1;k++)P.push({t:r.t,r,set:d=>seg(c.pts[k],c.pts[k+1],.0065,d)});});
+  mkLayer('plate',byL('plate'),unit,M(COL.plate,{roughness:.4,metalness:.6}),(r,P)=>{const p=E.plates[r.i];P.push({t:r.t,r,set:d=>{d.position.set(...p.p);d.scale.set(...p.s);d.quaternion.identity();}});});
+  // items: real meshes from the model where we have them, simple shapes at the real box where we don't
+  E.items.forEach((it,i)=>{let m;const rec=R.find(r=>r.L==='item'&&r.i===i);
+    const c={outlet:0x2b6fd6,switch:0x2b6fd6,tstat:0x2b6fd6,panel:0x6c747c,toilet:0xf7f7f4,sink:0xf3f3ef,tub:0xf5f5f1,shower:0xe9eef0,radiator:0xf1f0ea,boiler:0xc9ccce,pump:0x3a6fb0,valve:0xd23a22,light:0xfaf6e6,smoke:0xf6f6f3}[it.k];
+    const mat=M(c,{roughness:.45,metalness:/boiler|panel|valve/.test(it.k)?.3:0});
+    if(it.ic){m=new THREE.Mesh(geo(mbuf,it),mat);}
+    else if(it.k==='light'||it.k==='smoke'){m=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,1,20),mat);m.position.set(it.c[0],it.c[1]+it.s[1]/2-.02,it.c[2]);const r=Math.min(it.s[0],it.s[2]);m.scale.set(it.k==='light'?.32:r,.04,it.k==='light'?.32:r);if(it.k==='light'){mat.emissive=new THREE.Color(0xfff1c4);mat.emissiveIntensity=.35;}}
+    else{m=new THREE.Mesh(unit,mat);m.position.set(...it.c);m.scale.set(...it.s.map(v=>Math.max(v,.03)));}
+    m.castShadow=true;m.userData.it=it;m.userData.r=rec;m.visible=false;itemMesh[i]=m;scene.add(m);});
+  detail=new THREE.Group();scene.add(detail);pins=new THREE.Group();scene.add(pins);
+  pinMat=new THREE.SpriteMaterial({map:(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.fillStyle='#D23A22';x.beginPath();x.arc(32,26,20,0,7);x.fill();x.beginPath();x.moveTo(18,36);x.lineTo(46,36);x.lineTo(32,62);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(32,26,8,0,7);x.fill();return new THREE.CanvasTexture(c);})(),depthTest:false,transparent:true});
   const f=H.rooms.find(r=>r.id==='A101');
-  core=new THREE.Mesh(new THREE.BoxGeometry(.45,.32,.3),new THREE.MeshStandardMaterial({color:0x15171A,roughness:.4,emissive:0x16B862,emissiveIntensity:.35,clippingPlanes:[clip]}));core.position.set(f.min[0]+.5,.2,f.max[2]-.6);core.castShadow=true;scene.add(core);
+  core=new THREE.Mesh(new THREE.BoxGeometry(.45,.32,.3),new THREE.MeshStandardMaterial({color:0x15171A,roughness:.4,emissive:0x16B862,emissiveIntensity:.35,clippingPlanes:[clip]}));core.position.set(f.min[0]+.5,.2,f.max[2]-.9);core.castShadow=true;scene.add(core);
   ring=new THREE.Mesh(new THREE.RingGeometry(.5,.56,40),new THREE.MeshBasicMaterial({color:0x16B862,transparent:true,opacity:.8,side:THREE.DoubleSide,clippingPlanes:[clip],depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.copy(core.position).setY(.05);scene.add(ring);
-  PLAN.forEach(p=>{const t=TR[p.t],g=new THREE.Group(),mat=new THREE.MeshStandardMaterial({color:t.c,roughness:.6,clippingPlanes:[clip]});
-    const std=(c,r)=>new THREE.MeshStandardMaterial({color:c,roughness:r||.7,clippingPlanes:[clip]}),jeans=std(0x34465c),skin=std(0xd9a57e),hat=std(p.t==='lead'?0xf4f4f0:0xFFC400,.45),boot=std(0x3a2a1c);
+  marker=new THREE.Mesh(new THREE.RingGeometry(.05,.075,32),new THREE.MeshBasicMaterial({color:0xD23A22,side:THREE.DoubleSide,depthTest:false,transparent:true}));marker.renderOrder=9;marker.visible=false;scene.add(marker);
+  // people
+  Object.entries(CREW).forEach(([id,p])=>{const g=new THREE.Group(),std=(c,r)=>new THREE.MeshStandardMaterial({color:c,roughness:r||.7,clippingPlanes:[clip]}),mat=std(p.c,.6),jeans=std(0x34465c),skin=std(0xd9a57e),hat=std(id==='L1'?0xf4f4f0:0xFFC400,.45),boot=std(0x3a2a1c);
     const add=(m,x,y,z)=>{m.position.set(x,y,z);m.castShadow=true;g.add(m);return m;};
     [-.1,.1].forEach(x=>{add(new THREE.Mesh(new THREE.CylinderGeometry(.075,.065,.8,10),jeans),x,.47,0);add(new THREE.Mesh(new THREE.BoxGeometry(.12,.09,.24),boot),x,.045,.04);});
     add(new THREE.Mesh(new THREE.CylinderGeometry(.19,.17,.58,14),mat),0,1.16,0).scale.z=.62;
-    [[-.02,1.2,.9,.108],[-.02,1.02,.9,.108]].forEach(q=>{const st=add(new THREE.Mesh(new THREE.CylinderGeometry(.196,.19,.045,14),std(0xdfe3e6,.4)),0,q[1],0);st.scale.z=.64;});
+    [1.2,1.02].forEach(y=>{add(new THREE.Mesh(new THREE.CylinderGeometry(.196,.19,.045,14),std(0xdfe3e6,.4)),0,y,0).scale.z=.64;});
     [-1,1].forEach(sx=>{const arm=add(new THREE.Mesh(new THREE.CylinderGeometry(.05,.045,.56,8),mat),sx*.24,1.15,.04);arm.rotation.x=-.25;arm.rotation.z=sx*.12;add(new THREE.Mesh(new THREE.SphereGeometry(.05,8,6),skin),sx*.27,.86,.11);});
     add(new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.08,8),skin),0,1.49,0);add(new THREE.Mesh(new THREE.SphereGeometry(.115,16,12),skin),0,1.62,0);
     add(new THREE.Mesh(new THREE.SphereGeometry(.135,16,10,0,6.283,0,1.45),hat),0,1.655,0);add(new THREE.Mesh(new THREE.CylinderGeometry(.19,.19,.016,20),hat),0,1.67,.02);
-    if(/Clip/.test(p.dev))add(new THREE.Mesh(new THREE.BoxGeometry(.09,.07,.035),std(0x15171A,.4)),.13,.9,.115);
-    const r0=room(p.rooms[0]);g.position.set(cx(r0),r0.min[1],cz(r0));scene.add(g);workers.push({p,g,i:0,from:g.position.clone(),t0:time});});
-  $('crew').innerHTML=PLAN.map((p,i)=>`<div><i style="background:#${TR[p.t].c.toString(16).padStart(6,'0')}"></i><b>${TR[p.t].n}</b>${p.dev}<span id="w${i}"></span></div>`).join('');
-  $('load').remove();resize();addEventListener('resize',resize);stage='closed';apply();setTimeout(()=>{if(stage==='closed'&&level===0&&!sel&&!window.__still){stage='rough';level=1;apply();}},2600);log('7:00','Site Core online. Plans for both units loaded.');requestAnimationFrame(loop);
-  window.JMSITE={setTime:t=>{time=t;step(0);},stage:s=>{stage=s;apply();},level:l=>{level=l;apply();},pick:i=>select(H.walls[i]||null),still:()=>{playing=false;ctl.autoRotate=false;window.__still=1;}};
+    if(p.d==='Clip')add(new THREE.Mesh(new THREE.BoxGeometry(.09,.07,.035),std(0x15171A,.4)),.13,.9,.115);
+    g.visible=false;scene.add(g);workers.push({id,p,g});});
+  $('days').innerHTML=DAYS.map((d,i)=>`<button type="button" data-d="${i+1}">Day ${i+1}<small>${d.n}</small></button>`).join('');
+  ownerPanel();
+  $('load').remove();resize();addEventListener('resize',resize);log(T(1,DAY0),'<b>Site Core online.</b> Plans for both units loaded.');apply();requestAnimationFrame(loop);
+  window.JMSITE={setTime:(d,m)=>{jump(T(d,m));},mode:m=>setMode(m),level:l=>{level=l;apply();},pick:i=>select(i>=0?H.walls[i]:null),cut:(i,t,y)=>{const w=H.walls[i];const p=[0,w.min[1]+y,0];p[w.ax]=w.min[w.ax]+t;p[2-w.ax]=(w.min[2-w.ax]+w.max[2-w.ax])/2;checkCut(w,p);},
+    still:()=>{playing=false;ctl.autoRotate=false;window.__still=1;syncPlay();},look:(x,y,z,tx,ty,tz)=>{cam.position.set(x,y,z);ctl.target.set(tx,ty,tz);ctl.update();},filter:k=>{filt=k;apply();},walls:()=>H.walls.map(w=>({i:w.i,kind:w.kind,lvl:w.lvl,n:R.filter(r=>r.w===w.i&&r.L!=='stud'&&r.L!=='dry').length}))};
 }
-const room=id=>H.rooms.find(r=>r.id===id), cx=r=>(r.min[0]+r.max[0])/2, cz=r=>(r.min[2]+r.max[2])/2;
-function resize(){const w=view.clientWidth,h=view.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?48:38;cam.updateProjectionMatrix();}
+function resize(){const w=view.clientWidth,h=view.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?50:38;cam.updateProjectionMatrix();}
 
+/* ---------- what shows, given the time and the mode ---------- */
+const closedAt={};
+function wallClosed(w){if(w.kind!=='stud')return true;if(closedAt[w.i]===undefined){const r=R.find(r=>r.L==='dry'&&r.i===w.i);closedAt[w.i]=r?r.t:1e9;}return now>=closedAt[w.i];}
 function apply(){
-  const closed=stage==='closed',xr=stage==='xray',fin=closed||xr,rough=stage==='rough';
+  const xr=mode==='see'||mode==='owner',allClosed=now>=T(7,DAY1),trimmed=now>=T(8,DAY0);
   clip.constant=level===1?2.72:level===2?5.82:100;
   const show=(k,v)=>{if(G[k])G[k].visible=v;};
-  show('ceiling',false);show('roof',fin&&!xr&&level===0);show('wood',fin);show('tile',fin);show('door',fin);show('furn',closed);show('window',stage!=='frame');show('glass',stage!=='frame');show('rail',fin);
-  wallMesh.forEach(m=>{const w=m.userData.w,s=w.kind==='stud';m.visible=s?fin:true;m.material.opacity=xr?(s?.13:.28):1;m.material.depthWrite=!xr;m.castShadow=!xr;});
-  studs.visible=!closed;studs.material.transparent=xr;studs.material.opacity=xr?.35:1;
-  boxes.visible=cables.visible=pipes.visible=rough||xr;plates.visible=fin;
-  if(sel)select(sel);else detail.clear();
-  document.querySelectorAll('#stageSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.st===stage));
+  show('roof',level===0&&!xr);
+  ['wood','tile','slab','stair','patio'].forEach(k=>{if(!G[k])return;const mt=G[k].material;mt.transparent=xr;mt.opacity=xr?.3:1;mt.depthWrite=!xr;});
+  pins.clear();const PIN={valve:['valve'],elec:['panel'],heat:['boiler','pump'],plumb:['valve']}[filt];if(xr&&PIN)E.items.forEach(it=>{if(!PIN.includes(it.k))return;const sp=new THREE.Sprite(pinMat);sp.position.set(it.c[0],it.c[1]+.35,it.c[2]);sp.scale.set(.45,.45,1);sp.renderOrder=10;pins.add(sp);});show('wood',trimmed);show('tile',trimmed);show('door',trimmed);show('furn',now>=T(8,DAY1-10)&&!xr&&!sel);show('rail',trimmed);
+  wallMesh.forEach(m=>{const w=m.userData.w,s=w.kind==='stud',vis=s?wallClosed(w):true,isSel=sel&&sel.i===w.i;
+    m.visible=vis;const op=isSel&&(mode==='job'||mode==='cut')?.14:xr?(s?.1:.22):1;m.material.opacity=op;m.material.depthWrite=op===1;m.castShadow=op===1;
+    m.material.emissive.setHex(isSel?0x4d3b00:0);});
+  const rough=xr||!allClosed;
+  layers.forEach(L=>{L.m.visible=rough&&(!filt||L.sys===filt||(filt==='elec'&&(L.sys==='cable'||L.sys==='conduit'))||(filt==='plumb'&&/cold|hot|waste|storm/.test(L.sys)));
+    if(L.name==='stud'){L.m.visible=!xr&&!allClosed;}
+    if(L.name==='plate')L.m.visible=rough&&(!filt||filt==='plates');
+    let n=0;while(n<L.ts.length&&L.ts[n]<=now)n++;L.m.count=n;});
+  itemMesh.forEach(m=>{const it=m.userData.it,r=m.userData.r,on=r&&r.t<=now;const inWall=/outlet|switch|tstat/.test(it.k);
+    const fk={outlet:'elec',switch:'elec',tstat:'elec',light:'elec',smoke:'elec',panel:'elec',valve:'valve',radiator:'heat',boiler:'heat',pump:'heat'}[it.k]||'plumb';
+    m.visible=on&&(!filt||filt===fk||(filt==='plumb'&&fk==='valve'))&&(rough||!inWall||trimmed);
+    if(inWall)m.material.color.setHex(trimmed?0xf4f2ec:COL.box);});
+  if(sel)showDetail(sel);else detail.clear();
+  document.querySelectorAll('#modeSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode));
   document.querySelectorAll('#lvlSeg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.lv===level));
+  const d=dayOf(now);document.querySelectorAll('#days button').forEach(b=>{b.setAttribute('aria-pressed',+b.dataset.d===d);b.classList.toggle('done',+b.dataset.d<d||(+b.dataset.d===d&&minOf(now)>=DAY1));});
+  $('ownerBox').hidden=mode!=='owner';$('crewBox').hidden=mode==='owner';
+  dirty=false;
+}
+// the selected wall, opened up: everything in it that is on the record by now
+function showDetail(w){detail.clear();if(!(wallClosed(w)&&w.kind==='stud'&&(mode==='job'||mode==='cut')&&now>=T(7,DAY1)))return;
+  layers.forEach(L=>{const idx=[];for(let i=0;i<L.m.count;i++)if(L.recs[i].w===w.i)idx.push(i);if(!idx.length)return;
+    const m=new THREE.InstancedMesh(L.m.geometry,L.m.material,idx.length),mx=new THREE.Matrix4();idx.forEach((k,j)=>{L.m.getMatrixAt(k,mx);m.setMatrixAt(j,mx);});detail.add(m);});
+  // cable runs that leave the wall: only the part inside it
+  itemMesh.forEach(m=>{if(m.userData.it.w===w.i&&m.userData.r.t<=now){const c=m.clone();c.visible=true;detail.add(c);}});}
+
+/* ---------- tap a wall ---------- */
+function wallStory(w){
+  const rs=R.filter(r=>r.w===w.i&&r.t<=now),by=L=>rs.filter(r=>r.L===L),row=[];
+  const oa=2-w.ax,ctr=(w.min[oa]+w.max[oa])/2,face=w.th/2;
+  const who=r=>{const c=CREW[r.by];return `${c.n} ${r.by} · ${c.d} · ${when(r.t)}`;};
+  const li=(c,t,sub)=>row.push(`<li><i style="background:${hex(c)}"></i><span>${t}</span>${sub?`<em>${sub}</em>`:''}</li>`);
+  const st=by('stud');if(st.length)li(COL.lumber,`${st.filter(r=>H.studs[r.i][4]>.5).length} studs, 16 in apart`,who(st[0]));
+  Object.keys(SYS).forEach(k=>{const ps=by(k);if(!ps.length)return;const P=ps.map(r=>E.pipes[r.i]),len=P.reduce((s,p)=>s+inLen(w,p),0),od=Math.max(...P.map(p=>p.od));
+    const deep=Math.min(...P.map(p=>Math.max(0,face-Math.abs((p.a[oa]+p.b[oa])/2-ctr)-p.od/2)));const fits=by('j'+k).length;
+    li(COL[k],`${SYS[k]}, ${inch(od)} across, ${ft(len)}${fits?`, ${fits} fitting${fits>1?'s':''}`:''}`,`${inch(deep)} behind the drywall · `+who(ps[0]));});
+  const items=rs.filter(r=>r.L==='item').map(r=>({r,it:E.items[r.i]}));
+  const grp={};items.forEach(o=>{(grp[o.it.k]=grp[o.it.k]||[]).push(o);});
+  Object.values(grp).forEach(os=>{const it=os[0].it,hgt=it.c[1]-w.min[1];li(it.tr==='elec'?COL.box:it.tr==='hvac'?COL.heat:COL.cold,`${os.length} ${it.n.toLowerCase()}${os.length>1?'s':''}${/outlet|switch|tstat|valve/.test(it.k)?`, ${inch(hgt)} to centre`:''}`,who(os[0].r));});
+  const cb=by('cable');if(cb.length){const n=E.holes[w.i]||0;li(COL.cable,`Cable, ${cb.length} run${cb.length>1?'s':''}${n?`, ${n} bored holes`:''}`,`Holes centred in the stud, ${inch(face)} behind the drywall · `+who(cb[0]));}
+  const pl=by('plate');if(pl.length)li(COL.plate,`${pl.length} steel nail plate${pl.length>1?'s':''}`,`Pipe within 1 1/4 in of the stud face · `+who(pl[0]));
+  return row;
 }
 function select(w){
-  if(sel&&wallMesh[sel.i]){wallMesh[sel.i].material.emissive.setHex(0);}
-  sel=w;detail.clear();if(!w){$('card').classList.remove('on');apply();return;}
-  const m=wallMesh[w.i];m.material.emissive.setHex(0x6b5200);
-  if(stage==='closed'&&w.kind==='stud'){m.material.opacity=.16;m.material.depthWrite=false;
-    const unit=new THREE.BoxGeometry(1,1,1),cyl=new THREE.CylinderGeometry(1,1,1,10),nc={clippingPlanes:[clip]};
-    const st=H.studs.filter(s=>s[6]===w.i);if(st.length)detail.add(inst(st,unit,M(COL.lumber),(s,d)=>{d.position.set(s[0],s[1],s[2]);d.scale.set(s[3],s[4],s[5]);}));
-    const bx=H.boxes.filter(b=>b.w===w.i);if(bx.length)detail.add(inst(bx,unit,M(COL.box),(b,d)=>{d.position.set(...b.p);d.scale.set(w.ax?.05:.06,.1,w.ax?.06:.05);}));
-    const cs=cableSegs(H.cables.filter(c=>c.w===w.i)).filter(s=>s.a[1]<w.max[1]&&s.b[1]<w.max[1]);if(cs.length)detail.add(inst(cs,cyl,M(COL.cable),(s,d)=>seg(s.a,s.b,.009,d)));
-    ['drain','hot','cold'].forEach(t=>{const ps=H.pipes.filter(p=>p.w===w.i&&p.t===t);if(ps.length)detail.add(inst(ps,cyl,M(COL[t]),(p,d)=>seg(p.a,[p.b[0],Math.min(p.b[1],w.max[1]),p.b[2]],p.r,d)));});
-  }
-  const it=k=>w.items.find(x=>x.k===k),bx=H.boxes.filter(b=>b.w===w.i),L=[];
-  const li=(c,t)=>L.push(`<li><i style="background:#${c.toString(16).padStart(6,'0')}"></i>${t}</li>`);
-  if(it('stud'))li(COL.lumber,`${it('stud').n} studs, 16 in apart`);
-  const o=bx.filter(b=>b.t==='outlet').length,g=bx.filter(b=>b.t==='gfci').length,s=bx.filter(b=>b.t==='switch').length;
-  if(o)li(COL.box,`${o} outlet${o>1?'s':''} at 16 in`);if(g)li(COL.box,`${g} counter outlet${g>1?'s':''} at 42 in`);if(s)li(COL.box,`${s} switch${s>1?'es':''} at 48 in`);
-  if(it('cable'))li(COL.cable,`${ft(it('cable').m)} of cable, drilled at 26 in`);
-  if(it('drain'))li(COL.drain,w.wet?'3 in drain and vent stack':'Sink drain, 2 in');if(it('water'))li(COL.cold,'Hot and cold water lines');
-  if(!L.length)L.push('<li>Solid wall. Nothing runs inside it.</li>');
-  const rooms=[...new Set(bx.map(b=>b.room).filter(Boolean))],sv=rooms.map(r=>saved[r]).filter(Boolean)[0];
-  $('cT').textContent=TYPE[w.type]||w.type;$('cS').textContent=`${ft(w.len)} long · floor ${Math.max(w.lvl,1)} · wall type from the house model`;
-  $('cL').innerHTML=L.join('');
-  $('cV').innerHTML=w.kind!=='stud'?'':sv?`<span style="color:#0E6A38">Saved to the record at ${sv.at} by the ${sv.by}</span>`:'<span style="color:var(--quiet)">Not scanned yet today</span>';
-  $('card').classList.add('on');
+  sel=w;cutAt=null;marker.visible=false;
+  if(!w){$('card').classList.remove('on');apply();return;}
+  if(mode==='owner'||mode==='see')mode='job';
+  const rows=wallStory(w),rooms=[...new Set(R.filter(r=>r.w===w.i&&r.room&&room(r.room)&&room(r.room).lvl===w.lvl).map(r=>rname(r.room)))].slice(0,2);
+  const dry=R.find(r=>r.L==='dry'&&r.i===w.i),closed=wallClosed(w);
+  $('cardIn').innerHTML=`<h3>${TYPE[w.type]||w.type}</h3><div class="t">${ft(w.len)} long · floor ${Math.max(w.lvl,1)}${rooms.length?' · '+rooms.join(' / '):''}</div>
+    <ul>${rows.join('')||'<li><i style="background:#ccc"></i><span>Nothing on the record in this wall yet.</span></li>'}</ul>
+    ${dry&&closed?`<p class="t" style="margin:8px 0 0">Closed by Drywall ${dry.by} at ${when(dry.t)}. Everything above was saved while it was open.</p>`:''}
+    ${w.kind==='stud'&&rows.length>1?`<figure><img id="snap" alt="This wall before drywall"><figcaption>Before drywall, rendered from the record</figcaption></figure>`:''}
+    <div class="acts">${w.kind==='stud'?`<button type="button" class="y" id="aCut">Check before you cut</button>`:''}<button type="button" id="aScan">Scan this wall</button></div>`;
+  $('card').classList.add('on');apply();flyTo(w);showCard();
+  if($('snap'))setTimeout(()=>{if(sel===w&&$('snap'))$('snap').src=snap(w);},30);
+  if($('aCut'))$('aCut').onclick=()=>{setMode('cut',true);cutHelp(w);};
+  $('aScan').onclick=()=>openScan(w);
 }
-const ray=new THREE.Raycaster(),pt=new THREE.Vector2();let down=null;
-canvas.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];});
-canvas.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;const r=canvas.getBoundingClientRect();pt.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(pt,cam);
-  const hits=ray.intersectObjects(wallMesh).filter(h=>h.point.y<clip.constant&&h.object.userData.w.kind!=='found');
-  const h=hits.find(h=>h.object.userData.w.kind==='stud'&&(stage==='frame'||stage==='rough'||stage==='xray'))||hits.find(h=>h.object.visible);select(h?h.object.userData.w:null);});
-$('cardX').onclick=()=>select(null);
-$('stageSeg').onclick=e=>{const b=e.target.closest('button');if(b){stage=b.dataset.st;apply();}};
-$('lvlSeg').onclick=e=>{const b=e.target.closest('button');if(b){level=+b.dataset.lv;apply();}};
-$('play').onclick=function(){playing=!playing;this.setAttribute('aria-pressed',playing);this.textContent=playing?'Pause day':'Play day';};
-$('fast').onclick=function(){speed=speed===1?5:1;this.setAttribute('aria-pressed',speed>1);};
-$('sig').onclick=function(){signal=!signal;this.setAttribute('aria-pressed',!signal);this.textContent=signal?'Cut cell signal':'Restore signal';$('nS').textContent=signal?'Online':'No signal, still working';log(clk(),signal?'Cell signal is back. Record synced to the cloud.':'Cell signal lost. Site Core keeps answering on site.');};
+function showCard(){if(innerWidth<=980){const r=$('card').getBoundingClientRect();if(r.top>innerHeight-80)scrollBy({top:r.top-innerHeight+Math.min(r.height,300),behavior:'smooth'});}}
+function cutHelp(w){if(now<T(7,DAY1))jump(T(8,DAY1));sel=w;apply();$('cardIn').innerHTML=`<h3>Before you cut</h3><div class="verdict">Tap the wall</div><p class="t">Tap where you plan to drill or cut. It checks the record for anything within 6 in.</p>`;$('card').classList.add('on');}
+function checkCut(w,p){
+  sel=w;const oa=2-w.ax,u=p[w.ax],v=p[1],hits=[];
+  const d2=(a,b)=>{const ax=a[w.ax],ay=a[1],bx=b[w.ax],by=b[1],dx=bx-ax,dy=by-ay,L=dx*dx+dy*dy||1e-9,t=Math.max(0,Math.min(1,((u-ax)*dx+(v-ay)*dy)/L));return Math.hypot(u-ax-t*dx,v-ay-t*dy);};
+  R.filter(r=>r.w===w.i&&r.t<=now).forEach(r=>{
+    if(SYS[r.L]){const p=E.pipes[r.i],d=d2(p.a,p.b)-p.od/2;hits.push({d,t:SYS[r.L].toLowerCase(),k:r.L,deep:w.th/2-Math.abs((p.a[oa]+p.b[oa])/2-(w.min[oa]+w.max[oa])/2)-p.od/2,r});}
+    else if(r.L==='cable'){const c=E.cables[r.i];for(let k=0;k<c.pts.length-1;k++){if(!inWall(w,c.pts[k])||!inWall(w,c.pts[k+1]))continue;hits.push({d:d2(c.pts[k],c.pts[k+1])-.006,t:'live cable',k:'cable',deep:w.th/2,r});}}
+    else if(r.L==='item'){const it=E.items[r.i];if(!/outlet|switch|tstat|valve/.test(it.k))return;const d=Math.max(0,Math.abs(it.c[w.ax]-u)-it.s[w.ax]/2,Math.abs(it.c[1]-v)-it.s[1]/2);hits.push({d,t:it.n.toLowerCase()+' box',k:it.k==='valve'?'cold':'cable',deep:0,r});}});
+  const near=hits.filter(h=>h.d<.152).sort((a,b)=>a.d-b.d),seen=new Set(),list=near.filter(h=>{const k=h.t+Math.round(h.d/IN);if(seen.has(k))return false;seen.add(k);return true;}).slice(0,4);
+  const live=list.some(h=>h.k==='cable'&&h.d<.05),water=list.some(h=>/cold|hot|waste|heat|storm/.test(h.k)&&h.d<.05);
+  const V=live?['no','Stop, live cable']:water?['no','Stop, pipe here']:list.length?['warn','Careful, something close']:['ok','Clear to cut'];
+  $('cardIn').innerHTML=`<h3>${ft(u-w.min[w.ax])} along, ${ft(v-w.min[1])} up</h3><div class="verdict ${V[0]}">${V[1]}</div>
+    <ul>${list.map(h=>`<li><i style="background:${hex(COL[h.k]||COL.box)}"></i><span>${h.t[0].toUpperCase()+h.t.slice(1)}, ${h.d<.006?'right here':inch(h.d)+' away'}</span><em>${h.deep>0?inch(h.deep)+' behind the drywall · ':''}${CREW[h.r.by].n} ${h.r.by}, ${when(h.r.t)}</em></li>`).join('')||'<li><i style="background:#16B862"></i><span>Nothing on the record within 6 in.</span></li>'}</ul>
+    <p class="t" style="margin-top:8px">Tap again to check another spot.</p>`;
+  $('card').classList.add('on');showCard();
+  marker.position.set(...p);const n=new THREE.Vector3();n.setComponent(oa,1);marker.lookAt(marker.position.clone().add(n));marker.position.setComponent(oa,p[oa]+(cam.position.getComponent(oa)>p[oa]?1:-1)*(w.th/2+.01));marker.visible=true;cutAt=p;apply();
+}
+const inLen=(w,p)=>{let t0=0,t1=1;for(let a=0;a<3;a++){const d=p.b[a]-p.a[a];if(Math.abs(d)<1e-6){if(p.a[a]<w.min[a]-.03||p.a[a]>w.max[a]+.03)return 0;continue;}let u=(w.min[a]-.03-p.a[a])/d,v=(w.max[a]+.03-p.a[a])/d;if(u>v)[u,v]=[v,u];t0=Math.max(t0,u);t1=Math.min(t1,v);}return Math.max(0,t1-t0)*p.len;};
+const inWall=(w,p)=>p[0]>=w.min[0]-.03&&p[0]<=w.max[0]+.03&&p[1]>=w.min[1]-.03&&p[1]<=w.max[1]+.03&&p[2]>=w.min[2]-.03&&p[2]<=w.max[2]+.03;
 
-/* ---- the day: each worker walks a list of rooms. A room is saved when someone with a device finishes it. ---- */
-const PLAN=[
- {t:'elec',dev:' · Clip',rooms:['A102','A103','A104','A101','A202','A203','A204','A201','A205'],dwell:52},
- {t:'app',dev:' · Clip',rooms:['B102','B103','B104','B101','B203','B202','B204','B201','B205'],dwell:52},
- {t:'plumb',dev:' · phone',rooms:['A104','A103','B104','B103','A204','B204','A205','B205'],dwell:58},
- {t:'frame',dev:' · no device',rooms:['B105','A105','B201','A201','B202','A203'],dwell:80},
- {t:'lead',dev:' · phone',rooms:['A101','B101','A102','B102','A201','B201','A101'],dwell:70}];
-const EVENTS=[
- [7*60+20,'app','Asked: how high is the box at the kitchen counter? Answer: 42 in to center. Marked on the wall.','q'],
- [8*60+5,'elec','Asked: which circuit feeds the bath outlet? Answer: its own 20 amp circuit. Shown on the panel list.','q'],
- [9*60+25,'app','Bathroom 1: one box sits 6 in from the plan. Flagged before drywall.','p'],
- [10*60+10,'plumb','Asked: where does the stack go through the floor? Answer: marked from the plan, 14 in off the corner.','q'],
- [11*60+30,'lead','Foreman checked both kitchens from the phone. No walk needed.',''],
- [12*60+40,'elec','Asked: how many outlets on this bedroom wall? Answer: 2, spaced from the plan.','q'],
- [13*60+5,'elec','Bedroom 2: cable runs close to the stud face with no nail plate. Flagged.','p'],
- [14*60+20,'plumb','Asked: what size is the sink drain? Answer: 2 in. Saved with a photo.','q']];
-let ev=0,nQ=0,nP=0;
-const clk=()=>{const h=Math.floor(time/60),m=Math.floor(time%60);return (h>12?h-12:h)+':'+String(m).padStart(2,'0');};
-function log(t,msg,bad){const f=$('feed'),d=document.createElement('div');d.className='new'+(bad?' bad':'');d.innerHTML=`<span>${t}</span><div>${msg}</div>`;f.prepend(d);while(f.children.length>40)f.lastChild.remove();}
-function step(dt){
-  time=Math.min(time+dt,15.5*60);
-  while(ev<EVENTS.length&&time>=EVENTS[ev][0]){const e=EVENTS[ev++];if(e[3]==='q')nQ++;if(e[3]==='p')nP++;log(clk(),`<b>${TR[e[1]].n}.</b> ${e[2]}`,e[3]==='p');}
-  workers.forEach((w,i)=>{const p=w.p,n=Math.floor((time-7*60)/p.dwell),k=Math.min(n,p.rooms.length-1),r=room(p.rooms[k]);
-    for(let j=0;j<Math.min(n,p.rooms.length);j++){const id=p.rooms[j];if(p.t!=='frame'&&p.t!=='lead'&&!saved[id]){const rr=room(id),t=7*60+(j+1)*p.dwell,h=Math.floor(t/60);saved[id]={by:TR[p.t].n.toLowerCase(),at:(h>12?h-12:h)+':'+String(t%60).padStart(2,'0')};log(saved[id].at,`<b>${rr.name}, unit ${rr.unit}.</b> Walls saved to the record.`);}}
-    const ph=((time-7*60)%p.dwell)/p.dwell,a=ph*6.283+i,rx=Math.min(.9,(r.max[0]-r.min[0])/2-.35),rz=Math.min(.9,(r.max[2]-r.min[2])/2-.35);
-    const tx=cx(r)+Math.cos(a)*rx,tz=cz(r)+Math.sin(a)*rz;w.g.position.x+=(tx-w.g.position.x)*.08;w.g.position.z+=(tz-w.g.position.z)*.08;w.g.position.y+=(r.min[1]-w.g.position.y)*.08;if(Math.hypot(tx-w.g.position.x,tz-w.g.position.z)>.02)w.g.rotation.y=Math.atan2(tx-w.g.position.x,tz-w.g.position.z);
-    const el=$('w'+i);if(el)el.textContent=time>=15.5*60?'Done':r.name+' '+r.unit;});
-  const ids=H.rooms.filter(r=>!/Stair|Room/.test(r.name)).map(r=>r.id),n=ids.filter(id=>saved[id]).length;
-  H.rooms.forEach(r=>{const m=roomMesh[r.id];m.material.opacity+=((saved[r.id]?(stage==='closed'?0:.38):0)-m.material.opacity)*.1;});
-  $('nGen').textContent=Math.round(n/ids.length*100)+'%';$('nQ').textContent=nQ;$('nP').textContent=nP;$('clock').textContent=clk();
-  if(time>=15.5*60&&playing){playing=false;$('play').textContent='Day done';log('3:30','<b>End of day.</b> Close the walls and tap one.');}
+function wallSide(w){const oa=2-w.ax,c=[(w.min[0]+w.max[0])/2,(w.min[1]+w.max[1])/2,(w.min[2]+w.max[2])/2];for(const s of [1,-1]){const p=c.slice();p[oa]+=s*.8;if(H.rooms.some(r=>p[0]>r.min[0]&&p[0]<r.max[0]&&p[2]>r.min[2]&&p[2]<r.max[2]&&r.lvl===w.lvl))return s;}return 1;}
+let fly=null;
+function flyTo(w){const oa=2-w.ax,sg=wallSide(w),c=new THREE.Vector3((w.min[0]+w.max[0])/2,w.min[1]+1.0,(w.min[2]+w.max[2])/2),d=Math.max(2.6,Math.min(4.2,w.len*.7));
+  const p=c.clone();p.setComponent(oa,c.getComponent(oa)+sg*d);p.y=w.min[1]+4.6+d*.25;
+  if(w.lvl)level=w.lvl;ctl.autoRotate=false;fly={p0:cam.position.clone(),t0:ctl.target.clone(),p,t:c,k:0};}
+/* ---------- photo: the wall rendered as it stood before drywall ---------- */
+const snaps={};
+function snap(w){if(snaps[w.i])return snaps[w.i];
+  const W=480,Hh=270,rt=new THREE.WebGLRenderTarget(W*2,Hh*2,{encoding:THREE.sRGBEncoding});const keep={now,sel,mode,level,filt};
+  now=T(6,DAY1);sel=null;mode='job';level=0;filt=null;apply();clip.constant=100;
+  const hide=[];wallMesh[w.i].visible=false;workers.forEach(k=>{hide.push([k.g,k.g.visible]);k.g.visible=false;});
+  const oa=2-w.ax,c=new THREE.Vector3((w.min[0]+w.max[0])/2,(w.min[1]+w.max[1])/2,(w.min[2]+w.max[2])/2);let sgn=1;
+  for(const s of [1,-1]){const p=c.toArray();p[oa]+=s*.8;if(H.rooms.some(r=>p[0]>r.min[0]&&p[0]<r.max[0]&&p[2]>r.min[2]&&p[2]<r.max[2]&&r.lvl===w.lvl)){sgn=s;break;}}
+  const pc=new THREE.PerspectiveCamera(62,W/Hh,.05,30),dist=Math.max(1.4,Math.min(3.2,w.len*.62));const pos=c.clone();pos.setComponent(oa,c.getComponent(oa)+sgn*dist);pos.y=w.min[1]+1.45;pc.position.copy(pos);pc.lookAt(c.x,w.min[1]+1.25,c.z);
+  // hide the room's other walls that would block the view
+  const blk=[];wallMesh.forEach(m=>{const o=m.userData.w;if(o.i===w.i||!m.visible)return;const mid=[(o.min[0]+o.max[0])/2,(o.min[1]+o.max[1])/2,(o.min[2]+o.max[2])/2];const between=(mid[oa]-c.getComponent(oa))*sgn>.08&&(mid[oa]-pos.getComponent(oa))*sgn<.3;if(between||o.lvl!==w.lvl){blk.push(m);m.visible=false;}});
+  renderer.setRenderTarget(rt);renderer.render(scene,pc);const px=new Uint8Array(W*2*Hh*2*4);renderer.readRenderTargetPixels(rt,0,0,W*2,Hh*2,px);renderer.setRenderTarget(null);rt.dispose();
+  const cv=document.createElement('canvas');cv.width=W*2;cv.height=Hh*2;const x=cv.getContext('2d'),id=x.createImageData(W*2,Hh*2);for(let y=0;y<Hh*2;y++)id.data.set(px.subarray((Hh*2-1-y)*W*8,(Hh*2-y)*W*8),y*W*8);x.putImageData(id,0,0);
+  x.fillStyle='rgba(21,23,26,.75)';x.fillRect(16,Hh*2-58,330,42);x.fillStyle='#fff';x.font='600 22px Barlow,sans-serif';x.fillText(when(T(6,DAY1-30))+' · rough in',28,Hh*2-30);
+  blk.forEach(m=>m.visible=true);hide.forEach(([g,v])=>g.visible=v);now=keep.now;sel=keep.sel;mode=keep.mode;level=keep.level;filt=keep.filt;apply();
+  return snaps[w.i]=cv.toDataURL('image/jpeg',.85);}
+
+/* ---------- scan a wall: the record drawn over the camera, or over plain drywall if there is no camera ---------- */
+let stream=null;
+function openScan(w){const sc=$('scan'),v=$('scanV');sc.classList.add('on');$('scanMsg').textContent='Starting the camera…';
+  const draw=()=>elevation(w,$('scanC'));draw();addEventListener('resize',draw);sc._off=()=>removeEventListener('resize',draw);
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$('scanMsg').textContent='No camera here. This is the record for this wall.';return;}
+  navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false}).then(s=>{stream=s;v.srcObject=s;v.play();$('scanMsg').textContent='Point at the wall. Demo only: the overlay is not lined up to your wall.';})
+   .catch(()=>{$('scanMsg').textContent='No camera access. This is the record for this wall.';});}
+$('scanX').onclick=()=>{$('scan').classList.remove('on');if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}if($('scan')._off)$('scan')._off();};
+function elevation(w,cv){const W=cv.clientWidth,Hh=cv.clientHeight,dpr=Math.min(devicePixelRatio,2);cv.width=W*dpr;cv.height=Hh*dpr;const x=cv.getContext('2d');x.scale(dpr,dpr);
+  const L=w.len,Ht=w.max[1]-w.min[1],s=Math.min((W-40)/L,(Hh-120)/Ht),ox=(W-L*s)/2,oy=70+(Hh-110-Ht*s)/2,X=t=>ox+(t-w.min[w.ax])*s,Y=y=>oy+(w.max[1]-y)*s;
+  x.strokeStyle='rgba(255,255,255,.9)';x.lineWidth=2;x.setLineDash([8,6]);x.strokeRect(ox,oy,L*s,Ht*s);x.setLineDash([]);
+  H.studs.filter(st=>st[6]===w.i&&st[4]>.5).forEach(st=>{x.fillStyle='rgba(217,178,124,.55)';x.fillRect(X(st[w.ax])-.019*s,Y(st[1]+st[4]/2),.038*s,st[4]*s);});
+  const line=(a,b,c,wd)=>{x.strokeStyle=c;x.lineWidth=wd;x.lineCap='round';x.beginPath();x.moveTo(X(a[w.ax]),Y(a[1]));x.lineTo(X(b[w.ax]),Y(b[1]));x.stroke();};
+  R.filter(r=>r.w===w.i).forEach(r=>{if(SYS[r.L]){const p=E.pipes[r.i];line(p.a,p.b,hex(COL[r.L]),Math.max(4,p.od*s));}
+    else if(r.L==='cable'){const c=E.cables[r.i];for(let k=0;k<c.pts.length-1;k++)if(inWall(w,c.pts[k])&&inWall(w,c.pts[k+1]))line(c.pts[k],c.pts[k+1],'#f2c200',4);}
+    else if(r.L==='item'){const it=E.items[r.i];x.fillStyle='#2b6fd6';x.fillRect(X(it.c[w.ax])-it.s[w.ax]/2*s,Y(it.c[1]+it.s[1]/2),Math.max(8,it.s[w.ax]*s),it.s[1]*s);}});
+  x.fillStyle='rgba(21,23,26,.8)';x.fillRect(ox,oy+Ht*s+6,Math.min(L*s,300),26);x.fillStyle='#fff';x.font='600 14px Barlow,sans-serif';x.fillText(`${TYPE[w.type]||'Wall'}, ${ft(L)}`,ox+8,oy+Ht*s+24);}
+
+/* ---------- owner view ---------- */
+function ownerPanel(){
+  const chips=[['plumb','Water and drains',COL.cold],['heat','Heating',COL.heat],['elec','Power',COL.cable],['valve','Shutoffs',0xD23A22],['plates','Nail plates',COL.plate]];
+  $('chips').innerHTML=chips.map(c=>`<button type="button" data-f="${c[0]}" aria-pressed="false"><i style="background:${hex(c[2])}"></i>${c[1]}</button>`).join('');
+  $('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;filt=filt===b.dataset.f?null:b.dataset.f;document.querySelectorAll('#chips button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.f===filt));apply();};
+  const len=k=>E.pipes.filter(p=>p.k===k).reduce((s,p)=>s+p.len,0),cnt=k=>E.items.filter(i=>i.k===k).length,valves=E.items.filter(i=>i.k==='valve');
+  const rows=[['Water lines',Math.round((len('cold')+len('hot'))*3.281)+' ft'],['Drains',Math.round((len('waste')+len('storm'))*3.281)+' ft'],['Heating pipe',Math.round(len('heat')*3.281)+' ft'],['Outlets and switches',cnt('outlet')+cnt('switch')],['Shutoff valves',valves.length+', in '+[...new Set(valves.map(v=>rname(v.room).replace(/, unit/,' ')))].join(' and ')],['Nail plates',E.plates.length],['Walls on record',H.walls.filter(w=>w.kind==='stud').length]];
+  $('tot').innerHTML=rows.map(r=>`<div><span>${r[0]}</span><b>${r[1]}</b></div>`).join('');
 }
-function loop(t){requestAnimationFrame(loop);const dt=Math.min(.1,(t-last)/1000||0);last=t;if(playing)step(dt*4*speed);else step(0);
+function setMode(m,keepSel){mode=m;filt=null;document.querySelectorAll('#chips button').forEach(x=>x.setAttribute('aria-pressed','false'));
+  if(m==='owner'||m==='cut'){if(now<T(8,DAY1))jump(T(8,DAY1));playing=false;syncPlay();}
+  $('hint').textContent=m==='owner'?'Pick a system to find it.':m==='see'?'Drywall off. Tap a wall.':'Drag to turn. Tap a wall.';
+  if(m==='owner'||m==='see'){level=m==='owner'?0:level;const home=level===0;fly={p0:cam.position.clone(),t0:ctl.target.clone(),p:new THREE.Vector3(home?10.5:7.5,home?11:7.2,home?11.5:8.5),t:new THREE.Vector3(-.4,home?2:.9,.4),k:0};}
+  if(m==='cut'){$('hint').textContent='Tap a finished wall to check it.';if(!keepSel){sel=null;cutHelp(null);$('cardIn').querySelector('.t').textContent='Tap any finished inside wall where you plan to drill or cut.';}}
+  else{marker.visible=false;if(!keepSel){sel=null;$('card').classList.remove('on');}}
+  apply();}
+
+/* ---------- input ---------- */
+const ray=new THREE.Raycaster(),pt=new THREE.Vector2();let down=null;
+canvas.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];fly=null;});
+canvas.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;const r=canvas.getBoundingClientRect();pt.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(pt,cam);
+  const hits=ray.intersectObjects(wallMesh.filter(m=>m.visible||(!wallClosed(m.userData.w)))).filter(h=>h.point.y<clip.constant&&h.object.userData.w.kind!=='found');
+  if(mode==='cut'){const h=hits.find(h=>h.object.userData.w.kind==='stud'&&wallClosed(h.object.userData.w))||hits[0];if(h){const w=h.object.userData.w;if(w.kind!=='stud'){select(w);return;}checkCut(w,h.point.toArray());}return;}
+  const h=hits.find(h=>h.object.userData.w.kind==='stud')||hits[0];select(h?h.object.userData.w:null);});
+$('cardX').onclick=()=>{select(null);};
+$('modeSeg').onclick=e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m);};
+$('lvlSeg').onclick=e=>{const b=e.target.closest('button');if(b){level=+b.dataset.lv;apply();}};
+$('days').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(mode!=='job')setMode('job');jump(T(+b.dataset.d,DAY0));playing=true;syncPlay();};
+function syncPlay(){const b=$('play');b.setAttribute('aria-pressed',playing);b.textContent=playing?'Pause':now>=T(8,DAY1)?'Replay':'Play';}
+$('play').onclick=()=>{if(!playing&&now>=T(8,DAY1)){jump(T(1,DAY0));if(mode!=='job')setMode('job');}playing=!playing;syncPlay();};
+$('fast').onclick=function(){speed=speed===1?4:1;this.setAttribute('aria-pressed',speed>1);};
+$('sig').onclick=function(){signal=!signal;this.setAttribute('aria-pressed',!signal);this.textContent=signal?'Cut cell signal':'Restore signal';$('nS').textContent=signal?'Online':'No signal, still saving';log(now,signal?`<b>Signal back.</b> ${held} held items synced to the cloud copy.`:'<b>Cell signal lost.</b> Phones and Clips keep saving to Site Core on site.');held=0;};
+let held=0;
+
+/* ---------- the clock ---------- */
+function jump(t){now=t;ev=evts.findIndex(e=>e.t>t);if(ev<0)ev=evts.length;$('feed').innerHTML='';const past=evts.filter(e=>e.t<=t&&e.t>t-1440*2).slice(-6);past.forEach(e=>logEv(e,true));lastDay=dayOf(t);nP=evts.filter(e=>e.bad&&e.t<=t).length;if(sel&&mode==='job')select(sel);apply();}
+function log(t,msg,bad,quiet){const f=$('feed'),d=document.createElement('div');d.className=(quiet?'':'new')+(bad?' bad':'');d.innerHTML=`<span>D${dayOf(t)} ${hm(minOf(t)).replace(/ [ap]m/,'')}</span><div>${msg}</div>`;f.prepend(d);while(f.children.length>40)f.lastChild.remove();}
+function logEv(e,quiet){const c=CREW[e.c];
+  if(e.msg){log(e.t,`<b>${c.n} ${e.c}.</b> ${e.msg}`,e.bad,quiet);return;}
+  const kinds={};e.recs.forEach(r=>{const k=r.L==='stud'?'studs':r.L==='dry'?'walls closed':r.L==='item'?E.items[r.i].n.toLowerCase()+'s':r.L==='cable'?'cable runs':r.L==='plate'?'nail plates':r.L[0]==='j'?'fittings':SYS[r.L].toLowerCase()+' runs';kinds[k]=(kinds[k]||0)+1;});
+  const what=Object.entries(kinds).slice(0,3).map(([k,n])=>n+' '+(n===1?k.replace(/s$/,'').replace(/ runs$/,' run'):k)).join(', ');
+  if(!signal&&!quiet)held+=e.n;
+  log(e.t,`<b>${rname(e.room&&e.room[0]==='_'?null:e.room)}.</b> ${what}.<small>${c.n} ${e.c}, ${c.d} → Site Core${signal?'':' (offline, saved on site)'}</small>`,false,quiet);
+  if(!quiet){const wk=workers.find(w=>w.id===e.c);if(wk&&wk.g.visible)pulse(wk.g.position);}}
+function pulse(from){const a=from.clone().setY(from.y+1.8),b=core.position.clone().setY(.4),mid=a.clone().add(b).multiplyScalar(.5).setY(Math.max(a.y,b.y)+1.2);
+  const curve=new THREE.QuadraticBezierCurve3(a,mid,b),g=new THREE.TubeGeometry(curve,24,.025,6,false),m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:signal?0x16B862:0xFFC400,transparent:true,opacity:.9,clippingPlanes:[]}));scene.add(m);pulses.push({m,t:0});}
+let bannerT=0;
+function step(dt){
+  if(playing){let m=minOf(now)+dt;if(m>DAY1){const d=dayOf(now);if(d>=8){now=T(8,DAY1);playing=false;syncPlay();log(now,'<b>Job done.</b> Tap Owner to see what the buyer gets.');}else{now=T(d+1,DAY0);}}else now=T(dayOf(now),Math.max(DAY0,m));}
+  while(ev<evts.length&&evts[ev].t<=now){const e=evts[ev++];if(e.bad)nP++;logEv(e);}
+  const d=dayOf(now);if(d!==lastDay){lastDay=d;if(playing){$('bnT').textContent='Day '+d+' · '+DAYS[d-1].n;$('bnS').textContent=DAYS[d-1].crew.map(c=>CREW[c].n).filter((v,i,a)=>a.indexOf(v)===i).join(', ');$('banner').classList.add('on');clearTimeout(bannerT);bannerT=setTimeout(()=>$('banner').classList.remove('on'),2200);}}
+  // people: on site only on their days, walking their rooms
+  const today=DAYS[d-1].crew,work=minOf(now)>=DAY0&&minOf(now)<DAY1;
+  workers.forEach((w,i)=>{const on=today.includes(w.id)&&work&&mode!=='owner';w.g.visible=on;if(!on)return;
+    const rt=(CREW[w.id].route||[]).filter(s=>dayOf(s.t0)===d);let seg=rt.find(s=>now>=s.t0&&now<s.t1)||rt[rt.length-1];if(!seg)return;
+    let r=room(seg.room);if(!r){const lv=+String(seg.room).slice(1)||1;r=H.rooms.find(x=>x.lvl===Math.max(lv,1)&&x.unit===(w.id.endsWith('2')?'B':'A'));}
+    const ph=(now-seg.t0)/Math.max(1,seg.t1-seg.t0),a=ph*6.283*1.5+i,rx=Math.min(.8,(r.max[0]-r.min[0])/2-.35),rz=Math.min(.8,(r.max[2]-r.min[2])/2-.35);
+    const tx=cx(r)+Math.cos(a)*rx,tz=cz(r)+Math.sin(a)*rz;const k=w.g.userData.placed?.08:1;w.g.userData.placed=1;w.g.position.x+=(tx-w.g.position.x)*k;w.g.position.z+=(tz-w.g.position.z)*k;w.g.position.y+=(r.min[1]-w.g.position.y)*k;
+    if(Math.hypot(tx-w.g.position.x,tz-w.g.position.z)>.02)w.g.rotation.y=Math.atan2(tx-w.g.position.x,tz-w.g.position.z);});
+  $('crew').innerHTML=today.map(id=>{const c=CREW[id],rt=(c.route||[]).filter(s=>dayOf(s.t0)===d),sg=rt.find(s=>now>=s.t0&&now<s.t1);return `<div class="${work?'':'off'}"><i style="background:${hex(c.c)}"></i><b>${c.n}</b>&nbsp;${id} · ${c.d}<span>${!work?'Off site':sg?rname(sg.room&&sg.room[0]==='_'?null:sg.room):'Wrapping up'}</span></div>`;}).join('');
+  $('clock').innerHTML=`<small>Day ${d} · ${DAYS[d-1].n}</small>${hm(Math.min(minOf(now),DAY1))}`;
+  $('nItems').textContent=R.filter(r=>r.t<=now&&r.L!=='dry').length;$('nWalls').textContent=R.filter(r=>r.L==='dry'&&r.t<=now).length+' of '+R.filter(r=>r.L==='dry').length;$('nP').textContent=nP;
+}
+let tick=0;
+function loop(t){requestAnimationFrame(loop);const dt=Math.min(.1,(t-last)/1000||0);last=t;
+  const before=now;step(playing?dt*26*speed:0);if(now!==before||dirty){if((tick++)%3===0||!playing)apply();}
+  pulses.forEach(p=>{p.t+=dt;p.m.material.opacity=Math.max(0,.9-p.t*.9);});for(let i=pulses.length-1;i>=0;i--)if(pulses[i].t>1){scene.remove(pulses[i].m);pulses[i].m.geometry.dispose();pulses.splice(i,1);}
   const s=1+((t/1400)%1)*1.6;ring.scale.set(s,s,s);ring.material.opacity=.8*(1-((t/1400)%1));ring.material.color.setHex(signal?0x16B862:0xFFC400);
+  if(fly){fly.k=Math.min(1,fly.k+dt*1.6);const e=fly.k<.5?2*fly.k*fly.k:1-Math.pow(-2*fly.k+2,2)/2;cam.position.lerpVectors(fly.p0,fly.p,e);ctl.target.lerpVectors(fly.t0,fly.t,e);if(fly.k>=1)fly=null;}
   ctl.update();renderer.render(scene,cam);}
 })();
 </script>
