@@ -16,7 +16,10 @@
 .hero .lead{max-width:30em}
 .cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
 .wall{background:#23282e;border-radius:16px;padding:12px}
-.wall svg{display:block;width:100%;height:auto;border-radius:8px}
+.shot{position:relative}.shot img{display:block;width:100%;height:auto;border-radius:8px}
+.call{position:absolute;left:44%;top:26%;background:#15171A;color:#fff;border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.3;box-shadow:0 6px 18px rgba(0,0,0,.35);max-width:52%}
+.call b{display:block;color:#FFC400;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.tile img{display:block;width:100%;height:150px;object-fit:contain;margin:-4px 0 6px}.tile img.cover{object-fit:cover;border-radius:8px}
 .wall p{color:#aeb4ba;font-size:13px;margin:8px 4px 2px}
 .sec{padding:clamp(28px,4vw,56px) 0;border-top:1px solid var(--line)}
 .sec h2{margin:10px 0 20px}
@@ -45,18 +48,9 @@ a.tile:hover{border-color:var(--ink)}
       <div class="cta"><a class="btn y" href="genome.html">See the demo</a><a class="btn" href="investors.html">For investors</a></div>
     </div>
     <div class="wall">
-      <svg viewBox="0 0 640 400" role="img" aria-label="A finished wall with the wiring and pipes inside it showing through">
-        <rect width="640" height="400" fill="#ECE8DE"/>
-        <g opacity=".5"><g fill="#C9B38C">
-          <rect x="20" width="12" height="400"/><rect x="120" width="12" height="400"/><rect x="220" width="12" height="400"/><rect x="320" width="12" height="400"/><rect x="420" width="12" height="400"/><rect x="520" width="12" height="400"/><rect x="608" width="12" height="400"/></g>
-          <path d="M0 150H170V300M170 150H370V220" stroke="#E0A800" stroke-width="7" fill="none"/>
-          <path d="M470 400V60" stroke="#1F6FD1" stroke-width="16"/><path d="M440 400V300M500 400V300" stroke="#D23A22" stroke-width="6"/><path d="M500 400V300" stroke="#1F6FD1" stroke-width="6"/>
-          <path d="M270 400V0" stroke="#16A35A" stroke-width="5" stroke-dasharray="2 0"/></g>
-        <rect x="150" y="280" width="40" height="62" rx="5" fill="#fff" stroke="#bbb"/><rect x="350" y="200" width="40" height="62" rx="5" fill="#fff" stroke="#bbb"/>
-        <circle cx="300" cy="150" r="46" fill="none" stroke="#15171A" stroke-width="3" stroke-dasharray="6 6"/><circle cx="300" cy="150" r="7" fill="#D23A22" stroke="#fff" stroke-width="3"/>
-        <rect x="356" y="96" width="250" height="62" rx="10" fill="#15171A"/><text x="372" y="122" fill="#FFC400" font-family="Barlow, sans-serif" font-weight="700" font-size="13" letter-spacing="1">STOP · LIVE CABLE</text><text x="372" y="144" fill="#fff" font-family="Barlow, sans-serif" font-size="14">12/2, circuit 7 · here · 1.25 in deep</text>
-      </svg>
-      <p>Tap a finished wall, see what's behind it before you cut.</p>
+      <div class="shot"><img src="img/wall-see-through.jpg" width="1400" height="860" alt="A kitchen wall in 3D with the drywall see through, showing studs, cable, pipes and boxes inside">
+        <div class="call"><b>Stop · live cable</b>12/2, circuit 7 · right here · 1.25 in deep</div></div>
+      <p>A real wall, built to size in 3D. Tap through it in the demo.</p>
     </div>
   </section>
 
@@ -64,9 +58,9 @@ a.tile:hover{border-color:var(--ink)}
     <div class="kicker">How it works</div>
     <h2>Three pieces</h2>
     <div class="three">
-      <a class="tile" href="genome.html"><span class="n">The record</span><h3>Building Genome</h3><p>Every wire, pipe and stud, saved as it goes in. It goes with the building when it's sold.</p><span class="go">See it</span></a>
-      <a class="tile" href="site.html"><span class="n">The box</span><h3>Site Core</h3><p>One box per job site. Runs everything with no cell signal and builds the record.</p><span class="go">Watch a job site</span></a>
-      <a class="tile" href="hardware.html#clip"><span class="n">The tool</span><h3>Clip</h3><p>On the work belt, for every trade. Projects marks on the wall, measures and answers.</p><span class="go">See it in 3D</span></a>
+      <a class="tile" href="genome.html"><img class="cover" src="img/wall-see-through.jpg" alt="" loading="lazy"><span class="n">Building Genome</span><h3>See through any wall</h3><p>Every wire, pipe and stud, before you cut. Each trade adds to it as they work.</p><span class="go">Try it</span></a>
+      <a class="tile" href="site.html"><img src="img/core.png" alt="" loading="lazy"><span class="n">The box</span><h3>Site Core</h3><p>One box per job site. Runs everything with no cell signal and builds the record.</p><span class="go">Watch a job site</span></a>
+      <a class="tile" href="hardware.html#clip"><img src="img/clip.png" alt="" loading="lazy"><span class="n">The tool</span><h3>Clip</h3><p>On the work belt, for every trade. Projects marks on the wall, measures and answers.</p><span class="go">See it in 3D</span></a>
     </div>
   </section>
 

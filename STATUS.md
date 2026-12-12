@@ -22,6 +22,9 @@ Updated 2026-12-11. Whoever works on this (a person or their AI helper) updates 
 
 **Next:** Show it to your brother and get his read on the numbers. Pick a name. Talk to 2 or 3 electricians about the Clip and the Genome before building hardware.
 
+**Night Dec 11 (walkthrough fixes, PR "Real CAD, 3D wall, product cards"):** Hardware page now loads real CadQuery assemblies (`cad/assembly.py` writes `cad/out/clip|crown|core.glb` + `.json`): tap a part to highlight and focus, dots to hide parts, Pull apart, See inside, Cut in half, Front/Side/Top views, zoom and turn buttons, steady scroll zoom. Site Core moved to Jetson Orin NX 16GB ($999 list at 1,000 units after NVIDIA's July 2026 price rise), so Site Core build cost in `model.js` went from $450 to $1,350 and the model's peak cash need rose from about $1.2M to about $4.3M. Decide: charge a setup fee, sell the box, or keep it on loan. Genome demo is now a 3D wall built to real sizes (`wall3d.js`). Home page uses a render of it (`img/wall-see-through.jpg`); product pictures in `img/` are renders of the CAD. Products page is cards. Trades page rewritten around what the worker gets; Tool Link parked as a nice to have.
+**Next:** Alex reviews the PR and merges. Then: better materials and details on the CAD, insulation and HVAC in the 3D wall.
+
 ## Decisions so far
 - The big bet is **Building Genome**: a permanent record of everything inside a building's walls, added by every trade while they work, that goes with the building when it's sold.
 - **Site Core** is the job site box that runs the AI for every phone and hat on site and builds the Genome. Pitched at about $1,200, or $149 a month.

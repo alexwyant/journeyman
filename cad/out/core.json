@@ -1,0 +1,293 @@
+{
+ "units": "mm",
+ "parts": [
+  {
+   "key": "base",
+   "label": "Rugged case",
+   "mat": "caseBlack",
+   "bom": "case",
+   "group": "Case",
+   "explode": [
+    0,
+    -40,
+    0
+   ]
+  },
+  {
+   "key": "lid",
+   "label": "Case lid",
+   "mat": "caseBlack",
+   "bom": "case",
+   "group": "Case",
+   "explode": [
+    0,
+    220,
+    0
+   ]
+  },
+  {
+   "key": "latches",
+   "label": "Latches (2)",
+   "mat": "latchYellow",
+   "bom": "case",
+   "group": "Case",
+   "explode": [
+    0,
+    0,
+    40
+   ]
+  },
+  {
+   "key": "handle",
+   "label": "Handle",
+   "mat": "rubberDark",
+   "bom": "case",
+   "group": "Case",
+   "explode": [
+    0,
+    0,
+    60
+   ]
+  },
+  {
+   "key": "valve",
+   "label": "Pressure valve",
+   "mat": "steelBlack",
+   "bom": "case",
+   "group": "Case",
+   "explode": [
+    0,
+    30,
+    80
+   ]
+  },
+  {
+   "key": "hinge",
+   "label": "Hinge",
+   "mat": "caseBlack",
+   "bom": "case",
+   "group": "Case",
+   "explode": [
+    0,
+    0,
+    -40
+   ]
+  },
+  {
+   "key": "feet",
+   "label": "Rubber feet",
+   "mat": "rubberDark",
+   "bom": "case",
+   "group": "Case",
+   "explode": [
+    0,
+    -70,
+    0
+   ]
+  },
+  {
+   "key": "antennas",
+   "label": "Antennas (2)",
+   "mat": "rubberDark",
+   "bom": "ant",
+   "group": "Case",
+   "explode": [
+    0,
+    280,
+    0
+   ]
+  },
+  {
+   "key": "plate",
+   "label": "Mounting plate",
+   "mat": "plateGray",
+   "bom": "case",
+   "group": "Inside",
+   "explode": [
+    0,
+    40,
+    0
+   ]
+  },
+  {
+   "key": "battery",
+   "label": "Battery, 12 V LiFePO4",
+   "mat": "batteryBlue",
+   "bom": "batt",
+   "group": "Inside",
+   "explode": [
+    0,
+    160,
+    0
+   ]
+  },
+  {
+   "key": "terminals",
+   "label": "Battery terminals",
+   "mat": "copper",
+   "bom": "batt",
+   "group": "Inside",
+   "explode": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "key": "straps",
+   "label": "Battery straps",
+   "mat": "strap",
+   "bom": "batt",
+   "group": "Inside",
+   "explode": [
+    0,
+    170,
+    0
+   ]
+  },
+  {
+   "key": "carrier",
+   "label": "Carrier board",
+   "mat": "pcb",
+   "bom": "brain",
+   "group": "Inside",
+   "explode": [
+    0,
+    120,
+    0
+   ]
+  },
+  {
+   "key": "standoffs",
+   "label": "Standoffs",
+   "mat": "brass",
+   "bom": "brain",
+   "group": "Inside",
+   "explode": [
+    0,
+    100,
+    0
+   ]
+  },
+  {
+   "key": "nvme",
+   "label": "NVMe drive, 2 TB",
+   "mat": "pcbBlack",
+   "bom": "ssd",
+   "group": "Inside",
+   "explode": [
+    0,
+    130,
+    40
+   ]
+  },
+  {
+   "key": "orin",
+   "label": "Jetson Orin NX 16GB",
+   "mat": "pcb",
+   "bom": "brain",
+   "group": "Inside",
+   "explode": [
+    0,
+    150,
+    0
+   ]
+  },
+  {
+   "key": "heatsink",
+   "label": "Heatsink",
+   "mat": "alu",
+   "bom": "fan",
+   "group": "Inside",
+   "explode": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "key": "fan",
+   "label": "Computer fan",
+   "mat": "fanBlack",
+   "bom": "fan",
+   "group": "Inside",
+   "explode": [
+    0,
+    210,
+    0
+   ]
+  },
+  {
+   "key": "radio",
+   "label": "Wi-Fi 6 radio and LTE modem",
+   "mat": "pcb",
+   "bom": "radio",
+   "group": "Inside",
+   "explode": [
+    0,
+    120,
+    60
+   ]
+  },
+  {
+   "key": "coax",
+   "label": "Antenna cables",
+   "mat": "rubberDark",
+   "bom": "ant",
+   "group": "Inside",
+   "explode": [
+    0,
+    160,
+    60
+   ]
+  },
+  {
+   "key": "power",
+   "label": "Power board and fuse",
+   "mat": "pcb",
+   "bom": "pwr",
+   "group": "Inside",
+   "explode": [
+    0,
+    110,
+    60
+   ]
+  },
+  {
+   "key": "infan",
+   "label": "Intake fan",
+   "mat": "fanBlack",
+   "bom": "fan",
+   "group": "Inside",
+   "explode": [
+    80,
+    0,
+    0
+   ]
+  },
+  {
+   "key": "filter",
+   "label": "Dust filter",
+   "mat": "filter",
+   "bom": "fan",
+   "group": "Inside",
+   "explode": [
+    60,
+    0,
+    0
+   ]
+  },
+  {
+   "key": "glands",
+   "label": "Cable glands and power in",
+   "mat": "steelBlack",
+   "bom": "pwr",
+   "group": "Inside",
+   "explode": [
+    -80,
+    0,
+    0
+   ]
+  }
+ ]
+}

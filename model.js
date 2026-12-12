@@ -11,7 +11,7 @@ const DEFAULTS = {
   unitCost: 80,          // $ to build one Clip (about $98 in parts at one unit, about $58 at 1,000)
   priceSite: 149,        // $ per active job site per month for Site Core (box on loan)
   workersPerSite: 8,     // paid workers per active site, so sites = workers / 8
-  siteCost: 450,         // $ to build one Site Core (target at volume; the prototype is about $740)
+  siteCost: 1350,        // $ to build one Site Core (target at volume with the Jetson Orin NX 16GB at $999; the prototype is about $1,950)
   siteLife: 36,          // months a Site Core lasts
   unitLife: 24,          // months a wearable lasts in the field
   spares: 0.15,          // extra units for swaps and repairs
