@@ -1,6 +1,6 @@
 # Where we are
 
-Updated 2026-12-12 (version 1.6). Whoever works on this (a person or their AI helper) updates this file at the end of every session.
+Updated 2026-12-12 (version 1.7). Whoever works on this (a person or their AI helper) updates this file at the end of every session.
 
 **Where it stands:** Ready to show. Demos page walks through five demos in order (Genome, live job site, app, projector, savings calculator). Hardware page has 3D models and parts lists for the Clip, Crown, Tester Link, Site Core and Room Harness. Every page shares one menu and a footer that links to every page.
 
@@ -52,6 +52,9 @@ Updated 2026-12-12 (version 1.6). Whoever works on this (a person or their AI he
 10. Kerf: the width of a saw cut. A woodworking cut list app uses it.
 Ruled out after checks: Joist (contractor invoicing app), Datum (DATUM+ Field OS), Housebook (construction documentation app), Keel (pre development platform), Truss (YC company), Sightline (sounds like Siteline, construction billing), Trueline, Roughin (blueprint app).
 **Top 3:** Witnessmark, Lath, Wallsight.
+
+**The app, full of data, Dec 12 (PR "The app with a full job in it", version 1.7, includes the siding change):** `app.html` is rebuilt as the shipped app on the finished Duplex, in a phone frame or a tablet layout (same app, wider screen; on a real phone it fills the screen). Screens: Job home (100% recorded, counts by system, trades, open flags, today's saves), Find (search with answers, e.g. "shutoff kitchen", "circuit 7", "drain bath 2"), Rooms and walls (floor plan, room plan, each wall drawn to true scale with studs, boxes, pipes, cable, nail plates, holes and dimensions; tap anything for its card), Before you cut (tap a spot: safe, careful or stop with distances), Owner record (systems, shutoffs and panels, panel directory, inspection and warranty dates marked sample), Crew (each person's day). Data comes from `jobdata.js`, a shared module that builds the record from `data/house.json` and `data/mep.json`. Real: rooms, walls, every MEP item and pipe run. Sample: studs, cables, holes, nail plates, circuits, crew, times, dates, flags. "Scan this wall" (camera overlay) is gone from `site.html`; the wall card now has "Open this wall in the app" (`app.html#wall=N&room=ID`). The old worker and foreman sync demo is replaced. Product picture `img/app.png` is a screenshot of the new app.
+**Next for the app:** `site.html` still keeps its own crew and times, so the same wall can show different times in the two demos; move site.html onto `jobdata.js`. Real photos pinned to walls. Pinch zoom on the wall drawing. A print or PDF of the owner record.
 
 ## Decisions so far
 - The big bet is **Building Genome**: a permanent record of everything inside a building's walls, added by every trade while they work, that goes with the building when it's sold.

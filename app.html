@@ -2,220 +2,609 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>The app · worker and foreman</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The app · a finished job, full of data · Journeyman</title>
+<meta name="description" content="The Journeyman app on a finished two family house: every outlet, pipe, valve and wall on the record. Search it, open any wall, check before you cut, hand it to the owner.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M8 44c0-14 10-26 24-26s24 12 24 26z' fill='%23FFC400'/%3E%3Crect x='4' y='44' width='56' height='7' rx='3' fill='%23FFC400'/%3E%3Crect x='10' y='56' width='44' height='4' fill='%2316B862'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <style>
-.ph{padding:clamp(22px,3vw,40px) 0 10px}
-.ph h1{font-size:clamp(34px,4.2vw,58px)}
-.ph .lead{margin-top:10px}
-.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:16px 0}
-.bar button{font:700 14px var(--body);padding:9px 14px;border-radius:9px;border:1px solid var(--line);background:var(--card);cursor:pointer;color:var(--ink)}
-.bar .y{background:var(--hat);border-color:var(--hat2)}
-.duo{display:grid;grid-template-columns:400px minmax(0,1fr);gap:20px;align-items:start;margin-bottom:48px}
-@media(max-width:1000px){.duo{grid-template-columns:1fr}.phone{margin:0 auto}}
-.who{font:700 12px var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--quiet);margin:0 0 8px 4px}
-/* phone */
-.phone{width:380px;max-width:100%;background:#0f1113;border-radius:44px;padding:12px;box-shadow:0 30px 60px -30px rgba(0,0,0,.5)}
-.scr{background:#F6F4EF;border-radius:34px;overflow:hidden;height:760px;display:flex;flex-direction:column}
-.sb{display:flex;justify-content:space-between;padding:12px 22px 4px;font:600 13px var(--body)}
-.ptop{padding:6px 18px 12px;border-bottom:1px solid var(--line);background:#fff}
-.ptop small{color:var(--quiet);font-size:13px}.ptop h3{font-size:26px;margin-top:2px}
-.pbody{flex:1;overflow:auto;padding:14px 14px 90px}
-.pcard{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
-.pcard h4{font:800 18px var(--display);text-transform:uppercase;margin-bottom:6px}
-.task{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
-.task:first-of-type{border-top:none}
-.task input{width:22px;height:22px;accent-color:#0E6A38;margin-top:1px;flex:none}
-.task.done span{color:var(--quiet);text-decoration:line-through}
-.task small{display:block;color:var(--quiet);font-size:12px}
-.big{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.big button{font:700 15px var(--body);padding:16px 10px;border-radius:12px;border:none;background:var(--ink);color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px}
-.big button.y{background:var(--hat);color:var(--ink)}
-.big svg{width:26px;height:26px}
-.ask{display:flex;gap:8px;margin-top:8px}.ask input{flex:1;padding:12px;border-radius:10px;border:1px solid var(--line);font:inherit;font-size:15px}
-.ans{font-size:15px;background:#FFF8DB;border-radius:10px;padding:10px 12px;margin-top:8px;display:none}.ans.on{display:block}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.chips button{font:600 13px var(--body);padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card2);cursor:pointer}
-.tabs{position:sticky;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-top:1px solid var(--line);margin-top:auto}
-.tabs button{border:none;background:none;padding:10px 0 14px;font:600 12px var(--body);color:var(--quiet);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
-.tabs button.on{color:var(--ink)}.tabs svg{width:22px;height:22px}
-.scan{position:relative;height:260px;border-radius:12px;overflow:hidden;background:#2b2f34}
-.scan .line{position:absolute;left:0;right:0;height:3px;background:var(--beam);box-shadow:0 0 14px var(--beam);top:0;animation:sc 1.6s linear infinite}
-@keyframes sc{to{top:100%}}
-.toast{position:absolute;left:12px;right:12px;bottom:76px;background:var(--ink);color:#fff;border-radius:12px;padding:12px 14px;font-size:14px;opacity:0;transform:translateY(8px);transition:.25s;pointer-events:none}
-.toast.on{opacity:1;transform:none}
-.scr{position:relative}
-/* foreman */
-.fm{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
-.fhead{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line);background:#fff;flex-wrap:wrap}
-.fhead h3{font-size:26px}.fhead small{color:var(--quiet)}
-.core{display:inline-flex;align-items:center;gap:8px;font:700 13px var(--body);background:var(--card2);border:1px solid var(--line);padding:6px 10px;border-radius:999px}
-.core i{width:9px;height:9px;border-radius:50%;background:var(--beam);box-shadow:0 0 8px var(--beam)}
-.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:16px 20px}
-@media(max-width:700px){.kpis{grid-template-columns:1fr 1fr}}
-.kpis div{background:var(--card2);border-radius:10px;padding:10px 12px;font-size:12px;color:var(--quiet)}.kpis b{display:block;font:800 30px/1.05 var(--display);color:var(--ink)}
-.fgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px;padding:0 20px 20px}
-@media(max-width:800px){.fgrid{grid-template-columns:1fr}}
-.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px}
-.panel h4{font:800 18px var(--display);text-transform:uppercase;margin-bottom:10px;display:flex;justify-content:space-between}
-.room{display:grid;grid-template-columns:110px 1fr 52px;gap:10px;align-items:center;font-size:14px;padding:7px 0}
-.room .b{height:10px;border-radius:5px;background:var(--card2);overflow:hidden;display:flex}.room .b i{display:block;height:100%}
-.crew{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
-.crew:first-of-type{border-top:none}.av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff}
-.crew small{display:block;color:var(--quiet)}.st{font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--card2)}
-.st.live{background:#DDF5E6;color:#0E6A38}
-.flag{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:start;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
-.flag:first-of-type{border-top:none}.flag small{display:block;color:var(--quiet)}
-.flag button{font:700 12px var(--body);padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);cursor:pointer}
-.flag.new{animation:fl 1.4s}@keyframes fl{from{background:#FFF1B3}}
-.feed{font-size:13px;max-height:240px;overflow:auto}.feed div{padding:6px 0;border-top:1px solid var(--line)}.feed div:first-child{border-top:none}.feed span{color:var(--quiet);margin-right:6px}
-.empty{color:var(--quiet);font-size:14px}
+.ph{padding:clamp(20px,3vw,36px) 0 6px}.ph h1{font-size:clamp(34px,4.2vw,58px);margin-top:12px}.ph .lead{margin-top:8px;max-width:40em}
+.bar{display:flex;gap:10px 16px;flex-wrap:wrap;align-items:center;margin:16px 0 18px}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:11px;padding:3px;gap:2px}
+.seg button{font:700 14px var(--body);padding:8px 14px;border-radius:8px;border:0;background:none;cursor:pointer;color:var(--ink2)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.simtag{font:600 12px var(--body);color:var(--quiet);border:1px solid var(--line);border-radius:999px;padding:4px 10px;background:var(--card)}
+.stagebox{display:flex;justify-content:center;gap:48px;align-items:flex-start;margin:0 0 34px}
+.try{width:280px;display:flex;flex-direction:column;gap:8px;padding-top:40px}
+.try h3{font-size:22px;margin-bottom:4px}
+.try button{text-align:left;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 14px;cursor:pointer;font:inherit;color:var(--ink)}
+.try button:hover{border-color:var(--ink)}.try button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 4px 0 0 var(--hat)}
+.try b{display:block;font-size:15.5px}.try span{display:block;font-size:13.5px;color:var(--quiet)}
+@media(max-width:999px){.try{display:none}}
+.stagebox.tab .try{display:none}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:18px}
+@media(max-width:860px){.how{grid-template-columns:1fr}}
+.how .box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}.how h3{font-size:20px;margin-bottom:6px}.how p{font-size:15px;color:var(--ink2)}
+.credit{font-size:13px;color:var(--quiet);margin-bottom:40px;line-height:1.5}
+
+/* device frames */
+.device{position:relative}
+.device.phone .hw{width:414px;height:868px;border-radius:62px;background:#0d0f11;padding:12px;box-shadow:0 0 0 2px #2b2f34,0 40px 80px -30px rgba(0,0,0,.55)}
+.device.phone .screen{width:390px;height:844px;border-radius:50px}
+.device.phone .island{position:absolute;left:50%;top:23px;transform:translateX(-50%);width:122px;height:35px;border-radius:20px;background:#000;z-index:30}
+.device.tablet .hw{width:1180px;max-width:calc(100vw - 40px);height:800px;border-radius:38px;background:#0d0f11;padding:16px;box-shadow:0 0 0 2px #2b2f34,0 40px 80px -30px rgba(0,0,0,.55)}
+.device.tablet .screen{width:100%;height:100%;border-radius:22px}
+.device.tablet .island{display:none}
+.screen{position:relative;overflow:hidden;background:#F4F2ED;isolation:isolate}
+.device.bare{width:100%}.device.bare .hw{width:auto;height:calc(100svh - 64px);min-height:560px;max-height:900px;padding:0;background:none;box-shadow:none;border-radius:0;margin:0 calc(-1 * max(3.2vw,16px))}
+.device.bare .screen{width:100%;height:100%;border-radius:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.device.bare .island{display:none}.device.bare .sbar{display:none}
+
+/* the app */
+.app{--a-bg:#F4F2ED;--a-card:#fff;--a-line:#E3DFD5;--a-ink:#15171A;--a-q:#6A7078;container-type:inline-size;container-name:app;position:absolute;inset:0;font:15px/1.4 var(--body);color:var(--a-ink);background:var(--a-bg)}
+.ui{position:absolute;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr)}
+.app *{box-sizing:border-box}
+.app button{font:inherit;color:inherit;cursor:pointer}
+.app svg.i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sbar{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;padding:18px 30px 6px 36px;font:600 15px var(--body);background:#fff;height:54px}
+.sbar .r{display:flex;gap:6px;align-items:center}.sbar svg{height:12px;width:auto}
+.rail{display:none}
+.sbar{grid-row:1}.tabbar{grid-row:3}
+.main{grid-row:2;display:flex;flex-direction:column;min-height:0;position:relative}
+.top{background:#fff;border-bottom:1px solid var(--a-line);padding:8px 14px 10px;display:flex;align-items:center;gap:8px;min-height:58px}
+.top .back{border:0;background:none;padding:6px;margin-left:-6px;border-radius:10px;display:flex}
+.top .tt{flex:1;min-width:0}.top h2{font:800 23px/1.05 var(--display);text-transform:uppercase;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top small{display:block;color:var(--a-q);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sync{display:flex;align-items:center;gap:6px;font:700 12px var(--body);background:#EAF7EF;color:#0E6A38;border-radius:999px;padding:5px 9px;white-space:nowrap}
+.sync i{width:7px;height:7px;border-radius:50%;background:#16B862}
+.body{flex:1;overflow-y:auto;overflow-x:hidden;padding:12px 12px 24px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.tabbar{display:grid;grid-template-columns:repeat(5,1fr);background:#fff;border-top:1px solid var(--a-line);padding:6px 4px 22px}
+.device.bare .tabbar{padding-bottom:max(8px,env(safe-area-inset-bottom))}
+.tabbar button,.rail nav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font:600 11px var(--body);color:#8A9097;padding:4px 0;position:relative}
+.tabbar button[aria-current=true],.rail nav button[aria-current=true]{color:var(--a-ink)}
+.tabbar button[aria-current=true] svg{stroke-width:2.2}
+.tabbar .dot{position:absolute;top:0;right:calc(50% - 20px);min-width:17px;height:17px;border-radius:9px;background:var(--stop);color:#fff;font:700 10.5px/17px var(--body);text-align:center;padding:0 4px}
+.cd{background:var(--a-card);border:1px solid var(--a-line);border-radius:16px;padding:14px;margin-bottom:12px}
+.cd>h3,.sh{font:800 17px/1.1 var(--display);text-transform:uppercase;letter-spacing:.02em;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.cd>h3 small,.sh small{font:600 12.5px var(--body);text-transform:none;color:var(--a-q);letter-spacing:0}
+.sh{margin:18px 4px 8px}
+.badge{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;border-radius:10px;background:var(--stop);color:#fff;font:700 11.5px var(--body);padding:0 6px}
+.hero{background:var(--a-ink);color:#fff;border-radius:18px;padding:16px;display:grid;grid-template-columns:1fr 96px;gap:10px;align-items:center;margin-bottom:12px}
+.hero small{color:#AEB4BB;font-size:12.5px;display:block}.hero b{display:block;font:800 40px/1 var(--display);color:var(--hat)}
+.hero p{font-size:14px;color:#D9DCE0;margin:6px 0 0}
+.hero .ring{width:96px;height:96px}
+.hero .meta{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}
+.hero .meta span{font:600 12px var(--body);background:#262A30;border-radius:999px;padding:5px 9px;display:inline-flex;gap:5px;align-items:center}
+.hero .meta svg{width:14px;height:14px}
+.qa{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.qa button{border:1px solid var(--a-line);background:#fff;border-radius:14px;padding:10px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;font:700 12px var(--body);text-align:center}
+.qa button .ib{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:#FFF4CC}
+.qa button.red .ib{background:#FDE6E1;color:var(--stop)}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tiles button{border:1px solid var(--a-line);background:#FBFAF7;border-radius:12px;padding:9px 10px;text-align:left;display:flex;flex-direction:column;gap:1px}
+.tiles b{font:800 24px/1.05 var(--display)}.tiles span{font-size:12px;color:var(--a-q);line-height:1.2}
+.tiles .sw{display:flex;align-items:center;gap:6px;color:var(--a-q)}.tiles .sw i{width:8px;height:8px;border-radius:2px}
+.tiles .smp{font-size:10.5px;color:#9a6a00}
+.trade{display:grid;grid-template-columns:30px 1fr auto;gap:2px 10px;align-items:center;padding:9px 0;border-top:1px solid var(--a-line)}
+.trade:first-of-type{border-top:0}
+.trade .av{grid-row:1/3}.trade b{font-weight:700}.trade small{color:var(--a-q);font-size:12.5px;grid-column:2}
+.trade .pc{font:700 13px var(--body);color:#0E6A38}
+.pbar{grid-column:2/4;height:6px;border-radius:3px;background:#EEEBE3;overflow:hidden}.pbar i{display:block;height:100%;border-radius:3px}
+.av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 12px var(--body);color:#fff;flex:none}
+.av.lg{width:46px;height:46px;font-size:18px}
+.row{display:flex;align-items:center;gap:10px;padding:10px 2px;border-top:1px solid var(--a-line);width:100%;background:none;border-left:0;border-right:0;border-bottom:0;text-align:left}
+.cd .row:first-of-type,.list .row:first-child{border-top:0}
+.row .ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:none}
+.row .ic svg{width:20px;height:20px}
+.row .tx{flex:1;min-width:0}.row .tx b{display:block;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.row .tx small{display:block;color:var(--a-q);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .rt{font-size:12px;color:var(--a-q);text-align:right;white-space:nowrap}
+.row .chev{color:#B4B8BD;width:18px;height:18px}
+.list{background:#fff;border:1px solid var(--a-line);border-radius:16px;padding:2px 12px;margin-bottom:12px}
+.flag .ic{background:#FDE6E1;color:var(--stop)}.flag.closed .ic{background:#EAF7EF;color:#0E6A38}
+.pill{display:inline-flex;align-items:center;gap:4px;font:700 11px var(--body);border-radius:6px;padding:2px 6px;background:#F0EEE8;color:var(--ink2)}
+.pill.g{background:#EAF7EF;color:#0E6A38}.pill.y{background:#FFF4CC;color:#6B5200}.pill.r{background:#FDE6E1;color:#A3301B}
+.feed .row{align-items:flex-start}.feed .tm{width:54px;flex:none;font-size:12px;color:var(--a-q);padding-top:2px}
+.dev{display:inline-flex;align-items:center;gap:3px;font-size:11.5px;color:var(--a-q)}.dev svg{width:13px;height:13px}
+.more{border:0;background:none;font:700 13.5px var(--body);color:var(--blue);padding:8px 2px 2px}
+/* find */
+.search{display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid var(--a-ink);border-radius:14px;padding:0 10px;height:46px}
+.search input{flex:1;border:0;outline:0;font:500 16px var(--body);background:none;min-width:0;color:var(--a-ink)}
+.search button{border:0;background:#EEEBE3;border-radius:50%;width:24px;height:24px;display:grid;place-items:center;padding:0}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:10px 0 2px;margin:0 -12px;padding-left:12px;padding-right:12px}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;border:1px solid var(--a-line);background:#fff;border-radius:999px;padding:7px 12px;font:600 13px var(--body);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.chips button[aria-pressed=true]{background:var(--a-ink);border-color:var(--a-ink);color:#fff}
+.chips button i{width:9px;height:9px;border-radius:50%}
+.answer{background:#FFF8DB;border:1px solid #F2D46A;border-radius:16px;padding:12px 14px;margin:12px 0}
+.answer b.h{display:block;font:800 18px/1.1 var(--display);text-transform:uppercase;margin-bottom:4px}
+.answer p{font-size:14px;margin:0 0 4px;color:var(--ink2)}
+.answer .row{border-top-color:#F0DFA0}
+.cnt{font-size:12.5px;color:var(--a-q);margin:12px 4px 6px}
+mark{background:#FFE58A;color:inherit;border-radius:2px;padding:0 1px}
+/* rooms and walls */
+.plan{width:100%;display:block;background:#fff;border:1px solid var(--a-line);border-radius:16px;margin-bottom:12px;touch-action:manipulation}
+.plan .rm{cursor:pointer}.plan .rm:hover rect{fill:#FFF4CC}
+.wtabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -12px 10px;padding:0 12px}
+.wtabs::-webkit-scrollbar{display:none}
+.wtabs button{flex:none;border:1px solid var(--a-line);background:#fff;border-radius:10px;padding:6px 10px;font:600 13px var(--body);text-align:left}
+.wtabs button b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;background:#EEEBE3;font-size:12px;margin-right:6px}
+.wtabs button[aria-pressed=true]{border-color:var(--a-ink);box-shadow:inset 0 0 0 1px var(--a-ink)}.wtabs button[aria-pressed=true] b{background:var(--hat)}
+.tool{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+.tool .sg{display:flex;background:#fff;border:1px solid var(--a-line);border-radius:11px;padding:3px;gap:2px}
+.tool .sg button{border:0;background:none;border-radius:8px;padding:7px 10px;font:700 13px var(--body);display:flex;align-items:center;gap:5px}
+.tool .sg button[aria-pressed=true]{background:var(--a-ink);color:#fff}
+.tool .sg button.cut[aria-pressed=true]{background:var(--hat);color:var(--a-ink)}
+.tool .sg svg{width:16px;height:16px}
+.tool .zm{margin-left:auto}
+.elev{background:#fff;border:1px solid var(--a-line);border-radius:16px;overflow:auto;position:relative;scrollbar-width:thin;touch-action:pan-x pan-y}
+.elev svg{display:block;margin:0 auto}
+.elev.cutting{cursor:crosshair;box-shadow:0 0 0 2px var(--hat)}
+.elev .hit{cursor:pointer}
+.hint{font-size:12.5px;color:var(--a-q);margin:6px 4px 0;display:flex;gap:6px;align-items:center}
+.lgd{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--a-q);margin:8px 4px 0}.lgd span{display:flex;align-items:center;gap:5px}.lgd i{width:14px;height:4px;border-radius:2px}
+.wallgrid{display:block}
+/* sheet */
+.scrim{position:absolute;inset:0;background:rgba(15,17,19,.34);opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:74%;background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -12px 40px rgba(0,0,0,.2);transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1);z-index:21;display:flex;flex-direction:column}
+.sheet.on{transform:none}
+.sheet.half{max-height:48%}
+.sheet .grab{width:40px;height:5px;border-radius:3px;background:#D5D1C6;margin:8px auto 2px;flex:none}
+.sheet .x{position:absolute;right:10px;top:10px;border:0;background:#F0EEE8;border-radius:50%;width:32px;height:32px;display:grid;place-items:center;padding:0}
+.sheet .in{overflow-y:auto;padding:6px 16px 22px}
+.sheet h3{font:800 24px/1.05 var(--display);text-transform:uppercase;margin:4px 40px 2px 0}
+.sheet .sub{color:var(--a-q);font-size:13px;margin-bottom:8px}
+.kvs{margin:8px 0 0;border-top:1px solid var(--a-line)}
+.kvs div{display:grid;grid-template-columns:118px 1fr;gap:10px;padding:8px 0;border-bottom:1px solid var(--a-line);font-size:14px}
+.kvs dt{color:var(--a-q);margin:0}.kvs dd{margin:0;font-weight:600}.kvs dd small{display:block;font-weight:500;color:var(--a-q);font-size:12.5px}
+.render{margin:12px 0 4px;border-radius:12px;overflow:hidden;border:1px solid var(--a-line);background:#FBFAF7;position:relative}
+.render svg{display:block;width:100%;height:auto}
+.render span{position:absolute;left:8px;bottom:8px;font:700 11px var(--body);background:rgba(21,23,26,.82);color:#fff;border-radius:6px;padding:4px 7px}
+.src{font-size:12px;color:var(--a-q);margin-top:10px}
+.btns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.btns button{flex:1;min-width:130px;border:1.5px solid var(--a-ink);background:#fff;border-radius:12px;padding:11px 12px;font:700 14px var(--body);display:flex;align-items:center;justify-content:center;gap:6px}
+.btns button.y{background:var(--hat);border-color:var(--hat)}
+.btns svg{width:18px;height:18px}
+.verdict{display:flex;align-items:center;gap:10px;border-radius:14px;padding:12px;margin:6px 0 4px;color:#fff}
+.verdict b{font:800 24px/1 var(--display);text-transform:uppercase;display:block}.verdict small{display:block;font-size:13px;opacity:.9;margin-top:3px}
+.cutcard{margin-top:10px;padding:10px 12px}.cutcard .verdict{margin:0}
+.verdict svg{width:30px;height:30px;flex:none;stroke-width:2.2}
+.verdict.safe{background:#14874A}.verdict.careful{background:#E3A400;color:var(--a-ink)}.verdict.stop{background:var(--stop)}
+.near{list-style:none;margin:8px 0 0;padding:0}
+.near li{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--a-line);font-size:14px}
+.near li i{width:12px;height:12px;border-radius:3px;flex:none}.near li span{flex:1}.near li b{white-space:nowrap}
+.near li small{display:block;color:var(--a-q);font-size:12px}
+.toast{position:absolute;left:50%;bottom:96px;transform:translate(-50%,12px);background:var(--a-ink);color:#fff;border-radius:12px;padding:10px 14px;font-size:13.5px;opacity:0;transition:.25s;pointer-events:none;z-index:40;width:max-content;max-width:86%}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.load{position:absolute;inset:0;display:grid;place-items:center;font:700 15px var(--body);color:var(--a-q);z-index:50;background:#F4F2ED}
+.dayc{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -12px 10px;padding:0 12px}
+.dayc button{flex:none;border:1px solid var(--a-line);background:#fff;border-radius:12px;padding:6px 10px;text-align:center;font:700 13px var(--body);line-height:1.15}
+.dayc button small{display:block;font:600 11px var(--body);color:var(--a-q)}
+.dayc button[aria-pressed=true]{background:var(--a-ink);border-color:var(--a-ink);color:#fff}.dayc button[aria-pressed=true] small{color:#C9CDD2}
+.who{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.who b{font:800 24px/1 var(--display);text-transform:uppercase;display:block}.who small{color:var(--a-q)}
+.two{display:block}
+.cols{display:block}
+/* the tablet layout of the same app */
+@container app (min-width:760px){
+  .sbar{padding:10px 24px 4px;height:34px;font-size:13px}
+  .ui{grid-template-columns:232px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+  .rail{display:flex;flex-direction:column;gap:4px;background:#fff;border-right:1px solid var(--a-line);padding:14px 10px;grid-row:2}
+  .rail .job{padding:6px 10px 14px;border-bottom:1px solid var(--a-line);margin-bottom:8px}
+  .rail .job b{font:800 22px/1 var(--display);text-transform:uppercase;display:block}.rail .job small{color:var(--a-q);font-size:12.5px}
+  .rail nav{display:flex;flex-direction:column;gap:2px}
+  .rail nav button{flex-direction:row;gap:12px;font:600 15px var(--body);padding:10px 12px;border-radius:10px;color:var(--ink2);justify-content:flex-start}
+  .rail nav button[aria-current=true]{background:#F4F2ED;color:var(--a-ink);font-weight:700}
+  .rail nav .dot{position:static;margin-left:auto;min-width:20px;height:20px;border-radius:10px;background:var(--stop);color:#fff;font:700 11px/20px var(--body);text-align:center}
+  .rail .foot{margin-top:auto;font-size:12px;color:var(--a-q);padding:10px}
+  .main{grid-row:2;grid-column:2}.rail{grid-column:1}
+  .tabbar{display:none}
+  .top{padding:12px 22px;min-height:66px}.top h2{font-size:28px}
+  .body{padding:18px 22px 30px}
+  .two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}
+  .tiles{grid-template-columns:repeat(4,1fr)}
+  .qa{grid-template-columns:repeat(4,1fr);max-width:none}
+  .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+  .wallgrid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+  .sheet{left:auto;top:0;width:380px;max-height:none;border-radius:0;transform:translateX(105%);box-shadow:-12px 0 40px rgba(0,0,0,.16)}
+  .sheet.on{transform:none}.sheet .grab{display:none}.sheet .in{padding-top:16px}
+  .scrim{background:rgba(15,17,19,.18)}
+  .toast{bottom:28px}
+}
 </style>
 </head>
 <body>
-<nav class="nav"><div class="wrap">
-  <a class="brand" href="index.html"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 44c0-14 10-26 24-26s24 12 24 26z" fill="#FFC400"/><rect x="4" y="44" width="56" height="7" rx="3" fill="#FFC400"/><rect x="26" y="24" width="12" height="6" rx="2" fill="#15171A"/><rect x="10" y="56" width="44" height="4" fill="#16B862"/></svg>Journeyman</a>
-  <button class="menu" type="button" aria-expanded="false" aria-controls="links">Menu</button>
-  <div class="links" id="links"></div>
-</div></nav>
-
+<nav class="nav"><div class="wrap"><a class="brand" href="index.html">Journeyman</a><div class="links" id="links"></div></div></nav>
 <header class="ph"><div class="wrap">
-  <div class="kicker">The app · one job, two views</div>
-  <h1 style="margin-top:12px">The worker does the work. The foreman sees it.</h1>
-  <p class="lead">Tap things on the phone. The foreman's screen updates right away, through the Site Core box on site.</p>
-  <div class="bar"><button type="button" class="y" id="tour">Run the 30 second tour</button><button type="button" id="resetAll">Start the day over</button><span class="q" style="font-size:14px">Tip: open this page on a phone and a laptop to see them talk to each other.</span></div>
+  <div class="kicker">The app · a finished job</div>
+  <h1>The app, with a full job in it.</h1>
+  <p class="lead">A real two family house after trim. Every outlet, pipe, valve and wall is on the record. Search it, open any wall, check before you cut.</p>
+  <div class="bar"><div class="seg" id="devSeg"><button type="button" data-d="phone" aria-pressed="true">Phone</button><button type="button" data-d="tablet" aria-pressed="false">Tablet</button></div><span class="simtag">Simulation · sample crew and times</span></div>
 </div></header>
-
-<main class="wrap"><div class="duo">
-  <div><p class="who">Worker · Marco, electrician</p>
-    <div class="phone"><div class="scr" id="scr">
-      <div class="sb"><span id="clock">7:42</span><span>Site Core · 5G off</span></div>
-      <div id="pview" style="display:flex;flex-direction:column;flex:1;min-height:0"></div>
-      <div class="toast" id="toast"></div>
-      <nav class="tabs" id="tabs">
-        <button type="button" data-tab="today" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Today</button>
-        <button type="button" data-tab="scan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M4 12h16"/></svg>Scan</button>
-        <button type="button" data-tab="ask"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v11H9l-5 4z"/></svg>Ask</button>
-        <button type="button" data-tab="flag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 21V4h11l-2 4 2 4H5"/></svg>Flag</button>
-      </nav>
-    </div></div>
-  </div>
-  <div><p class="who">Foreman · Dave, on the laptop in the truck</p>
-    <div class="fm" id="fm"></div>
-  </div>
-</div></main>
-
+<main class="wrap">
+<div class="stagebox"><div class="device phone" id="device"><div class="hw"><div class="island"></div><div class="screen" id="screen"><div class="app" id="app"><div class="load">Loading the job…</div></div></div></div></div>
+<aside class="try" id="try"><h3>Try this</h3>
+  <button type="button" data-t="find:shutoff kitchen"><b>Find the kitchen shutoff</b><span>Search answers from the record.</span></button>
+  <button type="button" data-t="find:circuit 7"><b>What is on circuit 7</b><span>Every box on it, both panels.</span></button>
+  <button type="button" data-t="wall:A104-40"><b>Open a bathroom wall</b><span>Pipes, studs and boxes, to scale.</span></button>
+  <button type="button" data-t="cut:A104-40"><b>Check before you cut</b><span>Tap a spot, get safe, careful or stop.</span></button>
+  <button type="button" data-t="owner"><b>Owner record</b><span>Shutoffs, panels and dates at handover.</span></button>
+  <button type="button" data-t="crew:E1"><b>Sam's day</b><span>Everything one electrician saved.</span></button>
+</aside></div>
+<section class="how">
+  <div class="box"><h3>Real</h3><p>Rooms, walls, outlets, switches, lights, panels, fixtures, valves, radiators, pipes and conduit, from the house's engineering model.</p></div>
+  <div class="box"><h3>Sample</h3><p>Studs, cable runs, bored holes, nail plates, circuits, crew, times, flags and dates, placed by common trade rules.</p></div>
+  <div class="box"><h3>Concept</h3><p>No app is built yet. This shows what a crew and an owner would see once a job is on the record.</p></div>
+</section>
+<p class="credit">The house and its systems are the "Duplex Apartment" models: BSI (2020) "Duplex Apartment Test Files", buildingSMART International, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, from <a href="https://github.com/buildingsmart-community/Community-Sample-Test-Files">its public repository</a>. We converted them for the web. See the same house in 3D on the <a href="site.html">live job site</a>.</p>
+</main>
 <footer id="foot"></footer>
+<script src="nav.js"></script>
+<script src="jobdata.js"></script>
 <script>
 (function(){
 'use strict';
-const $=s=>document.querySelector(s), KEY='jm-app-v1';
-const ROOMS=['Kitchen','Living room','Primary bed','Bath 1','Bath 2','Garage'];
-const CREW=[{n:'Marco',t:'Electrician',c:'#E0A800',room:'Kitchen'},{n:'Luis',t:'Plumber',c:'#1F6FD1',room:'Bath 1'},{n:'Jen',t:'HVAC',c:'#7A7F86',room:'Primary bed'},{n:'Tyler',t:'Low voltage',c:'#16A35A',room:'Living room'}];
-const SEED=()=>({
-  tasks:[{id:1,t:'Set boxes on kitchen sink wall',s:'5 boxes, heights from the plan',done:true},{id:2,t:'Pull circuit 7 to counter outlets',s:'12/2, 20 A',done:false},{id:3,t:'Nail plates where cable crosses duct',s:'Stud bay 2',done:false},{id:4,t:'Scan kitchen walls before inspection',s:'Adds to the Building Genome',done:false}],
-  scanned:{Kitchen:3,'Living room':4,'Primary bed':2,'Bath 1':4,'Bath 2':0,Garage:0},
-  walls:{Kitchen:4,'Living room':5,'Primary bed':4,'Bath 1':4,'Bath 2':4,Garage:3},
-  flags:[{id:1,who:'Luis',room:'Bath 1',t:'Vent stack is 2 in left of the plan',at:'7:10',done:false}],
-  feed:[['7:02','Site Core started, 4 crew checked in'],['7:10','Luis flagged a vent stack in Bath 1'],['7:31','Marco finished boxes on the kitchen sink wall']],
-  live:{Marco:'Kitchen, pulling cable',Luis:'Bath 1, rough in',Jen:'Primary bed, duct',Tyler:'Living room, Cat6'}
-});
-let S; try{S=JSON.parse(localStorage.getItem(KEY))||SEED();}catch(e){S=SEED();}
-let tab='today';
-const bc=('BroadcastChannel' in window)?new BroadcastChannel('jm-app'):null;
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){} bc&&bc.postMessage(1);}
-bc&&(bc.onmessage=()=>{try{S=JSON.parse(localStorage.getItem(KEY));}catch(e){} paint();});
-window.addEventListener('storage',e=>{if(e.key===KEY){try{S=JSON.parse(e.newValue);}catch(x){} paint();}});
-const now=()=>{const d=new Date();let h=d.getHours()%12||12;return h+':'+String(d.getMinutes()).padStart(2,'0');};
-function log(t){S.feed.unshift([now(),t]); S.feed=S.feed.slice(0,30);}
-function toast(t){const e=$('#toast'); e.textContent=t; e.classList.add('on'); clearTimeout(toast.h); toast.h=setTimeout(()=>e.classList.remove('on'),2200);}
+const $=id=>document.getElementById(id),app=$('app'),dev=$('device');
+const {CREW,DAYS,SYS,COL,TRADES,inch,ft,hm,dlabel,when}=JD;
+const hex=c=>'#'+c.toString(16).padStart(6,'0'),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const TCOL={frame:'#E07A1F',plumb:'#1F6FD1',hvac:'#C2362B',elec:'#E3B000',dry:'#7A5BC7',paint:'#2FA39A',lead:'#15171A'};
+const KCOL=r=>r.L==='run'?hex(COL[r.k]):r.L==='cable'?'#E3B000':r.L==='plate'?'#7d858c':TCOL[r.tr]||'#6A7078';
 
-/* ---------- worker phone ---------- */
-const QA=[
- [/height|outlet|box/i,'Counter outlets are 44 in to center, per sheet E2.1. The two by the sink are GFCI.'],
- [/circuit|breaker|panel/i,'Kitchen counters are circuits 7 and 9, both 20 A, breaker slots 13 and 15 in the garage panel.'],
- [/inspect/i,'Rough in inspection is tomorrow at 10. Kitchen still needs nail plates in stud bay 2 and a wall scan.'],
- [/pipe|plumb|water/i,'The hot and cold lines are in the sink wall between 8 and 9 ft, 1.2 in deep. Stay out of that bay.'],
-];
-function pv(){
-  const v=$('#pview');
-  if(tab==='today'){
-    const left=S.tasks.filter(t=>!t.done).length;
-    v.innerHTML=`<div class="ptop"><small>Friday · 142 Riverside Dr</small><h3>Kitchen</h3></div><div class="pbody">
-      <div class="pcard"><h4>Your list · ${left} left</h4>${S.tasks.map(t=>`<label class="task ${t.done?'done':''}"><input type="checkbox" data-task="${t.id}" ${t.done?'checked':''}><span>${t.t}<small>${t.s}</small></span></label>`).join('')}</div>
-      <div class="big"><button type="button" class="y" data-go="scan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M4 12h16"/></svg>Scan a wall</button><button type="button" data-go="ask"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/></svg>Ask the plans</button></div>
-    </div>`;
-  }
-  if(tab==='scan'){
-    const r='Kitchen', n=S.scanned[r], w=S.walls[r];
-    v.innerHTML=`<div class="ptop"><small>Building Genome</small><h3>Scan the kitchen</h3></div><div class="pbody">
-      <div class="scan" id="scanBox"><svg viewBox="0 0 340 260" width="100%" height="100%"><rect width="340" height="260" fill="#EFE7D6"/>${[0,1,2,3,4,5,6].map(i=>`<rect x="${10+i*52}" y="0" width="10" height="260" fill="#B88A55"/>`).join('')}<path d="M0 110H120V170M120 110H200V150" stroke="#E0A800" stroke-width="5" fill="none"/><rect x="108" y="160" width="24" height="34" rx="3" fill="#3a6fd8"/><rect x="188" y="140" width="24" height="34" rx="3" fill="#3a6fd8"/><path d="M280 260V60" stroke="#1F6FD1" stroke-width="12"/></svg><div class="line" id="scanLine" style="display:none"></div></div>
-      <div class="pcard" style="margin-top:10px"><h4>${n} of ${w} walls saved</h4><p style="font-size:14px;color:var(--ink2)">Hold the phone at the wall and walk it slowly. Site Core matches it to the plan and adds it to the record.</p></div>
-      <div class="big"><button type="button" class="y" id="doScan" ${n>=w?'disabled style="opacity:.5"':''}>${n>=w?'All walls saved':'Scan next wall'}</button><button type="button" data-go="today">Back to list</button></div>
-    </div>`;
-  }
-  if(tab==='ask'){
-    v.innerHTML=`<div class="ptop"><small>Answers from this job's plans</small><h3>Ask the plans</h3></div><div class="pbody">
-      <div class="pcard"><form class="ask" id="askF"><input id="askI" placeholder="What height are the counter outlets?" autocomplete="off"><button class="btn y" style="min-height:0;padding:0 14px">Ask</button></form>
-      <div class="chips">${['Counter outlet height?','Which breaker is the kitchen?','When is inspection?','Where are the water lines?'].map(q=>`<button type="button" data-q="${q}">${q}</button>`).join('')}</div>
-      <div class="ans" id="ans"></div></div></div>`;
-  }
-  if(tab==='flag'){
-    v.innerHTML=`<div class="ptop"><small>Goes straight to Dave</small><h3>Flag a problem</h3></div><div class="pbody">
-      <div class="pcard"><h4>What's wrong?</h4>${['Plan doesn\'t match the wall','Missing material','Blocked by another trade','Safety issue'].map(f=>`<label class="task"><input type="radio" name="fl" value="${f}"><span>${f}</span></label>`).join('')}
-      <input id="flNote" placeholder="Add a note (optional)" style="width:100%;margin-top:8px;padding:12px;border-radius:10px;border:1px solid var(--line);font:inherit"></div>
-      <div class="big"><button type="button" class="y" id="sendFlag">Send with photo</button><button type="button" data-go="today">Cancel</button></div></div>`;
-  }
-  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
-}
-$('#scr').addEventListener('click',e=>{
-  const g=e.target.closest('[data-go],[data-tab]'); if(g){tab=g.dataset.go||g.dataset.tab; pv(); return;}
-  const q=e.target.closest('[data-q]'); if(q){answer(q.dataset.q); return;}
-  if(e.target.closest('#doScan')) doScan();
-  if(e.target.closest('#sendFlag')) sendFlag();
-});
-$('#scr').addEventListener('change',e=>{const id=e.target.dataset.task; if(!id) return; const t=S.tasks.find(x=>x.id==id); t.done=e.target.checked; if(t.done){log('Marco finished: '+t.t); S.live.Marco='Kitchen, '+t.t.toLowerCase();} save(); paint();});
-$('#scr').addEventListener('submit',e=>{e.preventDefault(); answer($('#askI').value);});
-function answer(q){if(!q)return; const a=(QA.find(x=>x[0].test(q))||[0,'I could not find that in the plans. I sent the question to Dave.'])[1]; const el=$('#ans'); el.innerHTML='<b>'+q+'</b><br>'+a; el.classList.add('on'); log('Marco asked the plans: '+q); save(); paintFm();}
-function doScan(){const r='Kitchen'; if(S.scanned[r]>=S.walls[r])return; $('#scanLine').style.display='block'; $('#doScan').disabled=true; setTimeout(()=>{S.scanned[r]++; log('Marco scanned kitchen wall '+S.scanned[r]+', saved to the Genome'); if(S.scanned[r]>=S.walls[r]){const t=S.tasks.find(x=>x.id===4); t.done=true;} save(); toast('Wall saved. 14 items matched to the plan.'); paint();},1800);}
-function sendFlag(){const f=document.querySelector('input[name=fl]:checked'); if(!f){toast('Pick what is wrong first'); return;} const note=$('#flNote').value.trim(); S.flags.unshift({id:Date.now(),who:'Marco',room:'Kitchen',t:f.value+(note?': '+note:''),at:now(),done:false,fresh:1}); log('Marco flagged: '+f.value); save(); toast('Sent to Dave with a photo'); tab='today'; paint();}
+/* ---------- icons ---------- */
+const P={home:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',find:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/>',walls:'<rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M8 4v16M16 4v16M3 12h18"/>',crew:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.6 3-5.6 6-5.6s5.4 2 6 5.6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.6c2.6 0 4.3 1.7 5 4.4"/>',owner:'<path d="M4 20V10l8-6 8 6v10z"/><circle cx="12" cy="13" r="2.2"/><path d="M12 15.2V18"/>',
+ back:'<path d="M15 5l-7 7 7 7"/>',chev:'<path d="M9 5l7 7-7 7"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',outlet:'<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9.5 8v3M14.5 8v3M12 15.5v.5"/>',switch:'<rect x="5" y="3" width="14" height="18" rx="3"/><rect x="10" y="7" width="4" height="10" rx="1"/>',light:'<path d="M12 3v3"/><path d="M6 10a6 6 0 0 1 12 0z"/><path d="M9 13.5l-1 2M15 13.5l1 2M12 14v2.5"/>',
+ valve:'<path d="M3 14h5M16 14h5"/><path d="M8 10h8v8H8z"/><path d="M12 10V6M8.5 5.5h7"/>',pipe:'<path d="M3 8h11a4 4 0 0 1 4 4v9"/><path d="M3 13h9a1 1 0 0 1 1 1v7"/>',drain:'<path d="M12 3v9a5 5 0 0 0 5 5h4"/><path d="M8 3v9a9 9 0 0 0 9 9h4"/>',heat:'<path d="M5 6v13M9 6v13M13 6v13M17 6v13"/><path d="M3 9h16M3 16h16"/>',panel:'<rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M9 7h6M9 10.5h6M9 14h6M9 17.5h6"/>',
+ cable:'<path d="M3 17c4 0 4-10 8-10s4 10 10 10"/>',plate:'<rect x="7" y="3" width="10" height="18" rx="1"/><circle cx="12" cy="7" r=".8"/><circle cx="12" cy="17" r=".8"/>',stud:'<path d="M6 3v18M12 3v18M18 3v18M3 4h18M3 20h18"/>',flag:'<path d="M5 21V4h11l-2 4 2 4H5"/>',phone:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',clip:'<rect x="6" y="5" width="12" height="14" rx="3"/><circle cx="12" cy="11" r="2.5"/><path d="M9 3v2M15 3v2"/>',
+ check:'<path d="M4 12.5l5 5L20 6.5"/>',cut:'<circle cx="12" cy="12" r="8"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/>',alert:'<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.2"/>',stop:'<path d="M8 3h8l5 5v8l-5 5H8l-5-5V8z"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7"/>',fix:'<path d="M5 10h14v3a7 7 0 0 1-14 0z"/><path d="M12 20v1M12 10V6a2 2 0 0 1 4 0"/>',smoke:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',
+ paint:'<rect x="4" y="3" width="13" height="6" rx="1.5"/><path d="M17 6h3v5h-8v3"/><rect x="10" y="14" width="4" height="7" rx="1"/>',dry:'<rect x="4" y="3" width="16" height="18" rx="1"/><path d="M12 3v18"/>',eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',cal:'<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',shield:'<path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',map:'<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',core:'<rect x="4" y="7" width="16" height="10" rx="2"/><path d="M8 12h.01M12 12h4"/>'};
+const ic=(n,c)=>`<svg class="i" viewBox="0 0 24 24"${c?` style="color:${c}"`:''} aria-hidden="true">${P[n]||P.pipe}</svg>`;
+const KICON={outlet:'outlet',switch:'switch',light:'light',smoke:'smoke',panel:'panel',tstat:'heat',valve:'valve',sink:'fix',toilet:'fix',tub:'fix',shower:'fix',radiator:'heat',boiler:'heat',pump:'heat',cold:'pipe',hot:'pipe',waste:'drain',storm:'drain',heat:'heat',conduit:'pipe',home:'cable',drop:'cable',plate:'plate',stud:'stud',dry:'dry',trim:'outlet',paint:'paint',check:'check'};
+const iconOf=r=>KICON[r.L==='cable'?r.k:r.L==='trim'?(J.recs[r.of].k):r.k]||'pipe';
+const icBox=r=>{const c=KCOL(r);return `<span class="ic" style="background:${c}1f;color:${c==='#E3B000'?'#8a6a00':c}">${ic(iconOf(r))}</span>`;};
+const av=(id,lg)=>{const c=CREW[id];return `<span class="av${lg?' lg':''}" style="background:${hex(c.c)};color:${c.tr==='elec'?'#15171A':'#fff'}">${c.nm[0]}</span>`;};
+const devIc=d=>`<span class="dev">${ic(d==='Clip'?'clip':'phone')}${d}</span>`;
+const who=r=>`${CREW[r.by].nm}, ${CREW[r.by].n.toLowerCase()}`;
 
-/* ---------- foreman ---------- */
-function paintFm(){
-  const tot=Object.values(S.walls).reduce((a,b)=>a+b,0), sc=Object.values(S.scanned).reduce((a,b)=>a+b,0);
-  const open=S.flags.filter(f=>!f.done), doneT=S.tasks.filter(t=>t.done).length;
-  $('#fm').innerHTML=`<div class="fhead"><div><small>142 Riverside Dr · Day 22</small><h3>Today on site</h3></div><span class="core"><i></i>Site Core online · 4 crew</span></div>
-  <div class="kpis"><div>Genome saved<b>${Math.round(sc/tot*100)}%</b></div><div>Walls left to scan<b>${tot-sc}</b></div><div>Open flags<b>${open.length}</b></div><div>Inspection<b>Tmrw 10am</b></div></div>
-  <div class="fgrid">
-    <div class="panel"><h4>Rooms<span class="q" style="font:600 13px var(--body);text-transform:none">walls saved to the Genome</span></h4>${ROOMS.map(r=>{const p=Math.round(S.scanned[r]/S.walls[r]*100);return `<div class="room"><b>${r}</b><div class="b"><i style="width:${p}%;background:${p===100?'#16B862':'#FFC400'}"></i></div><span>${S.scanned[r]}/${S.walls[r]}</span></div>`}).join('')}
-      <p class="empty" style="margin-top:8px">${S.scanned.Kitchen>=S.walls.Kitchen?'Kitchen is ready for inspection.':'Kitchen needs '+(S.walls.Kitchen-S.scanned.Kitchen)+' more wall scans before inspection.'}</p></div>
-    <div class="panel"><h4>Flags</h4>${open.length?open.map(f=>`<div class="flag ${f.fresh?'new':''}"><div><b>${f.t}</b><small>${f.who} · ${f.room} · ${f.at}</small></div><button type="button" data-fix="${f.id}">Handled</button></div>`).join(''):'<p class="empty">Nothing open.</p>'}</div>
-    <div class="panel"><h4>Crew</h4>${CREW.map(c=>`<div class="crew"><span class="av" style="background:${c.c}">${c.n[0]}</span><div><b>${c.n}</b> · ${c.t}<small>${S.live[c.n]}</small></div><span class="st live">On site</span></div>`).join('')}
-      <p class="empty" style="margin-top:8px">Marco: ${doneT} of ${S.tasks.length} tasks done</p></div>
-    <div class="panel"><h4>Live feed</h4><div class="feed">${S.feed.map(f=>`<div><span>${f[0]}</span>${f[1]}</div>`).join('')}</div></div>
-  </div>`;
-  S.flags.forEach(f=>delete f.fresh);
+/* ---------- state ---------- */
+let J,tab='home',stacks={home:[{v:'home'}],find:[{v:'find'}],walls:[{v:'rooms'}],crew:[{v:'crew'}],owner:[{v:'owner'}]},q='',qf='all',pickUnit='A',pickLvl=1,zoom=1,mode='see',layers=new Set(['power','water','drain','heat','frame']),cutPt=null,sheetRec=null,feedAll=false;
+const cur=()=>stacks[tab][stacks[tab].length-1];
+function go(v,o,t){if(t&&t!==tab){tab=t;}stacks[tab].push(Object.assign({v},o||{}));closeSheet(true);render(true);}
+function back(){if(stacks[tab].length>1)stacks[tab].pop();cutPt=null;closeSheet(true);render(true);}
+function setTab(t){if(t===tab&&stacks[t].length>1)stacks[t]=[stacks[t][0]];tab=t;closeSheet(true);render(true);}
+
+/* ---------- shell ---------- */
+const TABS=[['home','Job','home'],['find','Find','find'],['walls','Walls','walls'],['crew','Crew','crew'],['owner','Owner','owner']];
+function shell(){
+  const nflag=J.flags.filter(f=>f.open).length;
+  app.innerHTML=`<div class="ui"><div class="sbar"><span>3:42</span><span class="r"><svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 16 12"><path d="M8 11.5l2.4-2.9a3.6 3.6 0 0 0-4.8 0z"/><path d="M8 2.2a10 10 0 0 1 7 2.8l-1.6 1.9a7.6 7.6 0 0 0-10.8 0L1 5a10 10 0 0 1 7-2.8z" opacity=".95"/></svg><svg viewBox="0 0 27 12"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="16" height="8" rx="1.8"/><rect x="24" y="4" width="2" height="4" rx="1" opacity=".45"/></svg></span></div>
+  <aside class="rail"><div class="job"><b>Duplex</b><small>Units A and B · after trim</small></div><nav>${TABS.map(t=>`<button type="button" data-tab="${t[0]}">${ic(t[2])}${t[1]==='Job'?'Job home':t[1]==='Walls'?'Rooms and walls':t[1]==='Owner'?'Owner record':t[1]}${t[0]==='home'&&nflag?`<span class="dot">${nflag}</span>`:''}</button>`).join('')}</nav><div class="foot">${ic('core')} Site Core synced 3:41 pm<br>Simulation · sample crew and times</div></aside>
+  <div class="main"><header class="top" id="top"></header><div class="body" id="body"></div></div>
+  <nav class="tabbar">${TABS.map(t=>`<button type="button" data-tab="${t[0]}">${ic(t[2])}${t[1]}${t[0]==='home'&&nflag?`<span class="dot">${nflag}</span>`:''}</button>`).join('')}</nav>
+  <div class="scrim" id="scrim"></div><div class="sheet" id="sheet" role="dialog" aria-label="Details"><div class="grab"></div><button type="button" class="x" id="sheetX" aria-label="Close">${ic('x')}</button><div class="in" id="sheetIn"></div></div><div class="toast" id="toast"></div></div>`;
+  app.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+  $('scrim').onclick=()=>closeSheet();$('sheetX').onclick=()=>closeSheet();
 }
-$('#fm').addEventListener('click',e=>{const b=e.target.closest('[data-fix]'); if(!b)return; const f=S.flags.find(x=>x.id==b.dataset.fix); f.done=true; log('Dave handled: '+f.t); save(); paint();});
-function paint(){pv(); paintFm();}
-$('#resetAll').onclick=()=>{S=SEED(); tab='today'; save(); paint();};
-// tour
-$('#tour').onclick=async()=>{
-  const w=ms=>new Promise(r=>setTimeout(r,ms));
-  S=SEED(); tab='today'; save(); paint(); $('.duo').scrollIntoView({behavior:'smooth'}); await w(1200);
-  const box=document.querySelector('[data-task="2"]'); box.click(); await w(1500);
-  tab='ask'; pv(); await w(700); answer('Counter outlet height?'); await w(2200);
-  tab='scan'; pv(); await w(800); doScan(); await w(2600);
-  tab='flag'; pv(); await w(700); document.querySelector('input[name=fl][value="Missing material"]').checked=true; $('#flNote').value='Need 2 more nail plates'; await w(900); sendFlag();
-};
-setInterval(()=>{$('#clock').textContent=now();},30000); $('#clock').textContent=now();
-paint();
-document.querySelector('.menu')?.addEventListener('click',e=>{const l=document.getElementById('links');const o=l.classList.toggle('open');e.target.setAttribute('aria-expanded',o)});
+function header(title,sub,right){const deep=stacks[tab].length>1;$('top').innerHTML=`${deep?`<button type="button" class="back" id="bk" aria-label="Back">${ic('back')}</button>`:''}<div class="tt"><h2>${esc(title)}</h2>${sub?`<small>${esc(sub)}</small>`:''}</div>${right||''}`;if(deep)$('bk').onclick=back;}
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2400);}
+function render(top){app.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===tab));const c=cur(),B=$('body');({home:vHome,find:vFind,rooms:vRooms,room:vRoom,wall:vWall,crew:vCrew,worker:vWorker,owner:vOwner,flags:vFlags,feed:vFeed}[c.v])(c);if(top)B.scrollTop=0;}
+
+/* ---------- numbers ---------- */
+let N;
+function numbers(){const E=J.E,len=k=>E.pipes.filter(p=>k.includes(p.k)).reduce((s,p)=>s+p.len,0)*3.281,cnt=k=>E.items.filter(i=>k.includes(i.k)).length;
+  N={out:cnt(['outlet']),sw:cnt(['switch']),lt:cnt(['light']),smoke:cnt(['smoke']),valve:cnt(['valve']),rad:cnt(['radiator']),fix:cnt(['sink','toilet','tub','shower']),panel:cnt(['panel']),boil:cnt(['boiler']),
+    water:Math.round(len(['cold','hot'])),drain:Math.round(len(['waste','storm'])),heat:Math.round(len(['heat'])),cond:Math.round(len(['conduit'])),cable:Math.round(J.recs.filter(r=>r.L==='cable').reduce((s,r)=>s+r.len,0)*3.281),
+    plate:J.recs.filter(r=>r.L==='plate').length,studs:J.H.studs.filter(s=>s[4]>.5).length,walls:J.recs.filter(r=>r.L==='dry').length,saved:J.recs.length,people:Object.keys(CREW).length,
+    holes:Object.values(J.E.holes).reduce((a,b)=>a+b,0)};}
+
+/* ---------- job home ---------- */
+function vHome(){
+  header('Duplex','Units A and B · Wed Nov 11 · trim day','<span class="sync"><i></i>Synced</span>');
+  const open=J.flags.filter(f=>f.open),today=J.feed.filter(f=>f.day===8).slice().reverse();
+  const T=(n,l,q,c,smp)=>`<button type="button" data-q="${q}"><b>${n.toLocaleString()}</b><span class="sw"><i style="background:${c}"></i>${l}</span>${smp?'<span class="smp">sample</span>':''}</button>`;
+  const tr=['frame','plumb','hvac','elec','dry','paint'].map(t=>{const rs=J.recs.filter(r=>r.tr===t),ppl=[...new Set(rs.map(r=>r.by))],last=Math.max(...rs.map(r=>r.day));
+    return `<div class="trade"><span class="av" style="background:${TCOL[t]}">${ic({frame:'stud',plumb:'pipe',hvac:'heat',elec:'outlet',dry:'dry',paint:'paint'}[t])}</span><b>${TRADES[t]}</b><span class="pc">100%</span><span class="pbar"><i style="width:100%;background:${TCOL[t]}"></i></span><small>${rs.length} saved by ${ppl.map(p=>CREW[p].nm).join(', ')} · done ${dlabel(last)}</small></div>`;}).join('');
+  const ring=`<svg class="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="#2C3036" stroke-width="10"/><circle cx="50" cy="50" r="42" fill="none" stroke="#FFC400" stroke-width="10" stroke-linecap="round" stroke-dasharray="263.9" stroke-dashoffset="0" transform="rotate(-90 50 50)"/><text x="50" y="56" text-anchor="middle" fill="#fff" style="font:800 22px Barlow Condensed,sans-serif">100%</text></svg>`;
+  $('body').innerHTML=`<div class="two"><div>
+    <div class="hero"><div><small>On the record</small><b>${N.saved.toLocaleString()} items</b><p>Saved by ${N.people} people over 8 days. Every wall was recorded before it closed.</p></div>${ring}
+      <div class="meta"><span>${ic('dry')}${N.walls} of ${N.walls} walls closed</span><span>${ic('shield')}Rough in passed Nov 10</span><span>${ic('cal')}Final Nov 18</span></div></div>
+    <div class="qa"><button type="button" data-go="find">${'<span class="ib">'+ic('find')+'</span>'}Find</button><button type="button" data-go="cut"><span class="ib">${ic('cut')}</span>Before you cut</button><button type="button" data-go="owner"><span class="ib">${ic('owner')}</span>Owner record</button><button type="button" class="red" data-go="flags"><span class="ib">${ic('flag')}</span>${open.length} open flags</button></div>
+    <div class="cd"><h3>In the walls <small>tap to find</small></h3><div class="tiles">
+      ${T(N.out,'Outlets','outlet','#2b6fd6')}${T(N.sw,'Switches','switch','#2b6fd6')}${T(N.lt,'Lights','light','#E3B000')}
+      ${T(N.water+' ft','Water pipe','water','#2a78d6')}${T(N.drain+' ft','Drains','drain','#8f8a7c')}${T(N.heat+' ft','Heating pipe','heating pipe','#c27a3a')}
+      ${T(N.valve,'Shutoff valves','shutoff','#D23A22')}${T(N.rad,'Radiators','radiator','#c27a3a')}${T(N.fix,'Fixtures','fixture','#1F6FD1')}
+      ${T(N.cable+' ft','Cable','cable','#E3B000',1)}${T(N.plate,'Nail plates','nail plate','#7d858c',1)}${T(N.studs,'Studs','stud','#d9b27c',1)}</div></div>
+    <div class="cd"><h3>By trade <small>all rough in and trim saved</small></h3>${tr}</div>
+  </div><div>
+    <div class="cd"><h3>Open flags <span class="badge">${open.length}</span></h3>${open.map(flagRow).join('')}<button type="button" class="more" data-go="flags">All flags</button></div>
+    <div class="cd feed"><h3>Today <small>${today.length} saves</small></h3>${today.slice(0,feedAll?60:9).map(feedRow).join('')}<button type="button" class="more" id="fAll">${feedAll?'Show less':'Show all of today'}</button></div>
+  </div></div>`;
+  wireRows();
+  $('body').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{q=b.dataset.q;qf='all';stacks.find=[{v:'find'}];setTab('find');});
+  $('body').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const g=b.dataset.go;if(g==='find')setTab('find');else if(g==='owner')setTab('owner');else if(g==='flags')go('flags');else if(g==='cut'){mode='cut';stacks.walls=[{v:'rooms'}];setTab('walls');toast('Pick a room, then a wall, then tap where you want to cut.');}});
+  $('fAll').onclick=()=>{feedAll=!feedAll;render();};
+}
+function flagRow(f){const r=f.rec;return `<button type="button" class="row flag${f.open?'':' closed'}" data-r="${r.id}"><span class="ic">${ic(f.open?'flag':'check')}</span><span class="tx"><b>${esc(f.t)}</b><small>${esc(r.name)} · ${esc(r.where)}</small><small>${CREW[f.by].nm} · ${dlabel(f.day)}, ${hm(f.m)}${f.closed?' · fixed by '+CREW[f.closed.by].nm:''}</small></span>${ic('chev').replace('class="i"','class="i chev"')}</button>`;}
+const verb={item:'set',run:'ran',cable:'pulled',plate:'added',stud:'framed',dry:'closed',trim:'set',paint:'painted',check:'walked'};
+function feedRow(f){const r=J.recs[f.ids[f.ids.length-1]];const what=f.n>1?`${f.n} × ${r.name.toLowerCase()}`:r.name;
+  return `<button type="button" class="row" data-r="${r.id}"><span class="tm">${hm(f.m).replace(' ','&nbsp;')}</span>${av(f.by)}<span class="tx"><b>${CREW[f.by].nm} saved ${esc(what)}</b><small>${esc(f.where)}</small></span>${devIc(f.dev)}</button>`;}
+function wireRows(root){(root||$('body')).querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>openRec(J.recs[+b.dataset.r]));}
+function vFlags(){header('Flags','Raised on site, saved with the item');$('body').innerHTML=`<div class="sh">Open <span class="badge">${J.flags.filter(f=>f.open).length}</span></div><div class="list">${J.flags.filter(f=>f.open).map(flagRow).join('')}</div><div class="sh">Fixed</div><div class="list">${J.flags.filter(f=>!f.open).map(flagRow).join('')}</div>`;wireRows();}
+function vFeed(){}
+
+/* ---------- find ---------- */
+const SUGG=['shutoff kitchen','circuit 7','drain bath 2','outlets bedroom 1','hot water unit B','nail plates'];
+const FILT=[['all','All'],['power','Power','#2b6fd6'],['water','Water','#2a78d6'],['drain','Drains','#8f8a7c'],['heat','Heat','#c27a3a'],['A','Unit A'],['B','Unit B']];
+const SYN={bath:'bath',bathroom:'bathroom',shut:'shutoff',shutoffs:'shutoff','shut-off':'shutoff',valves:'valve',plug:'outlet',plugs:'outlet',receptacle:'outlet',outlets:'outlet',switches:'switch',lights:'light',drains:'drain',pipes:'pipe',radiators:'radiator',studs:'stud',plates:'plate',nail:'nail',cables:'cable',wires:'cable',wire:'cable',breaker:'circuit',circuits:'circuit',kitchens:'kitchen',bedrooms:'bedroom',heating:'heating'};
+const sysOf=r=>r.L==='cable'||r.L==='trim'||(r.L==='item'&&r.tr==='elec')||r.k==='conduit'?'power':r.k==='cold'||r.k==='hot'||r.k==='valve'?'water':r.k==='waste'||r.k==='storm'||/sink|toilet|tub|shower/.test(r.k)?'drain':r.tr==='hvac'?'heat':'other';
+function toks(s){return s.toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(Boolean).filter(t=>!['the','in','of','a','on','to','for','where','is','my','unit'].includes(t)||t==='a').map(t=>SYN[t]||t);}
+function match(words,ts,name){const W=words.split(/\s+/),NW=name?name.toLowerCase().split(/[^a-z0-9]+/):[];let sc=0;for(const t of ts){let m=0;for(const w of W){if(w===t){m=2;break;}if(!/^\d+$/.test(t)&&t.length>1&&w.startsWith(t))m=Math.max(m,1);}if(!m)return 0;sc+=m;if(NW.some(w=>w===t||(t.length>2&&w.startsWith(t))))sc+=1.5;}return sc;}
+function search(query){const ts=toks(query).filter(t=>t!=='a'||query.toLowerCase().includes('unit a'));if(!ts.length)return {ts,res:[],circ:[],rooms:[]};
+  const keep=r=>!['stud','dry','paint','check','trim'].includes(r.L)||ts.some(t=>/stud|drywall|paint|walk|trim|cover/.test(t));
+  const pass=r=>qf==='all'||(qf.length===1?r.unit===qf:sysOf(r)===qf);
+  let res=J.recs.filter(r=>keep(r)&&pass(r)).map(r=>({r,s:match(r.words,ts,r.name)})).filter(o=>o.s).sort((a,b)=>b.s-a.s||a.r.L.localeCompare(b.r.L)||a.r.where.localeCompare(b.r.where));
+  const circ=J.circuits.map(c=>({c,s:match(c.words,ts)})).filter(o=>o.s&&ts.includes('circuit')).map(o=>o.c);
+  const rooms=J.rooms.filter(r=>match((r.name+' unit '+r.unit+' floor '+r.lvl+(r.name.startsWith('Bath')?' bath':'')).toLowerCase(),ts));
+  return {ts,res,circ,rooms};}
+function answer(S){const ts=S.ts;
+  if(ts.includes('shutoff')||ts.includes('valve')||(ts.includes('water')&&ts.includes('off'))){
+    const rest=ts.filter(t=>!['shutoff','valve','water','off','main'].includes(t)),rs=J.rooms.filter(r=>rest.length&&match((r.name+' unit '+r.unit+(r.name.startsWith('Bath')?' bath':'')+' floor '+r.lvl).toLowerCase(),rest));
+    const units=[...new Set((rs.length?rs:J.rooms).map(r=>r.unit))].filter(u=>qf.length!==1||u===qf);
+    const vs=J.recs.filter(r=>r.k==='valve'&&units.includes(r.unit));
+    const inRoom=rs.length&&vs.some(v=>rs.some(r=>r.id===v.room));
+    const nm=rs.length?[...new Set(rs.map(r=>r.name.toLowerCase()))].join(' and '):'';
+    return `<div class="answer"><b class="h">${rs.length&&!inRoom?`No shutoff in the ${esc(nm)}`:'Shutoff valves'}</b><p>${rs.length&&!inRoom?`Water for the ${esc(nm)} shuts off in the utility room upstairs.`:'Where the water shuts off.'}</p>${vs.map(recRow).join('')}</div>`;}
+  if(S.circ.length){return S.circ.slice(0,4).map(c=>{const pn=J.recs[c.panel];return `<div class="answer"><b class="h">Circuit ${c.no} · panel ${c.unit}</b><p>${c.amp} A, ${esc(c.name.toLowerCase())}. ${c.ids.length} on it. Breaker in the panel in the ${esc(J.room(pn.room).name.toLowerCase())}, unit ${c.unit}. Sample circuit.</p>${c.ids.slice(0,6).map(i=>recRow(J.recs[i])).join('')}${c.ids.length>6?`<p>and ${c.ids.length-6} more</p>`:''}</div>`;}).join('');}
+  return '';}
+const upTxt=h=>h<-.02?'in the floor below':ft(Math.max(0,h))+' up';
+function recRow(r,hl){const sub=[r.where];if(r.L==='item'&&r.it.w>=0){const s=segFor(r);if(s)sub.push(upTxt(r.it.c[1]-s.floor));}else if(r.L==='item'&&/valve|boiler|pump/.test(r.k)&&J.room(r.room))sub.push(upTxt(r.it.c[1]-r.it.s[1]/2-J.room(r.room).floor));if(r.L==='run')sub.push(ft(r.len)+(r.od?', '+inch(r.od)+' across':''));if(r.circ&&r.L!=='run')sub.push('circuit '+r.circ.no);
+  return `<button type="button" class="row" data-r="${r.id}">${icBox(r)}<span class="tx"><b>${esc(r.name)}</b><small>${esc(sub.join(' · '))}</small></span><span class="rt">${CREW[r.by].nm}<br>${dlabel(r.day).replace(/^\w+ /,'')}</span></button>`;}
+function vFind(){
+  header('Find','Anything on the record, both units');
+  $('body').innerHTML=`<div class="search">${ic('find')}<input id="q" type="search" placeholder="Try shutoff kitchen or circuit 7" autocomplete="off" enterkeyhint="search" aria-label="Search the record"><button type="button" id="qx" aria-label="Clear">${ic('x').replace('class="i"','class="i" style="width:14px;height:14px"')}</button></div>
+    <div class="chips" id="qf">${FILT.map(f=>`<button type="button" data-f="${f[0]}" aria-pressed="${qf===f[0]}">${f[2]?`<i style="background:${f[2]}"></i>`:''}${f[1]}</button>`).join('')}</div><div id="qr"></div>`;
+  const inp=$('q');inp.value=q;inp.oninput=()=>{q=inp.value;results();};$('qx').onclick=()=>{q='';inp.value='';results();inp.focus();};
+  $('qf').onclick=e=>{const b=e.target.closest('button');if(!b)return;qf=b.dataset.f;$('qf').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.f===qf));results();};
+  results();}
+function results(){const R=$('qr');
+  if(!q.trim()){R.innerHTML=`<div class="sh">Try</div><div class="chips" style="flex-wrap:wrap">${SUGG.map(s=>`<button type="button" data-s="${s}">${ic('find').replace('class="i"','class="i" style="width:14px;height:14px"')}${s}</button>`).join('')}</div>
+    <div class="sh">Browse</div><div class="list">${[['Outlets','outlet',N.out,'outlet'],['Switches','switch',N.sw,'switch'],['Shutoff valves','shutoff',N.valve,'valve'],['Panels','panel',N.panel,'panel'],['Drain lines','drain line',J.recs.filter(r=>r.k==='waste').length,'drain'],['Radiators','radiator',N.rad,'heat'],['Smoke alarms','smoke',N.smoke,'smoke'],['Nail plates','nail plate',N.plate,'plate']].map(b=>`<button type="button" class="row" data-s="${b[1]}"><span class="ic" style="background:#F0EEE8">${ic(b[3])}</span><span class="tx"><b>${b[0]}</b></span><span class="rt">${b[2]}</span>${ic('chev').replace('class="i"','class="i chev"')}</button>`).join('')}</div>`;
+    R.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{q=b.dataset.s;$('q').value=q;results();});return;}
+  const S=search(q),A=answer(S);let res=S.res,loose=false;
+  if(!res.length&&!A){const ts=S.ts;for(let k=ts.length-1;k>0&&!res.length;k--){const sub=ts.slice(0,k).join(' ');res=search(sub).res;}loose=true;}
+  const rooms=S.rooms.length&&S.rooms.length<=4?`<div class="list">${S.rooms.map(r=>`<button type="button" class="row" data-room="${r.id}"><span class="ic" style="background:#FFF4CC">${ic('walls')}</span><span class="tx"><b>${esc(r.label)}</b><small>Floor ${r.lvl} · ${r.segs.length} walls · open the room</small></span>${ic('chev').replace('class="i"','class="i chev"')}</button>`).join('')}</div>`:'';
+  R.innerHTML=A+rooms+`<div class="cnt">${res.length?`${res.length} on the record${loose?' · closest matches':''}`:'Nothing on the record matches that.'}</div><div class="list"${res.length?'':' hidden'}>${res.slice(0,60).map(o=>recRow(o.r||o)).join('')}</div>${res.length>60?`<div class="cnt">Showing 60. Add a room or unit to narrow it.</div>`:''}`;
+  wireRows(R);R.querySelectorAll('[data-room]').forEach(b=>b.onclick=()=>{go('room',{rid:b.dataset.room},'walls');});}
+
+/* ---------- rooms ---------- */
+function floorPlan(lvl,sel){const rs=J.rooms.filter(r=>r.lvl===lvl||(lvl===2&&r.name==='Stair')),x0=-4.05,z0=-8.55,S=19,W=17.1*S,Hh=8.1*S;
+  // the long side of the house across the screen
+  return `<svg class="plan" viewBox="-3 -3 ${W+6} ${Hh+20}" role="img" aria-label="Floor ${lvl} plan">${rs.map(r=>{const x=(r.min[2]-z0)*S,y=(r.min[0]-x0)*S,w=(r.max[2]-r.min[2])*S,hh=(r.max[0]-r.min[0])*S,on=sel===r.unit;
+    const short=r.name.replace('Living Room','Living').replace('Bathroom ','Bath ').replace('Bedroom ','Bed ').replace('Hallway','Hall');
+    return `<g class="rm" data-room="${r.id}"><rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="${on?'#FFFFFF':'#EDEAE3'}" stroke="${on?'#15171A':'#B9B4A8'}" stroke-width="${on?1.6:.8}"/>${w>26&&hh>16?`<text x="${x+w/2}" y="${y+hh/2+4}" text-anchor="middle" style="font:700 ${w>60&&hh>40?12:9.5}px Barlow,sans-serif" fill="${on?'#15171A':'#9AA0A6'}">${short}</text>`:''}</g>`;}).join('')}
+    <text x="0" y="${Hh+14}" style="font:700 10px Barlow,sans-serif;letter-spacing:.06em" fill="#8A9097">FLOOR ${lvl} · UNIT ${sel} IN WHITE · TAP A ROOM</text></svg>`;}
+function vRooms(){
+  header('Rooms and walls',mode==='cut'?'Before you cut: pick a room':'Pick a room, then a wall');
+  const rs=J.rooms.filter(r=>r.unit===pickUnit).sort((a,b)=>a.lvl-b.lvl||a.name.localeCompare(b.name));
+  const cnt=r=>{const R=J.recs.filter(x=>x.room===r.id);return {o:R.filter(x=>x.L==='item'&&x.tr==='elec').length,p:R.filter(x=>x.L==='run').length,f:R.filter(x=>x.L==='item'&&x.tr!=='elec').length};};
+  $('body').innerHTML=`<div class="tool"><div class="sg" id="uSeg"><button type="button" data-u="A" aria-pressed="${pickUnit==='A'}">Unit A</button><button type="button" data-u="B" aria-pressed="${pickUnit==='B'}">Unit B</button></div><div class="sg" id="lSeg"><button type="button" data-l="1" aria-pressed="${pickLvl===1}">Floor 1</button><button type="button" data-l="2" aria-pressed="${pickLvl===2}">Floor 2</button></div></div>
+    <div class="cols"><div>${floorPlan(pickLvl,pickUnit)}</div><div class="list">${rs.filter(r=>r.lvl===pickLvl).map(r=>{const c=cnt(r);return `<button type="button" class="row" data-room="${r.id}"><span class="ic" style="background:#FFF4CC">${ic('walls')}</span><span class="tx"><b>${esc(r.name)}</b><small>${r.segs.length} walls · ${c.o} electrical · ${c.p} pipe runs${c.f?' · '+c.f+' fixtures':''}</small></span>${ic('chev').replace('class="i"','class="i chev"')}</button>`;}).join('')}</div></div>`;
+  $('uSeg').onclick=e=>{const b=e.target.closest('button');if(b){pickUnit=b.dataset.u;render();}};$('lSeg').onclick=e=>{const b=e.target.closest('button');if(b){pickLvl=+b.dataset.l;render();}};
+  $('body').querySelectorAll('[data-room]').forEach(b=>b.onclick=()=>go('room',{rid:b.dataset.room}));}
+function roomPlan(r,selSeg,selRec,h){const pad=.35,x0=r.min[0]-pad,x1=r.max[0]+pad,z0=r.min[2]-pad,z1=r.max[2]+pad,long=(z1-z0)>=(x1-x0);
+  // long side across: across = z when long else x
+  const A=long?[z0,z1]:[x0,x1],D=long?[x0,x1]:[z0,z1],W=320,s=Math.min(W/(A[1]-A[0]),(h||220)/(D[1]-D[0])),Hh=(D[1]-D[0])*s;
+  const P=(x,z)=>long?[(z-z0)*s,(x-x0)*s]:[(x-x0)*s,(z-z0)*s];
+  const [rx,ry]=P(r.min[0],r.min[2]),[rx2,ry2]=P(r.max[0],r.max[2]);
+  let o=`<svg class="plan" viewBox="-4 -4 ${(A[1]-A[0])*s+8} ${Hh+8}" role="img" aria-label="${esc(r.label)} plan"><rect x="${Math.min(rx,rx2)}" y="${Math.min(ry,ry2)}" width="${Math.abs(rx2-rx)}" height="${Math.abs(ry2-ry)}" fill="#FBFAF7" stroke="#C8C3B6" stroke-dasharray="3 3"/>`;
+  r.segs.forEach(sg=>{const w=sg.w,a=sg.ax===0?P(sg.lo,sg.ctr):P(sg.ctr,sg.lo),b=sg.ax===0?P(sg.hi,sg.ctr):P(sg.ctr,sg.hi),on=selSeg&&selSeg.id===sg.id;
+    const th=Math.min(10,Math.max(4,w.th*s));o+=`<g class="rm" data-seg="${sg.id}"><line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${on?'#FFC400':w.kind==='party'?'#9C9A93':w.kind==='ext'?'#5E656D':'#15171A'}" stroke-width="${th}"/><line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="transparent" stroke-width="22"/>`;
+    const m=[(a[0]+b[0])/2,(a[1]+b[1])/2],c=P((r.min[0]+r.max[0])/2,(r.min[2]+r.max[2])/2),dx=c[0]-m[0],dy=c[1]-m[1],dl=Math.hypot(dx,dy)||1,lx=m[0]+dx/dl*15,ly=m[1]+dy/dl*15;
+    o+=`<circle cx="${lx}" cy="${ly}" r="9" fill="${on?'#FFC400':'#15171A'}"/><text x="${lx}" y="${ly+3.6}" text-anchor="middle" fill="${on?'#15171A':'#fff'}" style="font:700 10px Barlow,sans-serif">${sg.tag}</text></g>`;});
+  J.recs.filter(x=>x.L==='item'&&x.room===r.id).forEach(x=>{const it=x.it,[px,py]=P(it.c[0],it.c[2]),c=KCOL(x),on=selRec&&selRec.id===x.id;
+    if(/sink|toilet|tub|shower|radiator|boiler/.test(it.k)){const[a,b]=long?[it.s[2]*s,it.s[0]*s]:[it.s[0]*s,it.s[2]*s];o+=`<g class="hit" data-r="${x.id}"><rect x="${px-a/2}" y="${py-b/2}" width="${a}" height="${b}" rx="2" fill="${on?'#FFE58A':'#fff'}" stroke="${c}" stroke-width="1.3"/>${a>30&&b>14?`<text x="${px}" y="${py+3.5}" text-anchor="middle" fill="${c}" style="font:700 9.5px Barlow,sans-serif">${x.name}</text>`:''}</g>`;}
+    else o+=`<circle class="hit" data-r="${x.id}" cx="${px}" cy="${py}" r="${on?6:4}" fill="${c}" stroke="${on?'#15171A':'#fff'}" stroke-width="${on?2:1}"/>`;});
+  return o+'</svg>';}
+const segFor=r=>{const w=r.L==='item'?r.it.w:r.w;if(w<0)return null;return J.segs.find(s=>s.w.i===w&&s.room.id===r.room&&inSeg(s,r))||J.segs.find(s=>s.w.i===w&&inSeg(s,r))||J.segs.find(s=>s.w.i===w);};
+const inSeg=(s,r)=>{let u;if(r.L==='item')u=r.it.c[s.ax];else if(r.L==='run'){const p=J.E.pipes[r.ps[0]];u=(p.a[s.ax]+p.b[s.ax])/2;}else if(r.L==='plate')u=r.p.p[s.ax];else if(r.L==='cable')u=r.c.pts[0][s.ax];else return true;return u>=s.lo-.05&&u<=s.hi+.05;};
+function segSummary(sg){const V=JD.wallView(J,sg),k=new Set(V.pipes.map(p=>p.k)),parts=[];const nb=V.boxes.filter(b=>!b.back);
+  const ko={};nb.forEach(b=>ko[b.k]=(ko[b.k]||0)+1);Object.entries(ko).forEach(([kk,n])=>parts.push(n+' '+(kk==='tstat'?'thermostat':kk)+(n>1?(kk==='switch'?'es':'s'):'')));
+  if(V.cables.length)parts.push('cable');k.forEach(kk=>parts.push(SYS[kk].toLowerCase()));if(V.nails.length)parts.push(V.nails.length+' nail plates');return parts.join(', ')||'Nothing in this wall';}
+function vRoom(c){const r=J.room(c.rid);header(r.label,`Floor ${r.lvl} · ${r.segs.length} walls`+(mode==='cut'?' · before you cut':''));
+  const loose=J.recs.filter(x=>x.L==='item'&&x.room===r.id&&x.it.w<0);
+  const pipesOut=J.recs.filter(x=>x.L==='run'&&x.room===r.id&&x.w<0);
+  $('body').innerHTML=`<div class="cols"><div>${roomPlan(r,null,null,210)}<div class="hint">${ic('walls').replace('class="i"','class="i" style="width:15px;height:15px"')}Tap a wall on the plan or in the list.</div></div><div>
+    <div class="sh">Walls</div><div class="list">${r.segs.map(sg=>`<button type="button" class="row" data-seg="${sg.id}"><span class="ic" style="background:#15171A;color:#fff;font:700 15px var(--body)">${sg.tag}</span><span class="tx"><b>${esc(sg.name)}</b><small>${ft(sg.len)} · ${esc(segSummary(sg))}</small></span>${ic('chev').replace('class="i"','class="i chev"')}</button>`).join('')}</div>
+    ${loose.length?`<div class="sh">In the room</div><div class="list">${loose.map(x=>recRow(x)).join('')}</div>`:''}
+    ${pipesOut.length?`<div class="sh">In the floor and ceiling</div><div class="list">${pipesOut.map(x=>recRow(x)).join('')}</div>`:''}</div></div>`;
+  $('body').querySelectorAll('[data-seg]').forEach(b=>b.onclick=()=>go('wall',{sid:b.dataset.seg}));wireRows();}
+
+/* ---------- the wall: a clean elevation, true to scale ---------- */
+const LAYER=k=>/cable|outlet|switch|panel|tstat|conduit|light|smoke/.test(k)?'power':/cold|hot|valve/.test(k)?'water':/waste|storm|sink|toilet|tub|shower/.test(k)?'drain':/heat|radiator|boiler|pump/.test(k)?'heat':'frame';
+function elevSVG(V,o){const s=V.s,len=V.len,ht=V.ht,sel=o.sel,crop=o.crop;
+  const L=crop?0:46,R=crop?0:16,T=crop?0:38,B=crop?0:44;
+  const wx0=crop?crop[0]:0,wx1=crop?crop[1]:len,wy0=crop?crop[2]:0,wy1=crop?crop[3]:ht;
+  const k=crop?o.W/(wx1-wx0):Math.min((o.W-L-R)/len,(o.H-T-B)/ht)*(o.zoom||1);
+  const Wd=(wx1-wx0)*k+L+R,Hd=(wy1-wy0)*k+T+B,X=x=>L+(x-wx0)*k,Y=y=>T+(wy1-y)*k,on=l=>!o.layers||o.layers.has(l);
+  let g=`<svg viewBox="0 0 ${Wd.toFixed(1)} ${Hd.toFixed(1)}" width="${Wd.toFixed(0)}" height="${Hd.toFixed(0)}" xmlns="http://www.w3.org/2000/svg" style="font-family:Barlow,sans-serif">
+  <defs><pattern id="cmu${o.id}" width="${16*.0254*k}" height="${8*.0254*k}" patternUnits="userSpaceOnUse" x="${X(0)}" y="${Y(0)}"><rect width="100%" height="100%" fill="#E4E2DC"/><path d="M0 0H${16*.0254*k}M${8*.0254*k} 0V${8*.0254*k}" stroke="#C9C6BE" stroke-width="1"/></pattern></defs>`;
+  g+=`<rect x="${X(0)}" y="${Y(ht)}" width="${len*k}" height="${ht*k}" fill="${s.w.kind==='party'?`url(#cmu${o.id})`:'#FBFAF6'}" stroke="#C8C3B6"/>`;
+  if(on('frame')){V.plates.forEach(p=>{g+=`<rect x="${X(p.x)}" y="${Y(p.y+p.h/2)}" width="${p.w*k}" height="${Math.max(1.5,p.h*k)}" fill="#E8CB9A" stroke="#C49A63" stroke-width=".6"/>`;});
+    V.studs.forEach(q=>{g+=`<rect x="${X(q.x-q.w/2)}" y="${Y(Math.min(ht,q.y1))}" width="${Math.max(1.5,q.w*k)}" height="${(Math.min(ht,q.y1)-Math.max(0,q.y0))*k}" fill="#EBD3A8" stroke="#C49A63" stroke-width=".6"/>`;});}
+  // fixtures standing at the wall, drawn faint
+  V.near.forEach(n=>{if(!on(LAYER(n.k)))return;const c=n.rec,isS=sel&&sel.id===c.id;g+=`<g class="hit" data-r="${c.id}"><rect x="${X(n.x-n.w/2)}" y="${Y(n.y+n.h/2)}" width="${n.w*k}" height="${n.h*k}" rx="3" fill="${isS?'#FFF4CC':'rgba(255,255,255,.55)'}" stroke="${isS?'#15171A':'#9AA0A6'}" stroke-dasharray="4 3" stroke-width="${isS?1.6:1}"/>${!crop&&n.w*k>34?`<text x="${X(n.x)}" y="${Y(n.y+n.h/2)+12}" text-anchor="middle" fill="#6A7078" style="font:700 10px Barlow,sans-serif;letter-spacing:.04em">${c.name.toUpperCase()}</text>`:''}</g>`;});
+  // pipes, cables, holes, plates, boxes
+  V.pipes.forEach(p=>{if(!on(LAYER(p.k)))return;const c=hex(COL[p.k]),wd=Math.max(3,p.od*k),isS=sel&&sel.id===p.rec.id;
+    if(p.thru){g+=`<g class="hit" data-r="${p.rec.id}"><circle cx="${X(p.x1)}" cy="${Y(p.y1)}" r="${Math.max(3,p.od*k/2)}" fill="${c}" stroke="#15171A" stroke-width=".8"/></g>`;return;}
+    g+=`<g class="hit" data-r="${p.rec.id}">${isS?`<line x1="${X(p.x1)}" y1="${Y(p.y1)}" x2="${X(p.x2)}" y2="${Y(p.y2)}" stroke="#FFC400" stroke-width="${wd+7}" stroke-linecap="round"/>`:''}<line x1="${X(p.x1)}" y1="${Y(p.y1)}" x2="${X(p.x2)}" y2="${Y(p.y2)}" stroke="rgba(21,23,26,.35)" stroke-width="${wd+1.6}" stroke-linecap="round"/><line x1="${X(p.x1)}" y1="${Y(p.y1)}" x2="${X(p.x2)}" y2="${Y(p.y2)}" stroke="${c}" stroke-width="${wd}" stroke-linecap="round"/><line x1="${X(p.x1)}" y1="${Y(p.y1)}" x2="${X(p.x2)}" y2="${Y(p.y2)}" stroke="transparent" stroke-width="16"/></g>`;});
+  if(on('power'))V.cables.forEach(c=>{const isS=sel&&sel.id===c.rec.id;g+=`<g class="hit" data-r="${c.rec.id}">${isS?`<line x1="${X(c.x1)}" y1="${Y(c.y1)}" x2="${X(c.x2)}" y2="${Y(c.y2)}" stroke="#15171A" stroke-width="7" stroke-linecap="round"/>`:''}<line x1="${X(c.x1)}" y1="${Y(c.y1)}" x2="${X(c.x2)}" y2="${Y(c.y2)}" stroke="#8a6a00" stroke-width="4.2" stroke-linecap="round"/><line x1="${X(c.x1)}" y1="${Y(c.y1)}" x2="${X(c.x2)}" y2="${Y(c.y2)}" stroke="#F2C200" stroke-width="2.6" stroke-linecap="round"/><line x1="${X(c.x1)}" y1="${Y(c.y1)}" x2="${X(c.x2)}" y2="${Y(c.y2)}" stroke="transparent" stroke-width="14"/></g>`;});
+  if(on('frame'))V.holes.forEach(h=>{g+=`<circle cx="${X(h.x)}" cy="${Y(h.y)}" r="${Math.max(2.4,h.r*k)}" fill="none" stroke="#7A5A2E" stroke-width=".9"/>`;});
+  if(on('frame')||on('water')||on('drain'))V.nails.forEach(n=>{const isS=sel&&sel.id===n.rec.id;g+=`<rect class="hit" data-r="${n.rec.id}" x="${X(n.x-n.w/2)}" y="${Y(n.y+n.h/2)}" width="${Math.max(4,n.w*k)}" height="${Math.max(6,n.h*k)}" rx="1" fill="#A9B0B6" stroke="${isS?'#FFC400':'#4B535E'}" stroke-width="${isS?2.2:.8}"/>`;});
+  V.boxes.forEach(b=>{if(!on(LAYER(b.k)))return;const isS=sel&&sel.id===b.rec.id,x=X(b.x-b.w/2),y=Y(b.y+b.h/2),w=Math.max(7,b.w*k),h=Math.max(10,b.h*k),c=b.k==='panel'?'#3C4148':b.k==='valve'?'#D23A22':b.k==='tstat'?'#c27a3a':'#2b6fd6';
+    g+=`<g class="hit" data-r="${b.rec.id}">${isS?`<rect x="${x-4}" y="${y-4}" width="${w+8}" height="${h+8}" rx="4" fill="#FFC400"/>`:''}<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${b.back?'#fff':c}" stroke="${b.back?c:'#15171A'}" stroke-width="${b.back?1.4:.8}"${b.back?' stroke-dasharray="3 2"':''}/>`;
+    if(!b.back&&b.k==='outlet'&&w>9)g+=`<path d="M${x+w*.36} ${y+h*.3}v${h*.14}M${x+w*.64} ${y+h*.3}v${h*.14}M${x+w*.36} ${y+h*.62}v${h*.14}M${x+w*.64} ${y+h*.62}v${h*.14}" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/>`;
+    if(!b.back&&b.k==='switch'&&w>9)g+=`<rect x="${x+w*.38}" y="${y+h*.3}" width="${w*.24}" height="${h*.4}" rx="1" fill="#fff"/>`;
+    if(!b.back&&b.k==='panel')for(let i=1;i<6;i++)g+=`<path d="M${x+w*.2} ${y+h*i/6}h${w*.6}" stroke="#AEB4BB" stroke-width="1"/>`;
+    g+=`</g>`;});
+  if(!crop){
+    // dimensions: width along the bottom, height up the left side, stud spacing
+    const dy=Y(0)+22;g+=`<g stroke="#5E656D" stroke-width="1"><path d="M${X(0)} ${Y(0)+8}v20M${X(len)} ${Y(0)+8}v20M${X(0)} ${dy}H${X(len)}"/><path d="M${X(0)} ${dy}l7 -3.5v7zM${X(len)} ${dy}l-7 -3.5v7z" fill="#5E656D"/></g><rect x="${X(len/2)-34}" y="${dy-9}" width="68" height="18" rx="4" fill="#fff"/><text x="${X(len/2)}" y="${dy+4.5}" text-anchor="middle" fill="#15171A" style="font:700 12px Barlow,sans-serif">${ft(len)}</text>`;
+    const dx=L-22;g+=`<g stroke="#5E656D" stroke-width="1"><path d="M${dx-6} ${Y(0)}h12M${dx-6} ${Y(ht)}h12M${dx} ${Y(0)}V${Y(ht)}"/><path d="M${dx} ${Y(0)}l-3.5 -7h7zM${dx} ${Y(ht)}l-3.5 7h7z" fill="#5E656D"/></g><text transform="translate(${dx-5} ${Y(ht/2)}) rotate(-90)" text-anchor="middle" fill="#15171A" style="font:700 12px Barlow,sans-serif">${ft(ht)}</text>`;
+    g+=`<text x="${X(0)}" y="${T-16}" fill="#6A7078" style="font:700 10.5px Barlow,sans-serif;letter-spacing:.06em">LEFT CORNER</text><text x="${X(len)}" y="${T-16}" text-anchor="end" fill="#6A7078" style="font:700 10.5px Barlow,sans-serif;letter-spacing:.06em">CEILING</text>`;
+    // scale bar
+    const sb=.3048*k;g+=`<g transform="translate(${X(len)-sb-14} ${Y(0)+36})"><rect width="${sb/2}" height="4" fill="#15171A"/><rect x="${sb/2}" width="${sb/2}" height="4" fill="#fff" stroke="#15171A" stroke-width=".8"/><text x="${sb}" y="-3" text-anchor="end" fill="#6A7078" style="font:600 9.5px Barlow,sans-serif">1 ft</text></g>`;
+    // the picked item: how far from the floor and from the left corner
+    const it=sel&&(V.boxes.find(b=>b.rec.id===sel.id)||V.near.find(b=>b.rec.id===sel.id)||V.nails.find(b=>b.rec.id===sel.id));
+    if(it){const cx=X(it.x),cy=Y(it.y);g+=`<g stroke="#15171A" stroke-width="1.2" stroke-dasharray="4 3"><path d="M${cx} ${cy}V${Y(0)}M${X(0)} ${cy}H${cx}"/></g>`+tag(cx+6,(cy+Y(0))/2,ft(it.y)+' up')+tag(Math.max(X(0)+2,(X(0)+cx)/2-40),cy-16,ft(it.x)+' from corner');}
+    const pp=sel&&V.pipes.find(p=>p.rec.id===sel.id);
+    if(pp){const mx=X((pp.x1+pp.x2)/2),my=Y((pp.y1+pp.y2)/2);g+=tag(mx+8,my-12,inch(pp.depth)+' deep');}
+    if(o.cut){const c=o.cut,cx=X(c.x),cy=Y(c.y),col=c.res.v==='safe'?'#14874A':c.res.v==='careful'?'#E3A400':'#D23A22',r6=.1524*k;
+      c.res.list.forEach(h=>{});
+      g+=`<circle cx="${cx}" cy="${cy}" r="${r6}" fill="${col}" fill-opacity=".1" stroke="${col}" stroke-width="1.5" stroke-dasharray="5 4"/><circle cx="${cx}" cy="${cy}" r="7" fill="${col}" stroke="#fff" stroke-width="2"/><path d="M${cx-13} ${cy}h-8M${cx+13} ${cy}h8M${cx} ${cy-13}v-8M${cx} ${cy+13}v8" stroke="${col}" stroke-width="2"/>`;}
+  }
+  return g+'</svg>';
+  function tag(x,y,t){const w=t.length*6.1+12;return `<g><rect x="${x}" y="${y-9}" width="${w}" height="18" rx="5" fill="#15171A"/><text x="${x+w/2}" y="${y+4}" text-anchor="middle" fill="#fff" style="font:700 11.5px Barlow,sans-serif">${t}</text></g>`;}
+}
+function vWall(c){const sg=J.seg(c.sid),r=sg.room,V=JD.wallView(J,sg);c.V=V;
+  const dry=J.recs.find(x=>x.L==='dry'&&x.w===sg.w.i);
+  header(sg.name,`Wall ${sg.tag} · ${r.label} · ${ft(sg.len)} · ${sg.type}`);
+  const LG=[['power','Power','#2b6fd6'],['water','Water','#2a78d6'],['drain','Drains','#8f8a7c'],['heat','Heat','#c27a3a'],['frame','Framing','#d9b27c']];
+  const inWall=[...new Map([...V.boxes,...V.pipes,...V.cables,...V.nails,...V.near].map(x=>[x.rec.id,x.rec])).values()];
+  $('body').innerHTML=`<div class="wtabs" id="wt">${r.segs.map(s=>`<button type="button" data-seg="${s.id}" aria-pressed="${s.id===sg.id}"><b>${s.tag}</b>${esc(s.name.replace(/ [A-Z]$/,''))}</button>`).join('')}</div>
+   <div class="wallgrid"><div>
+    <div class="tool"><div class="sg" id="mSeg"><button type="button" data-m="see" aria-pressed="${mode==='see'}">${ic('eye')}See inside</button><button type="button" class="cut" data-m="cut" aria-pressed="${mode==='cut'}">${ic('cut')}Before you cut</button></div>
+      <div class="sg zm"><button type="button" id="zo" aria-label="Zoom out">${ic('minus')}</button><button type="button" id="zi" aria-label="Zoom in">${ic('plus')}</button></div></div>
+    <div class="chips" id="lyr" style="padding-top:0">${LG.map(l=>`<button type="button" data-l="${l[0]}" aria-pressed="${layers.has(l[0])}"><i style="background:${l[2]}"></i>${l[1]}</button>`).join('')}</div>
+    <div class="elev${mode==='cut'?' cutting':''}" id="elev"></div>
+    <div class="hint" id="eh">${mode==='cut'?ic('cut').replace('class="i"','class="i" style="width:15px;height:15px"')+'Tap where you plan to drill or cut.':'Tap anything for its card. Dashed boxes face the other room.'}</div>
+    <div id="cutOut"></div><div class="lgd"><span><i style="background:#F2C200"></i>Cable</span><span><i style="background:#2a78d6"></i>Cold</span><span><i style="background:#d93a2b"></i>Hot</span><span><i style="background:#8f8a7c"></i>Drain</span><span><i style="background:#c27a3a"></i>Heat</span><span><i style="background:#2b6fd6;height:9px;width:7px"></i>Box</span><span><i style="background:#A9B0B6;height:9px;width:5px"></i>Nail plate</span><span><i style="background:#EBD3A8;height:9px;width:4px"></i>Stud</span></div>
+   </div><div>
+    <div class="sh">In this wall <small>${inWall.length} on the record</small></div><div class="list">${groupRows(inWall.sort((a,b)=>a.L.localeCompare(b.L)||a.name.localeCompare(b.name)))||'<div class="row"><span class="tx"><small>Nothing in this wall.</small></span></div>'}</div>
+    ${V.studRec?`<div class="list">${recRow(V.studRec)}${dry?recRow(dry):''}</div>`:''}
+   </div></div>`;
+  drawElev();
+  $('wt').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=stacks[tab];k[k.length-1]={v:'wall',sid:b.dataset.seg};cutPt=null;closeSheet(true);render();};
+  $('mSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;cutPt=null;closeSheet(true);render();};
+  $('zi').onclick=()=>{zoom=Math.min(4,zoom*1.5);drawElev();};$('zo').onclick=()=>{zoom=Math.max(1,zoom/1.5);drawElev();};
+  $('lyr').onclick=e=>{const b=e.target.closest('button');if(!b)return;const l=b.dataset.l;layers.has(l)?layers.delete(l):layers.add(l);b.setAttribute('aria-pressed',layers.has(l));drawElev();};
+  wireRows($('body').querySelector('.wallgrid>div:last-child'));
+  if(c.sel){const rr=J.recs[c.sel];c.sel=null;setTimeout(()=>openRec(rr,true),60);}
+}
+function groupRows(list){const g=[];list.forEach(r=>{const l=g[g.length-1];if(l&&l.r.name===r.name&&(r.L==='plate'||r.L==='cable'))l.n++;else g.push({r,n:1});});
+  return g.map(o=>o.n>1?recRow(o.r).replace(`<b>${esc(o.r.name)}</b>`,`<b>${esc(o.r.name)} × ${o.n}</b>`):recRow(o.r)).join('');}
+function drawElev(){const c=cur();if(c.v!=='wall')return;const el=$('elev'),V=c.V;const W=el.clientWidth-2,Hm=Math.max(260,Math.min(560,app.clientHeight*(app.clientWidth>=760?.6:.5)));
+  el.innerHTML=elevSVG(V,{W,H:Hm,zoom,sel:sheetRec,layers,cut:cutPt,id:'e'});
+  const sv=el.querySelector('svg');
+  sv.onclick=e=>{const g=e.target.closest('.hit');
+    if(mode!=='cut'){if(g)openRec(J.recs[+g.dataset.r],true);return;}
+    const bb=sv.getBoundingClientRect(),vb=sv.viewBox.baseVal,px=(e.clientX-bb.left)/bb.width*vb.width,py=(e.clientY-bb.top)/bb.height*vb.height;
+    const k=Math.min((W-62)/V.len,(Hm-82)/V.ht)*zoom,x=(px-46)/k,y=V.ht-(py-38)/k;if(x<0||x>V.len||y<0||y>V.ht)return;
+    cutPt={x,y,res:JD.cutCheck(V,x,y)};closeSheet(true);drawElev();showCut();};
+}
+function showCut(){const c=cur(),p=cutPt,R=p.res,o=$('cutOut');if(!o)return;
+  const ico=R.v==='safe'?'check':R.v==='careful'?'alert':'stop';
+  const depthNote=h=>h.back?'other side of the wall':h.depth>0?inch(h.depth)+' behind the drywall':'at the surface';
+  o.innerHTML=`<div class="cd cutcard"><div class="verdict ${R.v}">${ic(ico)}<div><b>${R.say}</b><small>${ft(p.x)} from the left corner, ${ft(p.y)} up</small></div></div>
+    <ul class="near">${R.list.map(h=>`<li><i style="background:${h.k==='cable'?'#F2C200':h.k==='box'?'#2b6fd6':hex(COL[h.k]||0x888888)}"></i><span>${esc(h.t)}${h.od?', '+inch(h.od)+' across':''}<small>${depthNote(h)} · ${who(h.rec)}, ${dlabel(h.rec.day)}</small></span><b>${h.d<.006?'right here':inch(h.d)+' away'}</b></li>`).join('')||'<li><i style="background:#14874A"></i><span>Nothing on the record within 6 in.</span></li>'}
+    ${R.stud?'<li><i style="background:#EBD3A8"></i><span>On a stud<small>Good for a screw. Move off it for a hole saw.</small></span><b>stud</b></li>':''}</ul>
+    <div class="src">Checks everything on the record within 6 in. Tap again to check another spot.</div></div>`;
+  const B=$('body'),ob=o.getBoundingClientRect(),bb=B.getBoundingClientRect();if(ob.bottom>bb.bottom)B.scrollTop+=Math.min(ob.bottom-bb.bottom+8,ob.top-bb.top-120);}
+
+/* ---------- item card ---------- */
+function openRec(r,fromWall){sheetRec=r;const c=cur();if(c.v==='wall'&&fromWall!==false){cutPt=null;drawElev();if($('cutOut'))$('cutOut').innerHTML='';}
+  const sg=segFor(r),V=sg?JD.wallView(J,sg):null,rows=[],src=r.L==='item'||r.L==='run'?'From the house\'s engineering model'+(r.L==='item'?' · model ID '+r.it.gid:''):'Sample, placed by common trade rules';
+  const kv=(k,v,s)=>rows.push(`<div><dt>${k}</dt><dd>${v}${s?`<small>${s}</small>`:''}</dd></div>`);
+  const ins=J.inspect,rough=r.day<=6;
+  if(r.L==='item'){const it=r.it;kv('What',esc(it.n),esc(it.model));kv('Size',`${inch(it.s[sg?sg.ax:0])} × ${inch(it.s[1])}`);
+    kv('Where',esc(r.where),sg?`Wall ${sg.tag}, ${esc(sg.name.replace(/ [A-Z]$/,'').toLowerCase())}`:'Not in a wall');
+    if(sg&&it.w>=0){const b=V.boxes.find(b=>b.rec.id===r.id);if(b){kv('Height',ft(b.y)+' to centre','from the finished floor');kv('From the corner',ft(b.x),'from the left corner, facing the wall');kv('Depth',b.back?'Faces the other room':'Flush with the drywall');}}
+    else{const R=J.room(r.room);if(R&&!/light|smoke/.test(it.k))kv('Height',upTxt(it.c[1]-it.s[1]/2-R.floor),'bottom, from the floor');else if(R)kv('Height','On the ceiling',ft(R.ceil-R.floor)+' up');}
+    if(r.circ)kv('Circuit',`Panel ${r.circ.unit}, circuit ${r.circ.no}`,`${r.circ.amp} A · ${esc(r.circ.name.toLowerCase())} · sample`);
+    const trim=J.recs.find(x=>x.L==='trim'&&x.of===r.id);
+    kv(trim?'Box set by':'Set by',who(r),`${devIc(r.dev)} · ${when(r.day,r.m)}`);if(trim)kv('Device set by',who(trim),`${devIc(trim.dev)} · ${when(trim.day,trim.m)}`);}
+  else if(r.L==='run'){kv('What',SYS[r.k],`${r.ps.length} pieces · ${r.fits} fittings`);kv('Size',inch(r.od)+' across','outside, as modelled');kv('Length',ft(r.len));kv('Where',esc(r.where),sg?`Wall ${sg.tag}, ${esc(sg.name.replace(/ [A-Z]$/,'').toLowerCase())}`:r.below?'Below the first floor':'In the floor or ceiling');
+    if(V){const ps=V.pipes.filter(p=>p.rec.id===r.id);if(ps.length)kv('Depth',inch(Math.min(...ps.map(p=>p.depth)))+' behind the drywall','at its closest');}
+    kv('Installed by',who(r),`${devIc(r.dev)} · ${when(r.day,r.m)}`);}
+  else if(r.L==='cable'){kv('What',r.name,r.circ&&r.circ.amp===20?'12/2 copper, 20 A':'14/2 copper, 15 A');kv('Length',ft(r.len));kv('Where',esc(r.where),sg?esc(sg.name):'');if(r.circ)kv('Circuit',`Panel ${r.circ.unit}, circuit ${r.circ.no}`,esc(r.circ.name.toLowerCase()));if(V)kv('Depth','Centred in the stud',inch(sg.th/2)+' behind the drywall');kv('Pulled by',who(r),`${devIc(r.dev)} · ${when(r.day,r.m)}`);}
+  else if(r.L==='plate'){kv('What','Steel nail plate','1 1/2 × 3 in');kv('Why','A pipe sits within 1 1/4 in of the stud face');kv('Where',esc(r.where),sg?esc(sg.name):'');kv('Added by',who(r),`${devIc(r.dev)} · ${when(r.day,r.m)}`);}
+  else{kv('What',esc(r.name));kv('Where',esc(r.where));kv('Saved by',who(r),`${devIc(r.dev)} · ${when(r.day,r.m)}`);}
+  if(['item','run','cable','plate'].includes(r.L))kv('Inspection',rough?'<span class="pill g">Rough in passed</span>':'<span class="pill y">Final scheduled</span>',rough?'Tue Nov 10 · sample':'Wed Nov 18 · sample');
+  const fl=J.flags.find(f=>f.rec.id===r.id);
+  let pic='';if(V&&(r.L!=='item'||r.it.w>=0)){const it=V.boxes.find(b=>b.rec.id===r.id)||V.nails.find(b=>b.rec.id===r.id)||V.near.find(b=>b.rec.id===r.id);let cx,cy;
+    if(it){cx=it.x;cy=it.y;}else{const p=V.pipes.find(p=>p.rec.id===r.id)||V.cables.find(p=>p.rec.id===r.id);if(p){cx=(p.x1+p.x2)/2;cy=(p.y1+p.y2)/2;}}
+    if(cx!=null){const w=Math.min(V.len,1.6),h=w*.56;let x0=Math.max(0,Math.min(V.len-w,cx-w/2)),y0=Math.max(0,Math.min(V.ht-h,cy-h/2));pic=`<div class="render">${elevSVG(V,{W:340,crop:[x0,x0+w,y0,y0+h],sel:r,id:'p'+r.id}).replace(/width="\d+" height="\d+"/,'')}<span>Render from the record, not a photo</span></div>`;}}
+  else if(r.room){const R=J.room(r.room);pic=`<div class="render">${roomPlan(R,null,r,150)}<span>Plan from the record</span></div>`;}
+  const canWall=sg&&!(c.v==='wall'&&c.sid===sg.id);
+  openSheet(`<h3>${esc(r.name)}</h3><div class="sub">${esc(r.where)}</div>
+    ${fl?`<div class="answer" style="margin:6px 0;background:${fl.open?'#FDE6E1':'#EAF7EF'};border-color:${fl.open?'#F3B5A8':'#B6E2C6'}"><b class="h" style="font-size:16px">${fl.open?'Open flag':'Fixed'}: ${esc(fl.t)}</b><p>${esc(fl.d)} ${CREW[fl.by].nm}, ${when(fl.day,fl.m)}.</p></div>`:''}
+    ${pic}<dl class="kvs">${rows.join('')}</dl><div class="src">${src}</div>
+    <div class="btns">${canWall?`<button type="button" class="y" id="toWall">${ic('walls')}Open the wall</button>`:''}${!sg&&r.room?`<button type="button" class="y" id="toRoom">${ic('map')}Open the room</button>`:''}${c.v==='wall'&&sg&&c.sid===sg.id?`<button type="button" id="toCut">${ic('cut')}Check before you cut here</button>`:''}</div>`);
+  if($('toWall'))$('toWall').onclick=()=>{mode='see';stacks.walls=[{v:'rooms'},{v:'room',rid:sg.room.id},{v:'wall',sid:sg.id,sel:r.id}];tab='walls';closeSheet(true);render(true);};
+  if($('toRoom'))$('toRoom').onclick=()=>{stacks.walls=[{v:'rooms'},{v:'room',rid:r.room}];tab='walls';closeSheet(true);render(true);};
+  if($('toCut'))$('toCut').onclick=()=>{mode='cut';closeSheet(true);const it=c.V.boxes.find(b=>b.rec.id===r.id)||c.V.nails.find(b=>b.rec.id===r.id);const x=it?it.x+.13:c.V.len/2,y=it?it.y:1.2;cutPt={x,y,res:JD.cutCheck(c.V,x,y)};render();drawElev();showCut();};
+}
+function openSheet(html,light){$('sheetIn').innerHTML=html;$('sheet').classList.toggle('half',!!light);$('sheetIn').scrollTop=0;$('sheet').classList.add('on');$('scrim').classList.toggle('on',!light&&cur().v!=='wall');}
+function closeSheet(quiet){if(!$('sheet'))return;$('sheet').classList.remove('on');$('scrim').classList.remove('on');const had=sheetRec;sheetRec=null;if(!quiet&&cur().v==='wall'&&(had||cutPt)){cutPt=null;drawElev();}}
+
+/* ---------- crew ---------- */
+function vCrew(){header('Crew','13 people · 8 days · tap anyone for their day');
+  const ids=Object.keys(CREW);
+  $('body').innerHTML=`<div class="cols">${[0,1].map(h=>`<div class="list">${ids.filter((_,i)=>(i<7)===(h===0)).map(id=>{const c=CREW[id],rs=J.recs.filter(r=>r.by===id),days=[...new Set(rs.map(r=>r.day))];
+    return `<button type="button" class="row" data-w="${id}">${av(id,1)}<span class="tx"><b>${c.nm}</b><small>${c.n} · ${days.length} day${days.length>1?'s':''} on site</small><small>${devIc(c.d)}</small></span><span class="rt"><b style="font:800 22px var(--display);color:var(--a-ink)">${rs.length}</b><br>saved</span>${ic('chev').replace('class="i"','class="i chev"')}</button>`;}).join('')}</div>`).join('')}</div>`;
+  $('body').querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>go('worker',{id:b.dataset.w}));}
+function vWorker(c){const W=CREW[c.id],rs=J.recs.filter(r=>r.by===c.id),days=[...new Set(rs.map(r=>r.day))].sort((a,b)=>a-b);if(!c.day||!days.includes(c.day))c.day=days[days.length-1];
+  const today=rs.filter(r=>r.day===c.day).sort((a,b)=>a.m-b.m),feed=J.feed.filter(f=>f.by===c.id&&f.day===c.day);
+  header(W.nm,`${W.n} · ${W.d}`);
+  const kinds={};today.forEach(r=>{kinds[r.name]=(kinds[r.name]||0)+1;});
+  $('body').innerHTML=`<div class="who">${av(c.id,1)}<div><b>${W.nm}'s day</b><small>${dlabel(c.day)} · ${DAYS[c.day-1].n} day · ${today.length} saved · ${hm(today[0].m)} to ${hm(today[today.length-1].m)}</small></div></div>
+   <div class="dayc" id="dc">${days.map(d=>`<button type="button" data-d="${d}" aria-pressed="${d===c.day}">${dlabel(d).split(' ').slice(1).join(' ')}<small>${DAYS[d-1].n}</small></button>`).join('')}</div>
+   <div class="cols"><div><div class="cd"><h3>What ${W.nm} saved</h3>${Object.entries(kinds).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<div class="trade" style="grid-template-columns:1fr auto"><b>${esc(k)}</b><span class="pc" style="color:var(--a-ink)">${n}</span></div>`).join('')}</div>
+     <div class="cd"><h3>Proof of the work</h3><p style="margin:0;font-size:14px;color:var(--ink2)">Every save has the time, the place and the device. If there is a callback, this is ${W.nm}'s record, not a camera on ${W.nm}.</p></div></div>
+   <div><div class="sh">Timeline</div><div class="list feed">${feed.map(feedRow).join('')}</div></div></div>`;
+  $('dc').onclick=e=>{const b=e.target.closest('button');if(!b)return;c.day=+b.dataset.d;render();};wireRows();}
+
+/* ---------- owner ---------- */
+function vOwner(){header('Owner record','Duplex, units A and B · handed over with the keys');
+  const pan=J.recs.filter(r=>r.k==='panel'),val=J.recs.filter(r=>r.k==='valve'),boil=J.recs.filter(r=>/boiler|pump/.test(r.k));
+  const loc=r=>{const sg=segFor(r);const R=J.room(r.room);return sg?`${sg.name} · ${upTxt(r.it.c[1]-sg.floor)} to centre`:R?`floor ${R.lvl} · ${upTxt(r.it.c[1]-r.it.s[1]/2-R.floor)}`:'';};
+  const sys=[['pipe','Water',`${N.water} ft of supply pipe · ${N.valve} shutoffs`,'#2a78d6'],['drain','Drains',`${N.drain} ft of drain and roof drain`,'#8f8a7c'],['heat','Heat',`${N.boil} boilers · ${N.rad} radiators · ${N.heat} ft of pipe`,'#c27a3a'],['panel','Power',`${N.panel} panels, 400 A · ${J.circuits.length} circuits · ${N.out} outlets`,'#2b6fd6'],['smoke','Smoke alarms',`${N.smoke}, wired together`,'#D23A22']];
+  $('body').innerHTML=`<div class="cols"><div>
+    <div class="hero" style="grid-template-columns:1fr"><div><small>Building record</small><b style="font-size:32px">Duplex · 2 units</b><p>Every pipe, wire and box in every wall, saved as it went in. It stays with the building.</p></div>
+      <div class="meta"><span>${ic('cal')}Recorded Nov 2 to Nov 11, 2026</span><span>${ic('dry')}${N.walls} walls</span><span>${ic('shield')}${N.saved.toLocaleString()} items</span></div></div>
+    <div class="cd"><h3>Systems</h3>${sys.map(s=>`<div class="row"><span class="ic" style="background:${s[3]}1f;color:${s[3]}">${ic(s[0])}</span><span class="tx"><b>${s[1]}</b><small>${s[2]}</small></span></div>`).join('')}</div>
+    <div class="cd"><h3>Inspections and warranty <small>sample dates</small></h3>${J.inspect.map(i=>`<div class="row"><span class="ic" style="background:${i.ok?'#EAF7EF':'#FFF4CC'};color:${i.ok?'#0E6A38':'#6B5200'}">${ic(i.ok?'shield':'cal')}</span><span class="tx"><b>${i.n}</b><small>${i.ok?'Passed '+dlabel(i.day):'Scheduled '+i.date}</small></span>${i.ok?'<span class="pill g">Passed</span>':'<span class="pill y">Next</span>'}</div>`).join('')}
+      ${[['Builder warranty','to Nov 2027'],['Boilers, parts','to Nov 2036'],['Panels and breakers','to Nov 2036']].map(w=>`<div class="row"><span class="ic" style="background:#F0EEE8">${ic('cal')}</span><span class="tx"><b>${w[0]}</b><small>${w[1]}</small></span></div>`).join('')}</div>
+   </div><div>
+    <div class="cd"><h3>Shutoffs and panels <small>where to go first</small></h3>
+      ${[...pan,...val,...boil].map(r=>`<button type="button" class="row" data-r="${r.id}">${icBox(r)}<span class="tx"><b>${esc(r.name)}</b><small>${esc(r.where)}</small><small>${esc(loc(r))}</small></span>${ic('chev').replace('class="i"','class="i chev"')}</button>`).join('')}</div>
+    ${['A','B'].map(u=>`<div class="cd"><h3>Panel ${u} directory <small>sample circuits</small></h3>${J.circuits.filter(c=>c.unit===u).map(c=>`<div class="row" style="padding:7px 2px"><span class="pill" style="min-width:30px;justify-content:center">${c.no}</span><span class="tx"><b style="font-weight:600">${esc(c.name)}</b></span><span class="rt">${c.amp} A</span></div>`).join('')}</div>`).join('')}
+   </div></div>`;wireRows();}
+
+/* ---------- device switch and start ---------- */
+let devMode='phone';
+function fitDevice(){const bare=innerWidth<700;dev.className='device '+(bare?'bare':devMode);$('devSeg').style.display=bare?'none':'';
+  document.querySelector('.stagebox').classList.toggle('tab',devMode==='tablet');const hw=dev.querySelector('.hw');hw.style.width='';hw.style.transform='';dev.style.height='';dev.style.width='';
+  if(!bare){const avail=Math.max(560,innerHeight-84);
+    if(devMode==='tablet'){const W=Math.min(1180,document.querySelector('main.wrap').clientWidth-8);hw.style.width=W+'px';hw.style.height=Math.min(800,Math.max(600,avail))+'px';}
+    else{hw.style.height='';const f=Math.min(1,avail/868);if(f<1){hw.style.transform=`scale(${f})`;hw.style.transformOrigin='top left';dev.style.width=414*f+'px';dev.style.height=868*f+'px';}}}
+  else hw.style.height='';
+  if(J&&cur().v==='wall')drawElev();}
+$('try').onclick=e=>{const b=e.target.closest('button');if(!b||!J)return;const [k,v]=b.dataset.t.split(':');$('try').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  if(k==='find')JMAPP.find(v);else if(k==='owner')JMAPP.tab('owner');else if(k==='crew'){JMAPP.tab('crew');JMAPP.go('worker',{id:v});}
+  else{const sg=J.seg(v);mode=k==='cut'?'cut':'see';cutPt=null;stacks.walls=[{v:'rooms'},{v:'room',rid:sg.room.id},{v:'wall',sid:sg.id}];tab='walls';closeSheet(true);render(true);if(k==='cut')setTimeout(()=>JMAPP.cut(1.0,1.2),50);}};
+$('devSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;devMode=b.dataset.d;$('devSeg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));fitDevice();};
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(fitDevice,80);});
+fitDevice();
+JD.load().then(j=>{J=j;numbers();shell();
+  const h=new URLSearchParams(location.hash.slice(1));
+  if(h.has('wall')){const wi=+h.get('wall'),rid=h.get('room');const sg=J.segs.filter(s=>s.w.i===wi).sort((a,b)=>(b.room.id===rid)-(a.room.id===rid)||JD.wallView(J,b).boxes.length-JD.wallView(J,a).boxes.length)[0];
+    if(sg){tab='walls';mode=h.get('cut')?'cut':'see';stacks.walls=[{v:'rooms'},{v:'room',rid:sg.room.id},{v:'wall',sid:sg.id}];pickUnit=sg.room.unit;pickLvl=sg.room.lvl;}}
+  else if(h.has('tab')&&stacks[h.get('tab')])tab=h.get('tab');
+  if(h.has('q')){q=h.get('q');tab='find';}
+  render(true);
+  window.JMAPP={J,tab:t=>setTab(t),go:(v,o)=>go(v,o),rec:i=>openRec(J.recs[i]),cut:(x,y)=>{const c=cur();cutPt={x,y,res:JD.cutCheck(c.V,x,y)};drawElev();showCut();},close:()=>closeSheet(),device:d=>{devMode=d;fitDevice();},find:s=>{q=s;setTab('find');}};
+}).catch(e=>{app.innerHTML='<div class="load">Could not load the job.</div>';console.error(e);});
 })();
 </script>
-<script src="nav.js"></script>
 </body>
 </html>

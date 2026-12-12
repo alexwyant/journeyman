@@ -61,12 +61,6 @@
 .how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:18px}
 @media(max-width:860px){.how{grid-template-columns:1fr}}.how p{font-size:15px;color:var(--ink2)}
 .credit{font-size:13px;color:var(--quiet);margin-bottom:40px;line-height:1.5}.credit a{color:inherit}
-.scan{position:fixed;inset:0;z-index:50;background:#111;display:none;flex-direction:column}
-.scan.on{display:flex}.scan video,.scan .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.scan .bg{background:#e9e6df}
-.scan canvas{position:absolute;inset:0;width:100%;height:100%}
-.scan .top{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;background:rgba(21,23,26,.8);color:#fff;font-size:14px}
-.scan .top button{font:700 15px var(--body);padding:9px 14px;border-radius:8px;border:0;background:var(--hat);cursor:pointer;flex:none}
 </style>
 </head>
 <body>
@@ -108,7 +102,6 @@
 </section>
 <p class="credit">The house and its systems are the "Duplex Apartment" models: BSI (2020) "Duplex Apartment Test Files", buildingSMART International, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, from <a href="https://github.com/buildingsmart-community/Community-Sample-Test-Files">its public repository</a> (architecture and MEP files). We converted them for the web, showed the outside walls with lap siding instead of the model's brick, and drew pipe runs as centre lines at their modelled size. Walls, rooms, outlets, switches, lights, panels, fixtures, valves, radiators, pipes and conduit are from those models. Studs, cable runs, bored holes and nail plates are sample data we placed by common trade rules. Crews, their names and walking routes, times, photos and the problem flags are simulated. People and vans are simple shapes drawn in code.</p>
 </main>
-<div class="scan" id="scan" role="dialog" aria-label="Scan a wall"><div class="bg"></div><video id="scanV" playsinline muted></video><canvas id="scanC"></canvas><div class="top"><span id="scanMsg"></span><button type="button" id="scanX">Done</button></div></div>
 <footer id="foot"></footer>
 <script src="nav.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -536,11 +529,10 @@ function select(w){
     <ul>${rows.join('')||'<li><i style="background:#ccc"></i><span>Nothing on the record in this wall yet.</span></li>'}</ul>
     ${dry&&closed?`<p class="t" style="margin:8px 0 0">Closed by ${who_(dry.by)} at ${when(dry.t)}. Everything above was saved while it was open.</p>`:''}
     ${w.kind==='stud'&&rows.length>1?`<figure><img id="snap" alt="This wall before drywall"><figcaption>Before drywall, rendered from the record</figcaption></figure>`:''}
-    <div class="acts">${w.kind==='stud'?`<button type="button" class="y" id="aCut">Check before you cut</button>`:''}<button type="button" id="aScan">Scan this wall</button></div>`;
+    <div class="acts">${w.kind==='stud'?`<button type="button" class="y" id="aCut">Check before you cut</button>`:''}<a class="btn o" style="min-height:0;padding:9px 12px;font-size:14px;border-radius:8px" id="aScan" href="${appLink(w)}">Open this wall in the app</a></div>`;
   $('card').classList.add('on');apply();flyTo(w);showCard();
   if($('snap'))setTimeout(()=>{if(sel===w&&$('snap'))$('snap').src=snap(w);},30);
   if($('aCut'))$('aCut').onclick=()=>{setMode('cut',true);cutHelp(w);};
-  $('aScan').onclick=()=>openScan(w);
 }
 function showCard(){if(innerWidth<=980){const r=$('card').getBoundingClientRect();if(r.top>innerHeight-80)scrollBy({top:r.top-innerHeight+Math.min(r.height,300),behavior:'smooth'});}}
 function cutHelp(w){if(now<T(7,DAY1))jump(T(8,DAY1));sel=w;apply();$('cardIn').innerHTML=`<h3>Before you cut</h3><div class="verdict">Tap the wall</div><p class="t">Tap where you plan to drill or cut. It checks the record for anything within 6 in.</p>`;$('card').classList.add('on');}
@@ -585,23 +577,8 @@ function snap(w){if(snaps[w.i])return snaps[w.i];
   blk.forEach(m=>m.visible=true);hide.forEach(([g,v])=>g.visible=v);now=keep.now;sel=keep.sel;mode=keep.mode;level=keep.level;filt=keep.filt;apply();
   return snaps[w.i]=cv.toDataURL('image/jpeg',.85);}
 
-/* ---------- scan a wall: the record drawn over the camera, or over plain drywall if there is no camera ---------- */
-let stream=null;
-function openScan(w){const sc=$('scan'),v=$('scanV');sc.classList.add('on');$('scanMsg').textContent='Starting the camera…';
-  const draw=()=>elevation(w,$('scanC'));draw();addEventListener('resize',draw);sc._off=()=>removeEventListener('resize',draw);
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$('scanMsg').textContent='No camera here. This is the record for this wall.';return;}
-  navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false}).then(s=>{stream=s;v.srcObject=s;v.play();$('scanMsg').textContent='Point at the wall. Demo only: the overlay is not lined up to your wall.';})
-   .catch(()=>{$('scanMsg').textContent='No camera access. This is the record for this wall.';});}
-$('scanX').onclick=()=>{$('scan').classList.remove('on');if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}if($('scan')._off)$('scan')._off();};
-function elevation(w,cv){const W=cv.clientWidth,Hh=cv.clientHeight,dpr=Math.min(devicePixelRatio,2);cv.width=W*dpr;cv.height=Hh*dpr;const x=cv.getContext('2d');x.scale(dpr,dpr);
-  const L=w.len,Ht=w.max[1]-w.min[1],s=Math.min((W-40)/L,(Hh-120)/Ht),ox=(W-L*s)/2,oy=70+(Hh-110-Ht*s)/2,X=t=>ox+(t-w.min[w.ax])*s,Y=y=>oy+(w.max[1]-y)*s;
-  x.strokeStyle='rgba(255,255,255,.9)';x.lineWidth=2;x.setLineDash([8,6]);x.strokeRect(ox,oy,L*s,Ht*s);x.setLineDash([]);
-  H.studs.filter(st=>st[6]===w.i&&st[4]>.5).forEach(st=>{x.fillStyle='rgba(217,178,124,.55)';x.fillRect(X(st[w.ax])-.019*s,Y(st[1]+st[4]/2),.038*s,st[4]*s);});
-  const line=(a,b,c,wd)=>{x.strokeStyle=c;x.lineWidth=wd;x.lineCap='round';x.beginPath();x.moveTo(X(a[w.ax]),Y(a[1]));x.lineTo(X(b[w.ax]),Y(b[1]));x.stroke();};
-  R.filter(r=>r.w===w.i).forEach(r=>{if(SYS[r.L]){const p=E.pipes[r.i];line(p.a,p.b,hex(COL[r.L]),Math.max(4,p.od*s));}
-    else if(r.L==='cable'){const c=E.cables[r.i];for(let k=0;k<c.pts.length-1;k++)if(inWall(w,c.pts[k])&&inWall(w,c.pts[k+1]))line(c.pts[k],c.pts[k+1],'#f2c200',4);}
-    else if(r.L==='item'){const it=E.items[r.i];x.fillStyle='#2b6fd6';x.fillRect(X(it.c[w.ax])-it.s[w.ax]/2*s,Y(it.c[1]+it.s[1]/2),Math.max(8,it.s[w.ax]*s),it.s[1]*s);}});
-  x.fillStyle='rgba(21,23,26,.8)';x.fillRect(ox,oy+Ht*s+6,Math.min(L*s,300),26);x.fillStyle='#fff';x.font='600 14px Barlow,sans-serif';x.fillText(`${TYPE[w.type]||'Wall'}, ${ft(L)}`,ox+8,oy+Ht*s+24);}
+/* ---------- open the same wall in the app ---------- */
+function appLink(w){const oa=2-w.ax,sg=wallSide(w),p=[(w.min[0]+w.max[0])/2,0,(w.min[2]+w.max[2])/2];p[oa]+=sg*.8;const r=H.rooms.find(r=>r.lvl===w.lvl&&p[0]>r.min[0]&&p[0]<r.max[0]&&p[2]>r.min[2]&&p[2]<r.max[2]);return 'app.html#wall='+w.i+(r?'&room='+r.id:'');}
 
 /* ---------- owner view ---------- */
 function ownerPanel(){
