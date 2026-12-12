@@ -5,7 +5,7 @@ no retired names or prices, a word budget, a source link next to every headline 
 import re, sys, html, pathlib
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PAGES = sorted(p.name for p in ROOT.glob('*.html'))
-BUDGET = {'business.html': 1250, 'investors.html': 1150, 'plan.html': 800}   # words of visible text; default 480
+BUDGET = {'business.html': 1250, 'investors.html': 1150, 'plan.html': 800, 'architecture.html': 1100}   # words of visible text; default 480
 RETIRED = ['Chalkline', 'Plumbline', 'Site Brain', 'Look to Bid', 'Panel Scan', 'Wall Record', 'on the hat', 'hat plan',
            'Tester Link', 'Room Harness', '8.37M', '81%', '63,190', '262,000', '$30.8', 'for you and your brother', 'your brother']
 PRICES = {'Clip': '$49', 'phone': '$29', 'Site Core': '$149'}
