@@ -28,6 +28,27 @@ Updated 2026-12-12. Whoever works on this (a person or their AI helper) updates 
 **Live house demo, Dec 12 (PR "Live house demo, real MEP, worker first copy"):** `site.html` now uses the Duplex's real engineering model (`Duplex_MEP_20110907.ifc`, via `tools/build-mep.mjs` into `data/mep.*`): 47 outlets, 14 switches, lights, panels, fixtures, valves, radiators, boilers and 427 real pipe and conduit runs with 337 fittings, in their modelled places and sizes. Still sample data by rule: studs, cable runs, bored holes, and nail plates (placed where a real pipe sits within 1 1/4 in of a stud face). The job plays over 8 days (frame, drains, water, heat, boxes, wire, drywall, trim); each item is saved by a named crew member with phone or Clip and time. Tap a wall: it opens up, the card says what is inside, who, when and how deep, with a render of the wall before drywall. Before you cut, Owner view with systems and shutoff pins, and Scan this wall (camera overlay, not tracked, falls back with no camera). Research notes in `docs/research-live-demo.md`.
 **Worker first copy, Dec 12:** Home, Products and Investors now lead with what the worker gets (find what's in the wall, layout without a tape, answers hands free, proof of his own work on callbacks), and say plainly it is a tool for him, not a camera on him. A worker buying the $29 app himself is listed as an untested idea. Prices unchanged.
 **Next for the demo:** real CC rough in photos pinned to walls (Commons was blocked from the build machine; drop 3 to 5 with their links), real cable runs if an open model with NM cable turns up, a tracked AR version of Scan this wall on a phone.
+**Business plan branch, Dec 12 (PR "Business plan, architecture and Site Core switch"):**
+- New `architecture.html`: data flow (phone, Clip, Crown > Site Core > cloud > people), Site Core offline first, Google Cloud as the one provider (Spanner Graph for the Genome, Cloud Storage with archive, L4 GPUs), Genome record model, security, privacy (faces blurred, no scoring, worker owns his log), compliance path, and real costs. Prices were opened at Google, Verizon and Notebookcheck (Jetson) on Dec 12 and live in `JM.PRICES` in `model.js`; usage per worker is an estimate in `JM.USE`.
+- `model.js`: cloud costs now come from those prices: $2.55 per Clip worker and $1.80 per phone worker a month (small scale, used every year to stay safe; large scale is $1.75 and $1.14), plus database and platform ($7K a year in year 1, $230K in year 5) and a $45 a month cell line per site. This drops year 5 gross margin to 68% and raises peak cash (box on loan) from $4.3M to $6.8M. The cell line is the biggest new cost; sites with their own internet would save it.
+- `business.html`: Site Core switch (loan, sell, loan plus setup fee) with sale price and setup fee as guess inputs, plus a per site unit economics card. Defaults ($1,950 sale, $750 fee): peak cash $6.8M loan, $1.0M sell, $4.0M fee. On loan, cash is still falling at the end of 2031.
+- `plan.html` rewritten: problem worker first, five phases with go or stop gates, go to market (Hudson Valley electricians, unions and trade schools, supply houses), hiring order, funding (bootstrap, $1.5M seed, about $8M Series A, estimate), risks, and the $30M plus outcome with PlanGrid, Levelset and Samsara as comparables.
+- For whoever edits `investors.html`: BLS now shows 821,000 electricians (2025), not 818,700 (2024). Its model numbers update on their own from `model.js`.
+- **Decide:** how Site Core is paid for. Selling it cuts peak cash the most.
+
+**Name ideas (Dec 12, not public).** Quick web checks only, no trademark search yet.
+1. Witnessmark: the mark a tradesman leaves so the next person knows where things go. No construction tech hit.
+2. Lath: the strips behind old plaster; what is behind the wall. No hit.
+3. Wallsight: says what it does, see into the wall. No hit.
+4. Marrow: what is inside the bones of a building. No hit.
+5. Keelson: the inner backbone of a ship. No hit, a bit obscure.
+6. Studbook: a breeding record for horses, fits the Genome idea. No hit.
+7. Truewall: plain and honest. Close to TRUFAST Walls, a wall panel maker.
+8. Inwall: short. A stud finder app called insideWall exists.
+9. Lintel: the beam over an opening. Lintelic, a construction app, is close.
+10. Kerf: the width of a saw cut. A woodworking cut list app uses it.
+Ruled out after checks: Joist (contractor invoicing app), Datum (DATUM+ Field OS), Housebook (construction documentation app), Keel (pre development platform), Truss (YC company), Sightline (sounds like Siteline, construction billing), Trueline, Roughin (blueprint app).
+**Top 3:** Witnessmark, Lath, Wallsight.
 
 ## Decisions so far
 - The big bet is **Building Genome**: a permanent record of everything inside a building's walls, added by every trade while they work, that goes with the building when it's sold.
