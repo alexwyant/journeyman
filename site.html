@@ -53,7 +53,7 @@
 .feed>div{display:grid;grid-template-columns:52px 1fr;gap:8px;padding:7px 0;border-top:1px solid var(--line)}.feed>div:first-child{border-top:none}
 .feed span{color:var(--quiet);font-size:12.5px}.feed b{font-weight:700}.feed .bad b{color:#B0301C}.feed .new{animation:fl 1.2s}@keyframes fl{from{background:#FFF1B3}}
 .feed small{display:block;color:var(--quiet);font-size:12px}
-.crew{display:flex;flex-direction:column;gap:6px;font-size:14px}.crew div{display:flex;align-items:center;gap:8px}.crew i{width:12px;height:12px;border-radius:50%;flex:none}.crew span{color:var(--quiet);margin-left:auto;font-size:13px;text-align:right}
+.crew{display:flex;flex-direction:column;gap:2px;font-size:14px}.crew button{display:flex;align-items:center;gap:8px;font:inherit;color:inherit;background:none;border:0;border-radius:8px;padding:6px 6px;margin:0 -6px;text-align:left;cursor:pointer}.crew button:hover,.crew button.sel{background:var(--card2)}.crew b{font-weight:700}.crew i{width:12px;height:12px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}.crew span{color:var(--quiet);margin-left:auto;font-size:13px;text-align:right}
 .crew .off{opacity:.38}
 .chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{font:700 13px var(--body);padding:7px 11px;border-radius:999px;border:1px solid var(--line);background:var(--card2);cursor:pointer;display:flex;gap:6px;align-items:center}
 .chips button i{width:10px;height:10px;border-radius:50%}.chips button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:#fff}
@@ -89,7 +89,7 @@
 <div class="stage">
   <div class="view" id="view"><canvas id="gl" role="img" aria-label="3D model of a two story, two family house with crews roughing it in"></canvas>
     <div class="load" id="load">Loading the house…</div>
-    <div class="pill"><span id="hint">Drag to turn. Tap a wall.</span><span class="sim">Simulation · sample crew and times</span></div>
+    <div class="pill"><span id="hint">Tap a wall or a worker.</span><span class="sim">Simulation · sample crew and times</span></div>
     <div class="clock" id="clock"></div>
     <div class="banner" id="banner"><b id="bnT"></b><span id="bnS"></span></div>
   </div>
@@ -106,7 +106,7 @@
   <div class="box"><h3>Saved as it goes in</h3><p>Each trade's phone or Clip sends its work to Site Core. Nobody types a report.</p></div>
   <div class="box"><h3>Yours for good</h3><p>Before you drill, check the wall. When the house sells, the record goes with it.</p></div>
 </section>
-<p class="credit">The house and its systems are the "Duplex Apartment" models: BSI (2020) "Duplex Apartment Test Files", buildingSMART International, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, from <a href="https://github.com/buildingsmart-community/Community-Sample-Test-Files">its public repository</a> (architecture and MEP files). We converted them for the web and drew pipe runs as centre lines at their modelled size. Walls, rooms, outlets, switches, lights, panels, fixtures, valves, radiators, pipes and conduit are from those models. Studs, cable runs, bored holes and nail plates are sample data we placed by common trade rules. Crews, times, photos and the problem flags are simulated.</p>
+<p class="credit">The house and its systems are the "Duplex Apartment" models: BSI (2020) "Duplex Apartment Test Files", buildingSMART International, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, from <a href="https://github.com/buildingsmart-community/Community-Sample-Test-Files">its public repository</a> (architecture and MEP files). We converted them for the web and drew pipe runs as centre lines at their modelled size. Walls, rooms, outlets, switches, lights, panels, fixtures, valves, radiators, pipes and conduit are from those models. Studs, cable runs, bored holes and nail plates are sample data we placed by common trade rules. Crews, their names and walking routes, times, photos and the problem flags are simulated. People and vans are simple shapes drawn in code.</p>
 </main>
 <div class="scan" id="scan" role="dialog" aria-label="Scan a wall"><div class="bg"></div><video id="scanV" playsinline muted></video><canvas id="scanC"></canvas><div class="top"><span id="scanMsg"></span><button type="button" id="scanX">Done</button></div></div>
 <footer id="foot"></footer>
@@ -125,10 +125,23 @@ const COL={slab:0xbdb8ac,wood:0xb48a5c,tile:0xdedbd2,roof:0x5f6d4c,patio:0x9d9a9
   ext:0x9c563f,party:0xa9a8a2,found:0x9a978f,stud:0xefece4,lumber:0xd9b27c,box:0x2b6fd6,cable:0xf2c200,plate:0x7d858c,
   cold:0x2a78d6,hot:0xd93a2b,waste:0xe7e4da,storm:0x9fb0bd,heat:0xc27a3a,conduit:0xa7afb6};
 const SYS={cold:'Cold water',hot:'Hot water',waste:'Drain',storm:'Roof drain',heat:'Heating pipe',conduit:'Conduit'};
-// crew: trade, device, colour
-const CREW={F1:{n:'Framer',d:'phone',c:0x8A5A2B,tr:'frame'},F2:{n:'Framer',d:'phone',c:0x8A5A2B,tr:'frame'},P1:{n:'Plumber',d:'phone',c:0x1F6FD1,tr:'plumb'},P2:{n:'Plumber helper',d:'phone',c:0x1F6FD1,tr:'plumb'},
-  H1:{n:'Heating tech',d:'Clip',c:0xC2552B,tr:'hvac'},E1:{n:'Electrician',d:'Clip',c:0xE0A800,tr:'elec'},E2:{n:'Apprentice',d:'Clip',c:0xE0A800,tr:'elec'},D1:{n:'Drywall',d:'phone',c:0x8a9097,tr:'dry'},D2:{n:'Drywall',d:'phone',c:0x8a9097,tr:'dry'},L1:{n:'Foreman',d:'phone',c:0x15171A,tr:'lead'}};
-const DAYS=[{n:'Frame',crew:['F1','F2','L1']},{n:'Drains',crew:['P1','P2']},{n:'Water',crew:['P1','P2']},{n:'Heat',crew:['H1','L1']},{n:'Boxes',crew:['E1','E2']},{n:'Wire',crew:['E1','E2','P1','L1']},{n:'Drywall',crew:['D1','D2']},{n:'Trim',crew:['P1','E1','H1','L1']}];
+// crew: first name, trade, device, colour (hat and dot), and how they look. Names are made up.
+const CREW={F1:{nm:'Mike',n:'Framer',d:'phone',c:0xE07A1F,tr:'frame',tool:'hammer',shirt:0x3d5a73,pants:0x3b4250,skin:0xd9a57e,hair:0x3a2a1c,glove:0xc9a66b},
+  F2:{nm:'Dave',n:'Framer',d:'phone',c:0xE07A1F,tr:'frame',tool:'hammer',shirt:0x7a2f2a,pants:0x34465c,skin:0xb98060,hair:0x1e1a17,sleeve:1},
+  P1:{nm:'Luis',n:'Plumber',d:'phone',c:0x1F6FD1,tr:'plumb',tool:'wrench',shirt:0x56606b,pants:0x2f3540,skin:0xa8724f,hair:0x17130f},
+  P2:{nm:'Tom',n:'Plumber helper',d:'phone',c:0x1F6FD1,tr:'plumb',tool:'wrench',shirt:0x2f5d45,pants:0x34465c,skin:0xe3b38f,hair:0x8a5a2b},
+  H2:{nm:'Omar',n:'Heating helper',d:'Clip',c:0xC2362B,tr:'hvac',tool:'wrench',shirt:0x5b4636,pants:0x34465c,skin:0x9c6a4a,hair:0x161210},
+  H1:{nm:'Carla',n:'Heating tech',d:'Clip',c:0xC2362B,tr:'hvac',tool:'wrench',shirt:0x23324a,pants:0x2b2f36,skin:0xc48b68,hair:0x2b1d14,sleeve:1},
+  E1:{nm:'Sam',n:'Electrician',d:'Clip',c:0xF2C200,tr:'elec',tool:'drill',shirt:0x4b5563,pants:0x34465c,skin:0x8d5a3b,hair:0x111111,glove:0x3a3a3a},
+  E2:{nm:'Jake',n:'Apprentice',d:'Clip',c:0xF2C200,tr:'elec',tool:'drill',shirt:0x9a6b3f,pants:0x3b4250,skin:0xe6bb98,hair:0xa0763f},
+  E3:{nm:'Nate',n:'Electrician',d:'Clip',c:0xF2C200,tr:'elec',tool:'drill',shirt:0x334b3b,pants:0x2f3540,skin:0xc9936f,hair:0x2a2018},
+  D1:{nm:'Ray',n:'Drywall',d:'phone',c:0x7A5BC7,tr:'dry',tool:'knife',shirt:0xe9e5dc,pants:0x5d636b,skin:0xb07a58,hair:0x1c1714},
+  D2:{nm:'Ana',n:'Drywall',d:'phone',c:0x7A5BC7,tr:'dry',tool:'knife',shirt:0x6b7f99,pants:0x3b4250,skin:0xd8a07a,hair:0x2a1a12},
+  R1:{nm:'Rosa',n:'Painter',d:'phone',c:0x2FA39A,tr:'paint',tool:'roller',shirt:0xf1efe8,pants:0xe8e4da,skin:0xc68e6a,hair:0x3b2416},
+  L1:{nm:'Pat',n:'Foreman',d:'phone',c:0x15171A,hat:0xf4f4f0,tr:'lead',tool:'tablet',shirt:0x2a3440,pants:0x4a4f57,skin:0xe0ad88,hair:0x6b6b6b,vest:0xd7f23a}};
+Object.values(CREW).forEach(c=>{c.hat=c.hat||c.c;});
+const who_=id=>{const c=CREW[id];return c.nm+', '+c.n.toLowerCase();};
+const DAYS=[{n:'Frame',crew:['F1','F2','L1']},{n:'Drains',crew:['P1','P2']},{n:'Water',crew:['P1','P2']},{n:'Heat',crew:['H1','H2','L1']},{n:'Boxes',crew:['E1','E2','E3']},{n:'Wire',crew:['E1','E2','E3','P1','P2','L1']},{n:'Drywall',crew:['D1','D2']},{n:'Trim',crew:['P1','P2','E1','E2','H1','H2','R1','L1']}];
 const DAY0=7*60, DAY1=15.5*60, T=(d,m)=>(d-1)*1440+m, dayOf=t=>Math.floor(t/1440)+1, minOf=t=>t%1440;
 const hm=m=>{const h=Math.floor(m/60),mm=Math.floor(m%60);return (h>12?h-12:h)+':'+String(mm).padStart(2,'0')+(h>=12?' pm':' am');};
 const when=t=>'Day '+dayOf(t)+', '+hm(minOf(t));
@@ -166,7 +179,7 @@ const rname=id=>{const r=room(id);return r?r.name+', unit '+r.unit:'Below the fl
 function buildRecord(){
   const recs=[];
   const wallC=w=>[(w.min[0]+w.max[0])/2,(w.min[1]+w.max[1])/2,(w.min[2]+w.max[2])/2];
-  const add=(r,p,lvl)=>{r.p=p;r.lvl=lvl;if(r.room===undefined){const rm=lvl>0?roomNear(p,lvl):null;r.room=rm?rm.id:null;}r.unit=r.room?r.room[0]:unitOf(p);recs.push(r);return r;};
+  const add=(r,p,lvl)=>{r.p=p;r.lvl=lvl;if(r.room===undefined){const rm=lvl>0?roomNear(p,lvl):null;r.room=rm?rm.id:null;}r.unit=r.room?r.room[0]:(roomNear(p,1)||{id:unitOf(p)}).id[0];recs.push(r);return r;};
   // day 1 framing: studs by wall (sample, placed by rule)
   H.studs.forEach((s,i)=>{const w=H.walls[s[6]];add({L:'stud',i,day:1,w:w.i},wallC(w),w.lvl);});
   E.pipes.forEach((p,i)=>{const d={waste:2,storm:2,cold:3,hot:3,heat:4,conduit:5}[p.k];add({L:p.k,i,day:d,w:p.w,room:p.room||undefined},p.a.map((v,k)=>(v+p.b[k])/2),Math.max(p.lvl,0));});
@@ -178,21 +191,21 @@ function buildRecord(){
   // drywall: one record per stud wall
   H.walls.filter(w=>w.kind==='stud').forEach(w=>add({L:'dry',i:w.i,day:7,w:w.i},wallC(w),w.lvl));
   // who: split each day's work between that day's crew, room by room
-  const TRADE={stud:'frame',dry:'dry',plate:'plumb',cable:'elec',item:null};
+  const TRADE={stud:'frame',dry:'dry',plate:'plumb',cable:'elec',item:null},jobs={};
   DAYS.forEach((D,di)=>{const day=di+1,list=recs.filter(r=>r.day===day);if(!list.length)return;
     const crews=D.crew.filter(c=>c!=='L1');
     const tradeOf=r=>{if(r.L==='item'){const k=E.items[r.i].tr;return k;}if(TRADE[r.L])return TRADE[r.L];const s=r.L.replace(/^j/,'');return s==='heat'?'hvac':s==='conduit'?'elec':'plumb';};
     const byTrade={};list.forEach(r=>{(byTrade[tradeOf(r)]=byTrade[tradeOf(r)]||[]).push(r);});
-    Object.entries(byTrade).forEach(([tr,rs])=>{let cs=crews.filter(c=>CREW[c].tr===tr);if(!cs.length)cs=crews.slice(0,1);
-      cs.forEach((c,ci)=>{const mine=cs.length>1?rs.filter(r=>(r.unit==='A')===(ci===0)):rs;
-        const rooms=[...new Set(mine.map(r=>r.room||'_'+r.lvl))].sort((a,b)=>{const ra=room(a),rb=room(b);return (ra?ra.lvl:0)-(rb?rb.lvl:0)||(ra?cx(ra)+cz(ra):0)-(rb?cx(rb)+cz(rb):0);});
-        const start=day===6&&tr==='plumb'?DAY0:DAY0+10,end=day===6&&tr==='plumb'?DAY0+120:DAY1-20,per=(end-start)/rooms.length;
-        rooms.forEach((rid,k)=>{const here=mine.filter(r=>(r.room||'_'+r.lvl)===rid);const t0=start+k*per;
-          here.forEach((r,j)=>{r.t=T(day,t0+per*(.08+.8*(j+.5)/here.length));r.by=c;});
-          evts.push({t:T(day,t0+per*.95),c,room:rid,n:here.length,recs:here,day});
-          (CREW[c].route=CREW[c].route||[]).push({t0:T(day,t0),t1:T(day,t0+per),room:rid});});});});});
-  // the foreman walks every room on his days
-  [1,4,6,8].forEach(day=>{const rs=H.rooms.filter(r=>!/Stair/.test(r.name));rs.forEach((r,k)=>{const per=(DAY1-DAY0)/rs.length;(CREW.L1.route=CREW.L1.route||[]).push({t0:T(day,DAY0+k*per),t1:T(day,DAY0+(k+1)*per),room:r.id});});});
+    Object.entries(byTrade).forEach(([tr,rs])=>{let cs=crews.filter(c=>CREW[c].tr===tr);if(!cs.length)cs=crews.filter(c=>CREW[c].tr===CREW[crews[0]].tr);
+      const split=cs.length===3?r=>r.unit==='B'?1:(r.lvl===2?2:0):r=>(cs.length>1&&r.unit!=='A')?1:0;
+      cs.forEach((c,ci)=>{const mine=rs.filter(r=>split(r)===ci);
+        const rid_=r=>r.room||'_'+r.lvl+r.unit;const rooms=[...new Set(mine.map(rid_))].sort((a,b)=>{const ra=room(a),rb=room(b);return a.slice(-1).localeCompare(b.slice(-1))*0||(ra?ra.unit:a.slice(-1)).localeCompare(rb?rb.unit:b.slice(-1))||(ra?ra.lvl:0)-(rb?rb.lvl:0)||(ra?cx(ra)+cz(ra):0)-(rb?cx(rb)+cz(rb):0);});
+        rooms.forEach(rid=>{const here=mine.filter(r=>rid_(r)===rid);(jobs[c+'|'+day]=jobs[c+'|'+day]||[]).push({rid,recs:here,lvl:here[0].lvl,unit:here[0].unit,we:day===6&&tr==='plumb'?DAY0+270:null});});});});});
+  // the foreman walks a few rooms on his days, the painter rolls the new walls on the last day
+  [1,4,6,8].forEach((day,k)=>{const rs=H.rooms.filter(r=>!/Stair|Room/.test(r.name)&&r.unit===(k%2?'B':'A')).sort((a,b)=>rnd(a.id.charCodeAt(1)*7+a.id.charCodeAt(3)+day)-rnd(b.id.charCodeAt(1)*7+b.id.charCodeAt(3)+day)).slice(0,7).sort((a,b)=>a.unit.localeCompare(b.unit)||a.lvl-b.lvl);
+    jobs['L1|'+day]=rs.map(r=>({rid:r.id,recs:[],lvl:r.lvl,unit:r.unit,p:[cx(r),r.min[1]+1.5,cz(r)]}));});
+  jobs['R1|8']=H.walls.filter(w=>w.kind==='stud'&&w.lvl===1).sort((a,b)=>a.unit.localeCompare(b.unit)||(a.min[0]+a.min[2])-(b.min[0]+b.min[2])).map(w=>{const c=wallC(w),rm=roomNear(c,1);return {rid:rm&&rm.id,recs:[],lvl:1,unit:w.unit,p:c,want:.5};});
+  DAYS.forEach((D,di)=>D.crew.forEach((c,k)=>{const j=jobs[c+'|'+(di+1)];if(j&&j.length)planDay(c,di+1,j,k);}));
   // simulated moments that show what the record is for
   const firstIn=(L,pred)=>recs.filter(r=>r.L===L&&pred(r)).sort((a,b)=>a.t-b.t)[0];
   const tub=firstIn('item',r=>E.items[r.i].k==='tub'),pl=recs.filter(r=>r.L==='plate').sort((a,b)=>a.t-b.t)[0];
@@ -208,6 +221,207 @@ function buildRecord(){
   return recs;
 }
 
+const SHADOWS=!(window.matchMedia&&matchMedia('(pointer:coarse)').matches)&&innerWidth>700;
+/* ---------- people: walking paths from the real walls, so crews use doorways and stairs ---------- */
+// one grid per floor, 10 cm cells. A wall is wherever the model's wall, window or rail meets a slice 50 cm above the floor.
+const NAV={C:.1,X0:-9.5,Z0:-13,NX:190,NZ:260,g:[],ok:[],un:[]};
+const STAIRS=[{u:'A',x:3.476,land:[3.3,-1.2],step:[3.1,-.9],box:[2.95,4.0,-.85,2.95]},{u:'B',x:-3.476,land:[-3.3,1.2],step:[-3.1,.9],box:[-4.0,-2.95,-2.95,.85]}];
+const TRUCK={A:{x:6.7,z:7.25,van:[8.6,7.25]},B:{x:-6.7,z:-7.25,van:[-8.6,-7.25]}};
+const floorY=(l,x,z)=>l===2?3.119:(x>-4.45&&x<4.45&&z>-9.05&&z<9.05?.02:-.15);
+const cellOf=(x,z)=>{const i=Math.floor((x-NAV.X0)/NAV.C),j=Math.floor((z-NAV.Z0)/NAV.C);return i>=0&&j>=0&&i<NAV.NX&&j<NAV.NZ?j*NAV.NX+i:-1;};
+const cx_=k=>NAV.X0+(k%NAV.NX+.5)*NAV.C, cz_=k=>NAV.Z0+(Math.floor(k/NAV.NX)+.5)*NAV.C;
+function buildNav(buf){
+  const {NX,NZ}=NAV,N=NX*NZ;
+  [1,2].forEach(l=>{const raw=new Uint8Array(N);const y=floorY(l,0,0)+.5;
+    if(l===2){raw.fill(1);H.rooms.filter(r=>r.lvl===2).forEach(r=>{for(let x=r.min[0]-.2;x<=r.max[0]+.2;x+=.05)for(let z=r.min[2]-.2;z<=r.max[2]+.2;z+=.05){const k=cellOf(x,z);if(k>=0)raw[k]=0;}});}
+    const slice=o=>{const p=new Int16Array(buf,o.vo,o.vc),ix=new Uint32Array(buf,o.io,o.ic);for(let t=0;t<ix.length;t+=3){const q=[];for(let a=0;a<3;a++){const A=ix[t+a]*3,B=ix[t+(a+1)%3]*3,ya=p[A+1]/1000,yb=p[B+1]/1000;if((ya-y)*(yb-y)<0){const s=(y-ya)/(yb-ya);q.push([(p[A]+s*(p[B]-p[A]))/1000,(p[A+2]+s*(p[B+2]-p[A+2]))/1000]);}}
+      if(q.length===2){const n=Math.ceil(Math.hypot(q[1][0]-q[0][0],q[1][1]-q[0][1])/.03)+1;for(let k=0;k<=n;k++){const c=cellOf(q[0][0]+(q[1][0]-q[0][0])*k/n,q[0][1]+(q[1][1]-q[0][1])*k/n);if(c>=0)raw[c]=1;}}}};
+    H.walls.forEach(slice);H.groups.filter(g=>/window|glass|rail/.test(g.k)).forEach(slice);
+    STAIRS.forEach(s=>{for(let x=s.box[0];x<=s.box[1];x+=.05)for(let z=s.box[2];z<=s.box[3];z+=.05){const k=cellOf(x,z);if(k>=0)raw[k]=1;}});
+    // grow walls by a body's half width so people keep clear of them
+    const g=new Uint8Array(N),R=2;for(let j=0;j<NZ;j++)for(let i=0;i<NX;i++){if(!raw[j*NX+i])continue;for(let b=-R;b<=R;b++)for(let a=-R;a<=R;a++){if(a*a+b*b>R*R+1)continue;const I=i+a,J=j+b;if(I>=0&&J>=0&&I<NX&&J<NZ)g[J*NX+I]=1;}}
+    for(let i=0;i<NX;i++){g[i]=1;g[(NZ-1)*NX+i]=1;}for(let j=0;j<NZ;j++){g[j*NX]=1;g[j*NX+NX-1]=1;}
+    // reachable: from the street on floor 1, from the stair tops on floor 2
+    const ok=new Uint8Array(N),st=l===1?[cellOf(TRUCK.A.x,TRUCK.A.z),cellOf(TRUCK.B.x,TRUCK.B.z)]:STAIRS.map(s=>cellOf(s.x,s.land[1]));
+    st.forEach(k=>{if(k<0||g[k]||ok[k])return;const q=[k];ok[k]=1;while(q.length){const c=q.pop(),i=c%NX;[c-1,c+1,c-NX,c+NX].forEach(n=>{if(n<0||n>=N||ok[n]||g[n])return;if((n===c-1&&i===0)||(n===c+1&&i===NX-1))return;ok[n]=1;q.push(n);});}});
+    const un=new Uint8Array(N);H.rooms.filter(r=>r.lvl===l&&!/Stair|Room/.test(r.name)).forEach(r=>{for(let x=r.min[0];x<=r.max[0];x+=.05)for(let z=r.min[2];z<=r.max[2];z+=.05){const k=cellOf(x,z);if(k>=0)un[k]=r.unit==='A'?1:2;}});
+    NAV.g[l]=g;NAV.ok[l]=ok;NAV.un[l]=un;});
+}
+// nearest place a person can stand, close to a spot; in its room when we know the room
+function standAt(l,x,z,rid,want,u){const rm=rid&&room(rid),ok=NAV.ok[l],un=NAV.un[l],uu=u==='A'?1:u==='B'?2:0;let best=-1,bs=1e9;const c0=cellOf(x,z),R=26;if(c0<0)return null;const i0=c0%NAV.NX,j0=Math.floor(c0/NAV.NX);
+  for(let b=-R;b<=R;b++)for(let a=-R;a<=R;a++){const i=i0+a,j=j0+b;if(i<0||j<0||i>=NAV.NX||j>=NAV.NZ)continue;const k=j*NAV.NX+i;if(!ok[k])continue;const X=cx_(k),Z=cz_(k),d=Math.hypot(X-x,Z-z);
+    const inR=!rm||(X>rm.min[0]&&X<rm.max[0]&&Z>rm.min[2]&&Z<rm.max[2]);const s=Math.abs(d-(want==null?.45:want))+(inR?0:.8)+(uu&&un[k]&&un[k]!==uu?3:0)+(l===1&&floorY(1,x,z)>0&&floorY(1,X,Z)<0?6:0);if(s<bs){bs=s;best=k;}}
+  return best<0?null:{x:cx_(best),z:cz_(best),l};}
+// A* on the grid, then pull the string tight so people walk straight lines between corners
+const heap={a:[],push(k,f){const a=this.a;a.push([f,k]);let i=a.length-1;while(i){const p=(i-1)>>1;if(a[p][0]<=a[i][0])break;[a[p],a[i]]=[a[i],a[p]];i=p;}},pop(){const a=this.a,top=a[0],last=a.pop();if(a.length){a[0]=last;let i=0;for(;;){const l=2*i+1,r=l+1;let m=i;if(l<a.length&&a[l][0]<a[m][0])m=l;if(r<a.length&&a[r][0]<a[m][0])m=r;if(m===i)break;[a[m],a[i]]=[a[i],a[m]];i=m;}}return top[1];}};
+let gS,gF,gSeen,gClosed,stamp=0;
+function astar(l,a,b){const ok=NAV.ok[l],NX=NAV.NX,N=ok.length;if(a<0||b<0||!ok[a]||!ok[b])return null;if(!gS){gS=new Float32Array(N);gF=new Int32Array(N);gSeen=new Uint32Array(N);gClosed=new Uint32Array(N);}
+  stamp++;heap.a.length=0;const bi=b%NX,bj=Math.floor(b/NX),hh=k=>{const dx=Math.abs(k%NX-bi),dz=Math.abs(Math.floor(k/NX)-bj);return Math.max(dx,dz)+.414*Math.min(dx,dz);};
+  gS[a]=0;gSeen[a]=stamp;gF[a]=-1;heap.push(a,hh(a));let n=0;
+  while(heap.a.length){const c=heap.pop();if(gClosed[c]===stamp)continue;gClosed[c]=stamp;if(c===b)break;if(++n>60000)return null;const i=c%NX;
+    for(let d=0;d<8;d++){const di=[1,-1,0,0,1,1,-1,-1][d],dj=[0,0,1,-1,1,-1,1,-1][d];if(i+di<0||i+di>=NX)continue;const k=c+di+dj*NX;if(k<0||k>=N||!ok[k])continue;if(d>3&&(!ok[c+di]||!ok[c+dj*NX]))continue;
+      const s=gS[c]+(d>3?1.414:1);if(gSeen[k]===stamp&&s>=gS[k])continue;gSeen[k]=stamp;gS[k]=s;gF[k]=c;heap.push(k,s+hh(k));}}
+  if(gClosed[b]!==stamp)return null;const out=[];for(let k=b;k>=0;k=gF[k])out.push(k);return out.reverse();}
+function los(l,x0,z0,x1,z1){const ok=NAV.ok[l],n=Math.ceil(Math.hypot(x1-x0,z1-z0)/.04);for(let k=1;k<n;k++){const c=cellOf(x0+(x1-x0)*k/n,z0+(z1-z0)*k/n);if(c<0||!ok[c])return false;}return true;}
+function walk2(l,A,B){if(A.x===B.x&&A.z===B.z)return [[A.x,A.z]];const c=astar(l,cellOf(A.x,A.z),cellOf(B.x,B.z));if(!c)return null;
+  const P=[[A.x,A.z],...c.slice(1,-1).map(k=>[cx_(k),cz_(k)]),[B.x,B.z]],out=[P[0]];let i=0;
+  while(i<P.length-1){let j=P.length-1;while(j>i+1&&!los(l,P[i][0],P[i][1],P[j][0],P[j][1]))j--;out.push(P[j]);i=j;}return out;}
+const toPts=(l,pts)=>pts.map(p=>[p[0],floorY(l,p[0],p[1]),p[1]]);
+function route(A,B){let best=null;
+  if(A.l===B.l){const p=walk2(A.l,A,B);if(p)best=toPts(A.l,p);}
+  else STAIRS.forEach(s=>{const up=A.l<B.l,lo={x:s.x,z:s.land[0]},hi={x:s.x,z:s.land[1]};const p1=walk2(A.l,A,up?lo:hi),p2=walk2(B.l,up?hi:lo,B);if(!p1||!p2)return;
+    const st=[[s.x,.02,s.step[0]],[s.x,3.119,s.step[1]]];if(!up)st.reverse();const all=[...toPts(A.l,p1),...st,...toPts(B.l,p2)];if(!best||plen(all)<plen(best))best=all;});
+  // the two units only meet outside: from one upstairs to the other, go down, round and up
+  if(!best&&A.l===2&&B.l===2)STAIRS.forEach(s1=>STAIRS.forEach(s2=>{if(s1===s2)return;const p1=walk2(2,A,{x:s1.x,z:s1.land[1]}),p2=walk2(1,{x:s1.x,z:s1.land[0]},{x:s2.x,z:s2.land[0]}),p3=walk2(2,{x:s2.x,z:s2.land[1]},B);if(!p1||!p2||!p3)return;
+    const all=[...toPts(2,p1),[s1.x,3.119,s1.step[1]],[s1.x,.02,s1.step[0]],...toPts(1,p2),[s2.x,.02,s2.step[0]],[s2.x,3.119,s2.step[1]],...toPts(2,p3)];if(!best||plen(all)<plen(best))best=all;}));
+  if(!best){best=[[A.x,floorY(A.l,A.x,A.z),A.z],[B.x,floorY(B.l,B.x,B.z),B.z]];NAV.fails=(NAV.fails||0)+1;}
+  let s=0;return best.map((p,i)=>{if(i)s+=Math.hypot(p[0]-best[i-1][0],p[1]-best[i-1][1],p[2]-best[i-1][2]);return {x:p[0],y:p[1],z:p[2],s};});}
+const plen=P=>P.reduce((s,p,i)=>i?s+Math.hypot(p[0]-P[i-1][0],p[1]-P[i-1][1],p[2]-P[i-1][2]):0,0);
+// a quick guess of the walk, used to set the day's times before any path is worked out
+function guess(A,B){if(A.l===B.l)return 1.3*Math.hypot(A.x-B.x,A.z-B.z)+.6;let b=1e9;STAIRS.forEach(s=>{const lo=A.l<B.l;const d=Math.hypot(A.x-s.x,A.z-(lo?s.land[0]:s.land[1]))+5.4+Math.hypot(B.x-s.x,B.z-(lo?s.land[1]:s.land[0]));b=Math.min(b,d);});return 1.3*b+.6;}
+
+/* ---------- the day plan: every worker's walks and stops, worked out from the record ---------- */
+const WALK=.26; // metres a person walks per minute of the job clock: at 7 minutes a second that is a brisk 1.8 m/s
+const PLAN={}; // PLAN[id][day] = {segs:[{k:'walk'|'work',t0,t1,a,b,st}], logs:[times], recs:[]}
+const roomAt=(l,x,z)=>H.rooms.find(r=>r.lvl===l&&!/Stair|Room/.test(r.name)&&x>r.min[0]&&x<r.max[0]&&z>r.min[2]&&z<r.max[2]);
+function stationsOf(job){
+  const recs=job.recs,rm=room(job.rid),L=rm?rm.lvl:Math.max(1,job.lvl);
+  if(!recs.length)return [{recs:[],p:job.p,rid:job.rid,l:L,job}];
+  const g=new Map();recs.forEach(r=>{const k=(r.w>=0?'w'+r.w:'f')+'_'+Math.floor(r.p[0]/2.2)+'_'+Math.floor(r.p[2]/2.2);if(!g.has(k))g.set(k,[]);g.get(k).push(r);});
+  const S=[...g.values()].map(rs=>({recs:rs,rid:job.rid,l:L,job}));
+  const ctr=s=>{const c=[0,0,0];s.recs.forEach(r=>{c[0]+=r.p[0];c[1]+=r.p[1];c[2]+=r.p[2];});return c.map(v=>v/s.recs.length);};
+  const ar=rm?(rm.max[0]-rm.min[0])*(rm.max[2]-rm.min[2]):10,max=ar<7?1:ar<20?2:3;
+  while(S.length>max){S.sort((a,b)=>a.recs.length-b.recs.length);const a=S.shift(),ca=ctr(a);let bi=0,bd=1e9;S.forEach((s,i)=>{const c=ctr(s),d=Math.hypot(c[0]-ca[0],c[2]-ca[2]);if(d<bd){bd=d;bi=i;}});S[bi].recs.push(...a.recs);}
+  S.forEach(s=>{s.p=ctr(s);s.recs.sort((a,b)=>(a.p[0]+a.p[2])-(b.p[0]+b.p[2]));});return S;}
+function planDay(id,day,jobs,k){
+  const unit=(jobs[0].recs[0]&&jobs[0].recs[0].unit)||jobs[0].unit||'A',home=TRUCK[unit],van={x:home.x,z:home.z,l:1};
+  const all=[];jobs.forEach(j=>stationsOf(j).forEach(s=>{s.sp=standAt(s.l,s.p[0],s.p[2],s.rid,j.want!=null?j.want:s.recs.length?.45:.2,(s.recs[0]||j).unit)||standAt(s.l,s.p[0],s.p[2],null,.45)||van;all.push(s);}));
+  // nearest stop next, staying in one unit and one floor while there is work there
+  const uOf=p=>{const r=roomAt(p.l,p.x,p.z);return r?r.unit:null;},cost=(a,b)=>guess(a,b)+(uOf(a)&&uOf(b)&&uOf(a)!==uOf(b)?30:0)+(a.l!==b.l?4:0);
+  const stops=[];let at=van;while(all.length){let bi=0,bd=1e9;all.forEach((s,i)=>{const d=cost(at,s.sp)+(s.job===(stops[stops.length-1]||{}).job?-1:0);if(d<bd){bd=d;bi=i;}});const s=all.splice(bi,1)[0];stops.push(s);at=s.sp;}
+  const lastU=uOf(stops[stops.length-1].sp)||unit,end={x:TRUCK[lastU].x,z:TRUCK[lastU].z,l:1};
+  const start=DAY0+4+k*6,last=jobs[0].we||DAY1-6;
+  const segs=[],logs=[];let prev=van;
+  stops.forEach(s=>{segs.push({k:'walk',a:prev,b:s.sp,st:s});segs.push({k:'work',a:s.sp,b:s.sp,st:s});prev=s.sp;});segs.push({k:'walk',a:prev,b:end,out:1});
+  segs.forEach(s=>{if(s.k==='walk')pathOf(s);});
+  let wk=segs.reduce((a,s)=>a+(s.k==='walk'?s.len/WALK:0),0);const span=last-start;if(wk>span*.55)wk=span*.55;
+  const f=wk/segs.reduce((a,s)=>a+(s.k==='walk'?s.len/WALK:0),0),avail=span-wk,wt=stops.map(s=>1+Math.pow(s.recs.length,.6)),W=wt.reduce((a,b)=>a+b,0);
+  let t=start,i=0;segs.forEach(s=>{const d=s.k==='walk'?Math.max(.4,s.len/WALK*f):avail*wt[i++]/W;s.t0=T(day,t);s.t1=T(day,t+d);
+    if(s.k==='work')s.st.recs.forEach((r,n)=>{r.t=T(day,t+d*(.1+.8*(n+.5)/s.st.recs.length));r.by=id;logs.push(r.t);});t+=d;});
+  logs.sort((a,b)=>a-b);
+  // the record's log: one line per room, when the worker finishes it
+  jobs.forEach(j=>{if(!j.recs.length)return;evts.push({t:Math.max(...j.recs.map(r=>r.t))+1,c:id,room:j.rid,n:j.recs.length,recs:j.recs,day});});
+  (PLAN[id]=PLAN[id]||{})[day]={segs,logs};}
+function segAt(id,t){const P=PLAN[id]&&PLAN[id][dayOf(t)];if(!P)return null;const S=P.segs;if(t<S[0].t0||t>=S[S.length-1].t1)return null;for(const s of S)if(t>=s.t0&&t<s.t1)return s;return null;}
+function pathOf(s){if(!s.path){s.path=route(s.a,s.b);s.len=s.path[s.path.length-1].s;}return s.path;}
+function posOn(s,u){const P=pathOf(s),d=u*s.len;let i=1;while(i<P.length-1&&P[i].s<d)i++;const a=P[i-1],b=P[i]||a,f=b.s>a.s?(d-a.s)/(b.s-a.s):0;return {x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f,z:a.z+(b.z-a.z)*f,h:Math.atan2(b.x-a.x,b.z-a.z),d};}
+
+/* ---------- the people themselves: low poly, built in code, one material, about a dozen draw calls each ---------- */
+const PH=1.78; // 5 ft 10 in, in the model's metres
+function partsGeo(parts){let n=0;const gs=parts.map(([g,pos,rot,scl,c])=>{const G=(g.index?g.toNonIndexed():g.clone());const m=new THREE.Matrix4().compose(new THREE.Vector3(...pos),new THREE.Quaternion().setFromEuler(new THREE.Euler(...(rot||[0,0,0]))),new THREE.Vector3(...(scl||[1,1,1])));G.applyMatrix4(m);n+=G.attributes.position.count;return [G,c];});
+  const P=new Float32Array(n*3),Nn=new Float32Array(n*3),C=new Float32Array(n*3);let o=0;
+  gs.forEach(([G,c])=>{const k=new THREE.Color(c).convertSRGBToLinear(),cnt=G.attributes.position.count;P.set(G.attributes.position.array,o*3);Nn.set(G.attributes.normal.array,o*3);for(let i=0;i<cnt;i++){C[(o+i)*3]=k.r;C[(o+i)*3+1]=k.g;C[(o+i)*3+2]=k.b;}o+=cnt;G.dispose();});
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(Nn,3));g.setAttribute('color',new THREE.BufferAttribute(C,3));g.computeBoundingSphere();return g;}
+const PG={};function pg(){if(PG.box)return PG;PG.box=new THREE.BoxGeometry(1,1,1);PG.cyl=(t,b)=>new THREE.CylinderGeometry(t,b,1,9);PG.sph=new THREE.SphereGeometry(1,12,9);PG.dome=new THREE.SphereGeometry(1,14,7,0,Math.PI*2,0,Math.PI/2);return PG;}
+let personMat,tagOn=null;
+function makePerson(id,p){const {box,cyl,sph,dome}=pg(),sk=p.skin,sh=p.shirt,pa=p.pants,lea=0x6b4526,boot=0x4a3220,dk=0x1d1f22;
+  if(!personMat)personMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.72,metalness:0,clippingPlanes:[clip]});
+  const root=new THREE.Group(),hips=new THREE.Group();hips.position.y=.93;root.add(hips);const meshes=[];
+  const mk=(parent,parts,at)=>{const m=new THREE.Mesh(partsGeo(parts),personMat);if(at)m.position.set(...at);m.castShadow=SHADOWS;parent.add(m);meshes.push(m);return m;};
+  // body: pelvis, belt with pouches, shirt, shoulders, neck, and the device
+  const body=[[box,[0,.01,0],0,[.3,.17,.19],pa],[box,[0,.09,0],0,[.315,.055,.205],lea],[box,[0,.09,.104],0,[.05,.04,.01],0xb9a36a],
+    [box,[.165,-.01,.03],[0,0,.08],[.08,.15,.11],lea],[box,[-.165,-.01,.03],[0,0,-.08],[.08,.15,.11],lea],
+    [cyl(.198,.168),[0,.36,0],0,[1,.5,.62],sh],[sph,[.19,.52,0],0,[.07,.06,.075],sh],[sph,[-.19,.52,0],0,[.07,.06,.075],sh],[cyl(.048,.052),[0,.64,0],0,[1,.1,1],sk]];
+  if(p.tr==='frame')body.push([cyl(.012,.012),[-.2,-.05,.06],[.25,0,0],[1,.3,1],0x8a6a3a],[box,[-.2,.12,.06],0,[.03,.05,.1],0x55595e]);
+  if(p.d==='Clip')body.push([box,[.07,.09,.11],0,[.07,.085,.03],dk],[box,[.07,.115,.127],0,[.02,.012,.006],0x16B862]);else body.push([box,[.085,-.03,-.1],0,[.07,.13,.014],dk]);
+  if(p.vest)body.push([cyl(.205,.18),[0,.38,0],0,[1,.4,.64],p.vest],[box,[0,.33,.116],0,[.33,.025,.012],0xe6e6e6],[box,[0,.33,-.116],0,[.33,.025,.012],0xe6e6e6]);
+  mk(hips,body);
+  // head with a hard hat in the trade's colour, a brim, a ridge and safety glasses
+  const head=new THREE.Group();head.position.y=.66;hips.add(head);
+  mk(head,[[sph,[0,.1,0],0,[.092,.108,.1],sk],[box,[0,.085,.096],0,[.026,.04,.03],sk],[sph,[.093,.09,0],0,[.018,.03,.02],sk],[sph,[-.093,.09,0],0,[.018,.03,.02],sk],
+    [box,[0,.125,.088],0,[.15,.032,.02],0x2a2d31],[sph,[0,.075,-.03],0,[.094,.07,.085],p.hair],
+    [dome,[0,.15,0],0,[.122,.105,.132],p.hat],[cyl(.15,.15),[0,.152,.025],0,[1,.014,1.12],p.hat],[box,[0,.25,0],0,[.03,.022,.2],p.hat]]);
+  // arms: shoulder and elbow joints; legs: hip and knee joints
+  const limb=(x,side)=>{const sh_=new THREE.Group();sh_.position.set(x*.215,.52,0);hips.add(sh_);mk(sh_,[[cyl(.054,.047),[0,-.145,0],0,[1,.29,1],sh]]);
+    const el=new THREE.Group();el.position.y=-.29;sh_.add(el);const fa=[[cyl(.046,.04),[0,-.12,0],0,[1,.24,1],p.sleeve?sh:sk],[box,[0,-.28,.005],0,[.065,.095,.04],p.glove||sk]];mk(el,fa);
+    let tool=null;if(side==='R'){tool=mk(el,TOOL[p.tool]||TOOL.drill);tool.visible=false;}return {sh:sh_,el,tool};};
+  const leg=x=>{const hp=new THREE.Group();hp.position.set(x*.095,-.02,0);hips.add(hp);mk(hp,[[cyl(.08,.064),[0,-.22,0],0,[1,.44,1],pa]]);
+    const kn=new THREE.Group();kn.position.y=-.44;hp.add(kn);mk(kn,[[cyl(.062,.05),[0,-.19,0],0,[1,.38,1],pa],[box,[0,-.405,.04],0,[.112,.1,.27],boot],[box,[0,-.455,.04],0,[.118,.022,.28],0x222222]]);return {hp,kn};};
+  const L=limb(-1,'L'),R=limb(1,'R'),LL=leg(-1),RL=leg(1);
+  const hit=new THREE.Mesh(new THREE.BoxGeometry(.7,1.95,.7),new THREE.MeshBasicMaterial({visible:false}));hit.position.y=.97;hit.userData.id=id;root.add(hit);
+  const tag=new THREE.Sprite(new THREE.SpriteMaterial({map:tagTex(p.nm+' · '+p.n),depthTest:false,transparent:true}));tag.scale.set(1.15,.29,1);tag.position.y=2.2;tag.renderOrder=20;tag.visible=false;root.add(tag);
+  const ringM=new THREE.Mesh(new THREE.RingGeometry(.3,.38,32),new THREE.MeshBasicMaterial({color:0xFFC400,side:THREE.DoubleSide,transparent:true,opacity:.95,depthWrite:false,clippingPlanes:[clip]}));ringM.rotation.x=-Math.PI/2;ringM.position.y=.03;ringM.visible=false;root.add(ringM);
+  root.visible=false;scene.add(root);
+  return {id,p,g:root,hips,head,L,R,LL,RL,hit,tag,ring:ringM,yaw:0,logged:0,lastPulse:0};}
+const TOOL={};
+function tools(){const {box,cyl}=pg();
+  TOOL.hammer=[[cyl(.014,.014),[0,-.3,.06],[Math.PI/2,0,0],[1,.3,1],0x8a6a3a],[box,[0,-.3,.22],0,[.03,.11,.04],0x55595e]];
+  TOOL.drill=[[box,[0,-.31,.05],0,[.04,.1,.05],0xd23a22],[box,[0,-.26,.11],0,[.06,.06,.17],0xd23a22],[cyl(.008,.008),[0,-.26,.22],[Math.PI/2,0,0],[1,.06,1],0x9aa0a6]];
+  TOOL.wrench=[[box,[0,-.3,.12],0,[.03,.025,.26],0xa0a6ad],[box,[0,-.3,.26],0,[.06,.03,.05],0xa0a6ad]];
+  TOOL.knife=[[box,[0,-.3,.09],0,[.025,.035,.14],0xf2c200],[box,[0,-.3,.17],0,[.008,.02,.04],0xd0d4d8]];
+  TOOL.roller=[[cyl(.012,.012),[0,-.3,.14],[Math.PI/2,0,0],[1,.24,1],0x333333],[cyl(.035,.035),[0,-.3,.28],[0,0,Math.PI/2],[1,.22,1],0xf1efe8]];
+  TOOL.tablet=[[box,[0,-.29,.09],[-.5,0,0],[.15,.2,.012],0x1d1f22]];}
+function tagTex(s){const c=document.createElement('canvas');c.width=512;c.height=128;const x=c.getContext('2d');x.font='700 46px Barlow,sans-serif';const w=Math.min(500,x.measureText(s).width+48);
+  x.fillStyle='rgba(21,23,26,.9)';const X=(512-w)/2;x.beginPath();x.moveTo(X+20,14);x.arcTo(X+w,14,X+w,114,20);x.arcTo(X+w,114,X,114,20);x.arcTo(X,114,X,14,20);x.arcTo(X,14,X+w,14,20);x.fill();
+  x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.fillText(s,256,66);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t;}
+function makeVan(v){const {box,cyl}=pg(),W=0xf1f1ee,parts=[[box,[0,.75,0],0,[1.9,1.25,4.6],W],[box,[0,1.12,1.6],0,[1.86,.5,.9],0x26313b],[box,[0,.62,-.02],0,[1.92,.12,4.62],0xFFC400],[box,[0,.3,2.33],0,[1.8,.18,.06],0x30343a],[box,[0,.3,-2.33],0,[1.8,.18,.06],0x30343a]];
+  [[-.95,1.5],[.95,1.5],[-.95,-1.5],[.95,-1.5]].forEach(([x,z])=>parts.push([cyl(.36,.36),[x,.2,z],[0,0,Math.PI/2],[1,.24,1],0x202225]));
+  const m=new THREE.Mesh(partsGeo(parts),new THREE.MeshStandardMaterial({vertexColors:true,roughness:.5,metalness:.1}));m.position.set(v[0],-.16,v[1]);m.castShadow=m.receiveShadow=true;scene.add(m);}
+
+// pose one person for this moment of the job
+const lerpA=(a,b,f)=>{let d=b-a;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return a+d*f;};
+function poseWorker(w,s,t,rt,snapNow){const {L,R,LL,RL,hips,head}=w;let x,y,z,yaw,walkS=null,reach=null;
+  if(s.k==='walk'){const u=(t-s.t0)/Math.max(1e-6,s.t1-s.t0);const q=posOn(s,Math.min(1,Math.max(0,u)));x=q.x;y=q.y;z=q.z;yaw=q.h;walkS=q.d;}
+  else{const sp=s.a;x=sp.x;z=sp.z;y=floorY(sp.l,x,z);const tp=s.st.p;const dx=tp[0]-x,dz=tp[2]-z;yaw=Math.hypot(dx,dz)>.12?Math.atan2(dx,dz):w.yaw;reach={h:tp[1]-y,d:Math.max(.25,Math.hypot(dx,dz))};}
+  w.g.position.set(x,y,z);w.yaw=snapNow?yaw:lerpA(w.yaw,yaw,.25);w.g.rotation.y=w.yaw;
+  const set=(o,a,b,c)=>o.rotation.set(a||0,b||0,c||0);
+  if(walkS!=null){const ph=walkS/1.45*Math.PI*2,sn=Math.sin(ph),cs=Math.cos(ph);
+    hips.position.y=.93+.028*(Math.abs(cs)-.6);set(hips,0,.06*sn,0);
+    set(LL.hp,-.46*sn);set(LL.kn,.1+.55*Math.max(0,cs));set(RL.hp,.46*sn);set(RL.kn,.1+.55*Math.max(0,-cs));
+    set(L.sh,.42*sn,0,-.06);set(L.el,-.25);set(R.sh,-.42*sn,0,.06);set(R.el,-.25);set(head,.04,-.06*sn,0);if(R.tool)R.tool.visible=false;return;}
+  // at work: kneel for low work, reach up for high work, tool going
+  const h=reach.h,low=h<.75,hi=h>1.75,wob=Math.sin(rt*(w.p.tr==='lead'?1.5:9)+w.id.charCodeAt(1)),sway=Math.sin(rt*1.3+w.id.charCodeAt(0));
+  if(low){hips.position.y=.55;set(hips,.12,0,0);set(LL.hp,-1.45);set(LL.kn,1.5);set(RL.hp,-.05);set(RL.kn,1.55);}
+  else{hips.position.y=.93+.004*sway;set(hips,0,.03*sway,0);set(LL.hp,-.04);set(LL.kn,.06);set(RL.hp,.05);set(RL.kn,.06);}
+  const sy=low?.55+.52:1.45,ang=Math.atan2(reach.d,-(h-sy));// 0 = arm straight down, PI/2 = straight out, PI = straight up
+  if(w.p.tr==='lead'){set(L.sh,-.9,0,.1);set(L.el,-1.0);set(R.sh,-.75,0,-.12);set(R.el,-1.1);set(head,.35+.05*wob,0,0);}
+  else{const a=-Math.min(2.9,Math.max(.5,ang)),wk=w.p.tr==='paint'?.35*wob:.16*wob;set(R.sh,a+wk,0,-.05);set(R.el,-.35-.15*Math.max(0,wob));set(L.sh,a*.85-.1,0,.12);set(L.el,-.55);set(head,Math.max(-.5,Math.min(.45,-(h-1.6)*.4)),.05*sway,0);}
+  if(R.tool)R.tool.visible=true;}
+
+/* ---------- what each person is doing, for the crew list and the card ---------- */
+const ub=(a,t)=>{let lo=0,hi=a.length;while(lo<hi){const m=(lo+hi)>>1;if(a[m]<=t)lo=m+1;else hi=m;}return lo;};
+function task(c,st){if(c.tr==='lead')return 'Checking the work';if(c.tr==='paint')return 'Painting the walls';const k={};
+  st.recs.forEach(r=>{const n=r.L==='stud'?'Framing the wall':r.L==='dry'?'Hanging drywall':r.L==='cable'?'Pulling cable':r.L==='plate'?'Nailing on plates':r.L==='item'?'Setting the '+E.items[r.i].n.toLowerCase():r.L[0]==='j'?'Fitting the '+SYS[r.L.slice(1)].toLowerCase():'Running the '+SYS[r.L].toLowerCase();k[n]=(k[n]||0)+1;});
+  return (Object.entries(k).sort((a,b)=>b[1]-a[1])[0]||['Working'])[0];}
+function doing(id,t){const d=dayOf(t),P=PLAN[id]&&PLAN[id][d];if(!P||!DAYS[d-1].crew.includes(id))return 'Not on site today';const S=P.segs;
+  if(t<S[0].t0)return minOf(t)<DAY0?'Not on site yet':'On the way';if(t>=S[S.length-1].t1)return 'Done for the day';
+  const s=segAt(id,t),st=s.st,rn=st&&st.rid&&room(st.rid)?rname(st.rid):'below the floor';
+  if(s.out)return 'Heading out to the van';if(s.k==='walk')return s===S[0]?'Coming in from the van':'Walking to '+(rn==='below the floor'?'the next spot':rn);
+  return task(CREW[id],st)+', '+rn;}
+let selW=null,hov=null,jumped=true,crewHtml='',cardT=0,follow=false;
+function selectWorker(id){select(null);selW=id;follow=true;jumped=true;peopleStep(performance.now()/1000);const w=workers.find(k=>k.id===id);
+  if(w&&w.g.visible){const lv=w.g.position.y>2?2:1;if(level!==0||lv===2)level=lv;const t=w.g.position.clone().setY(w.g.position.y+1),h=new THREE.Vector3(-Math.sin(w.yaw),0,-Math.cos(w.yaw));const off=h.setLength(3.6).setY(5.2);ctl.autoRotate=false;fly={p0:cam.position.clone(),t0:ctl.target.clone(),p:t.clone().add(off),t,k:0};}
+  $('card').classList.add('on');workerCard();showCard();apply();}
+function workerCard(){if(!selW)return;const c=CREW[selW],d=dayOf(now),P=PLAN[selW]&&PLAN[selW][d],n=P&&DAYS[d-1].crew.includes(selW)?ub(P.logs,now):0;
+  $('cardIn').innerHTML=`<h3>${c.nm}</h3><div class="t">${c.n} · ${c.d==='Clip'?'Clip on the belt':'Phone app'}</div><ul>
+   <li><i style="background:${hex(c.hat)};box-shadow:inset 0 0 0 1px #0003"></i><span>${doing(selW,now)}</span><em>Right now</em></li>
+   <li><i style="background:#16B862"></i><span>${n} item${n===1?'':'s'} saved today</span><em>From the ${c.d==='Clip'?'Clip':'phone'} to Site Core</em></li></ul>`;}
+function peopleStep(rt){const d=dayOf(now),today=DAYS[d-1].crew;
+  workers.forEach(w=>{const s=mode!=='owner'&&today.includes(w.id)?segAt(w.id,now):null;w.g.visible=!!s;
+    if(!s){w.logged=0;return;}
+    poseWorker(w,s,now,rt,jumped);
+    const P=PLAN[w.id][d],n=ub(P.logs,now);if(n>w.logged&&!jumped&&playing&&rt-w.lastPulse>.4){pulse(w.g.position);w.lastPulse=rt;}w.logged=n;
+    const up=w.g.position.y>2,seen=level===0||(level===2)===up;w.tag.visible=seen&&(hov===w.id||selW===w.id);w.ring.visible=selW===w.id;});
+  jumped=false;
+  const html=today.map(id=>{const c=CREW[id],t=doing(id,now),on=!!segAt(id,now);return `<button type="button" data-w="${id}" class="${on?'':'off'}${selW===id?' sel':''}"><i style="background:${hex(c.hat)}"></i><b>${c.nm}</b>&nbsp;${c.n.toLowerCase()}<span>${t}</span></button>`;}).join('');
+  if(html!==crewHtml){$('crew').innerHTML=crewHtml=html;}
+  if(selW&&rt-cardT>.3){cardT=rt;workerCard();}}
+function pickWorker(e){const r=canvas.getBoundingClientRect();pt.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(pt,cam);
+  const vis=workers.filter(w=>w.g.visible&&w.g.position.y<clip.constant-1);if(!vis.length)return null;
+  const hs=ray.intersectObjects(vis.map(w=>w.hit));if(!hs.length)return null;
+  const wall=ray.intersectObjects(wallMesh.filter(m=>m.visible&&m.material.opacity===1)).filter(h=>h.point.y<clip.constant)[0];
+  return wall&&wall.distance<hs[0].distance-.3?null:hs[0].object.userData.id;}
+
 function init(buf,mbuf){
   renderer=new THREE.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));
   renderer.localClippingEnabled=true;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.72;renderer.outputEncoding=THREE.sRGBEncoding;
@@ -221,7 +435,7 @@ function init(buf,mbuf){
   const ground=new THREE.Mesh(new THREE.CircleGeometry(70,48),new THREE.MeshStandardMaterial({map:(t=>{t.repeat.set(24,24);return t;})(TEX.grass()),roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.y=-.16;ground.receiveShadow=true;scene.add(ground);
   H.groups.forEach(g=>{if(g.k==='ceiling')return;const o=g.k==='glass'?{transparent:true,opacity:.35,roughness:.1}:g.k==='roof'?{roughness:1}:{};if(MAPS[g.k]){o.map=TEX[MAPS[g.k]]();}const m=new THREE.Mesh(geo(buf,g),M(MAPS[g.k]?0xffffff:(COL[g.k]||COL.other),o));m.castShadow=g.k!=='glass';m.receiveShadow=true;G[g.k]=m;scene.add(m);});
   const wm={};H.walls.forEach(w=>{const o={transparent:true};if(MAPS[w.kind]){wm[w.kind]=wm[w.kind]||TEX[MAPS[w.kind]]();o.map=wm[w.kind];}const m=new THREE.Mesh(geo(buf,w),M(MAPS[w.kind]?0xffffff:COL[w.kind],o));m.castShadow=m.receiveShadow=true;m.userData.w=w;wallMesh[w.i]=m;scene.add(m);});
-  R=buildRecord();
+  buildNav(buf);tools();R=buildRecord();
   // layers: one instanced mesh per kind, sorted by time, so "what is on the record by now" is just a count
   const unit=new THREE.BoxGeometry(1,1,1),cyl=new THREE.CylinderGeometry(1,1,1,12),ball=new THREE.SphereGeometry(1,12,8);
   const mkLayer=(name,list,geom,mat,fill)=>{list.sort((a,b)=>a.t-b.t);const parts=[];list.forEach(r=>fill(r,parts));if(!parts.length)return;const m=new THREE.InstancedMesh(geom,mat,parts.length),d=new THREE.Object3D();parts.forEach((p,i)=>{p.set(d);d.updateMatrix();m.setMatrixAt(i,d.matrix);});m.castShadow=true;m.receiveShadow=true;m.count=0;scene.add(m);const L={name,m,ts:parts.map(p=>p.t),recs:parts.map(p=>p.r),sys:name.replace(/^j/,'')};layers.push(L);return L;};
@@ -246,21 +460,14 @@ function init(buf,mbuf){
   core=new THREE.Mesh(new THREE.BoxGeometry(.45,.32,.3),new THREE.MeshStandardMaterial({color:0x15171A,roughness:.4,emissive:0x16B862,emissiveIntensity:.35,clippingPlanes:[clip]}));core.position.set(f.min[0]+.5,.2,f.max[2]-.9);core.castShadow=true;scene.add(core);
   ring=new THREE.Mesh(new THREE.RingGeometry(.5,.56,40),new THREE.MeshBasicMaterial({color:0x16B862,transparent:true,opacity:.8,side:THREE.DoubleSide,clippingPlanes:[clip],depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.copy(core.position).setY(.05);scene.add(ring);
   marker=new THREE.Mesh(new THREE.RingGeometry(.05,.075,32),new THREE.MeshBasicMaterial({color:0xD23A22,side:THREE.DoubleSide,depthTest:false,transparent:true}));marker.renderOrder=9;marker.visible=false;scene.add(marker);
-  // people
-  Object.entries(CREW).forEach(([id,p])=>{const g=new THREE.Group(),std=(c,r)=>new THREE.MeshStandardMaterial({color:c,roughness:r||.7,clippingPlanes:[clip]}),mat=std(p.c,.6),jeans=std(0x34465c),skin=std(0xd9a57e),hat=std(id==='L1'?0xf4f4f0:0xFFC400,.45),boot=std(0x3a2a1c);
-    const add=(m,x,y,z)=>{m.position.set(x,y,z);m.castShadow=true;g.add(m);return m;};
-    [-.1,.1].forEach(x=>{add(new THREE.Mesh(new THREE.CylinderGeometry(.075,.065,.8,10),jeans),x,.47,0);add(new THREE.Mesh(new THREE.BoxGeometry(.12,.09,.24),boot),x,.045,.04);});
-    add(new THREE.Mesh(new THREE.CylinderGeometry(.19,.17,.58,14),mat),0,1.16,0).scale.z=.62;
-    [1.2,1.02].forEach(y=>{add(new THREE.Mesh(new THREE.CylinderGeometry(.196,.19,.045,14),std(0xdfe3e6,.4)),0,y,0).scale.z=.64;});
-    [-1,1].forEach(sx=>{const arm=add(new THREE.Mesh(new THREE.CylinderGeometry(.05,.045,.56,8),mat),sx*.24,1.15,.04);arm.rotation.x=-.25;arm.rotation.z=sx*.12;add(new THREE.Mesh(new THREE.SphereGeometry(.05,8,6),skin),sx*.27,.86,.11);});
-    add(new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.08,8),skin),0,1.49,0);add(new THREE.Mesh(new THREE.SphereGeometry(.115,16,12),skin),0,1.62,0);
-    add(new THREE.Mesh(new THREE.SphereGeometry(.135,16,10,0,6.283,0,1.45),hat),0,1.655,0);add(new THREE.Mesh(new THREE.CylinderGeometry(.19,.19,.016,20),hat),0,1.67,.02);
-    if(p.d==='Clip')add(new THREE.Mesh(new THREE.BoxGeometry(.09,.07,.035),std(0x15171A,.4)),.13,.9,.115);
-    g.visible=false;scene.add(g);workers.push({id,p,g});});
+  // people and their vans
+  Object.entries(CREW).forEach(([id,p])=>workers.push(makePerson(id,p)));makeVan(TRUCK.A.van);makeVan(TRUCK.B.van);
   $('days').innerHTML=DAYS.map((d,i)=>`<button type="button" data-d="${i+1}">Day ${i+1}<small>${d.n}</small></button>`).join('');
   ownerPanel();
   $('load').remove();resize();addEventListener('resize',resize);log(T(1,DAY0),'<b>Site Core online.</b> Plans for both units loaded.');apply();requestAnimationFrame(loop);
-  window.JMSITE={setTime:(d,m)=>{jump(T(d,m));},mode:m=>setMode(m),level:l=>{level=l;apply();},pick:i=>select(i>=0?H.walls[i]:null),cut:(i,t,y)=>{const w=H.walls[i];const p=[0,w.min[1]+y,0];p[w.ax]=w.min[w.ax]+t;p[2-w.ax]=(w.min[2-w.ax]+w.max[2-w.ax])/2;checkCut(w,p);},
+  window.JMSITE={calls:()=>renderer.info.render.calls,play:f=>{playing=true;speed=f||1;syncPlay();},screen:id=>{const w=workers.find(k=>k.id===id);const v=w.g.position.clone().setY(w.g.position.y+1);v.project(cam);const r=canvas.getBoundingClientRect();return {x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height,vis:w.g.visible};},sel:()=>selW,worker:id=>selectWorker(id),people:()=>workers.filter(w=>w.g.visible).map(w=>{const sg=segAt(w.id,now);return {id:w.id,x:+w.g.position.x.toFixed(2),y:+w.g.position.y.toFixed(2),z:+w.g.position.z.toFixed(2),k:sg&&sg.k,doing:doing(w.id,now)};}),
+    plan:()=>{const o={fails:NAV.fails||0,days:{}};Object.entries(PLAN).forEach(([id,D])=>Object.entries(D).forEach(([d,P])=>{let wk=0,wl=0,len=0;P.segs.forEach(s=>{if(s.k==='walk'){wk+=s.t1-s.t0;pathOf(s);len+=s.len;}else wl+=s.t1-s.t0;});(o.days[d]=o.days[d]||[]).push({id,stops:P.segs.filter(s=>s.k==='work').length,walkMin:Math.round(wk),workMin:Math.round(wl),metres:Math.round(len),speed:+(len/wk*RATE).toFixed(2),logs:P.logs.length,end:hm(minOf(P.segs[P.segs.length-1].t1))});}));o.fails=NAV.fails||0;return o;},
+    setTime:(d,m)=>{jump(T(d,m));},mode:m=>setMode(m),level:l=>{level=l;apply();},pick:i=>select(i>=0?H.walls[i]:null),cut:(i,t,y)=>{const w=H.walls[i];const p=[0,w.min[1]+y,0];p[w.ax]=w.min[w.ax]+t;p[2-w.ax]=(w.min[2-w.ax]+w.max[2-w.ax])/2;checkCut(w,p);},
     still:()=>{playing=false;ctl.autoRotate=false;window.__still=1;syncPlay();},look:(x,y,z,tx,ty,tz)=>{cam.position.set(x,y,z);ctl.target.set(tx,ty,tz);ctl.update();},filter:k=>{filt=k;apply();},walls:()=>H.walls.map(w=>({i:w.i,kind:w.kind,lvl:w.lvl,n:R.filter(r=>r.w===w.i&&r.L!=='stud'&&r.L!=='dry').length}))};
 }
 function resize(){const w=view.clientWidth,h=view.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?50:38;cam.updateProjectionMatrix();}
@@ -305,7 +512,7 @@ function showDetail(w){detail.clear();if(!(wallClosed(w)&&w.kind==='stud'&&(mode
 function wallStory(w){
   const rs=R.filter(r=>r.w===w.i&&r.t<=now),by=L=>rs.filter(r=>r.L===L),row=[];
   const oa=2-w.ax,ctr=(w.min[oa]+w.max[oa])/2,face=w.th/2;
-  const who=r=>{const c=CREW[r.by];return `${c.n} ${r.by} · ${c.d} · ${when(r.t)}`;};
+  const who=r=>{const c=CREW[r.by];return `${who_(r.by)} · ${c.d} · ${when(r.t)}`;};
   const li=(c,t,sub)=>row.push(`<li><i style="background:${hex(c)}"></i><span>${t}</span>${sub?`<em>${sub}</em>`:''}</li>`);
   const st=by('stud');if(st.length)li(COL.lumber,`${st.filter(r=>H.studs[r.i][4]>.5).length} studs, 16 in apart`,who(st[0]));
   Object.keys(SYS).forEach(k=>{const ps=by(k);if(!ps.length)return;const P=ps.map(r=>E.pipes[r.i]),len=P.reduce((s,p)=>s+inLen(w,p),0),od=Math.max(...P.map(p=>p.od));
@@ -319,14 +526,14 @@ function wallStory(w){
   return row;
 }
 function select(w){
-  sel=w;cutAt=null;marker.visible=false;
+  sel=w;selW=null;cutAt=null;marker.visible=false;
   if(!w){$('card').classList.remove('on');apply();return;}
   if(mode==='owner'||mode==='see')mode='job';
   const rows=wallStory(w),rooms=[...new Set(R.filter(r=>r.w===w.i&&r.room&&room(r.room)&&room(r.room).lvl===w.lvl).map(r=>rname(r.room)))].slice(0,2);
   const dry=R.find(r=>r.L==='dry'&&r.i===w.i),closed=wallClosed(w);
   $('cardIn').innerHTML=`<h3>${TYPE[w.type]||w.type}</h3><div class="t">${ft(w.len)} long · floor ${Math.max(w.lvl,1)}${rooms.length?' · '+rooms.join(' / '):''}</div>
     <ul>${rows.join('')||'<li><i style="background:#ccc"></i><span>Nothing on the record in this wall yet.</span></li>'}</ul>
-    ${dry&&closed?`<p class="t" style="margin:8px 0 0">Closed by Drywall ${dry.by} at ${when(dry.t)}. Everything above was saved while it was open.</p>`:''}
+    ${dry&&closed?`<p class="t" style="margin:8px 0 0">Closed by ${who_(dry.by)} at ${when(dry.t)}. Everything above was saved while it was open.</p>`:''}
     ${w.kind==='stud'&&rows.length>1?`<figure><img id="snap" alt="This wall before drywall"><figcaption>Before drywall, rendered from the record</figcaption></figure>`:''}
     <div class="acts">${w.kind==='stud'?`<button type="button" class="y" id="aCut">Check before you cut</button>`:''}<button type="button" id="aScan">Scan this wall</button></div>`;
   $('card').classList.add('on');apply();flyTo(w);showCard();
@@ -347,7 +554,7 @@ function checkCut(w,p){
   const live=list.some(h=>h.k==='cable'&&h.d<.05),water=list.some(h=>/cold|hot|waste|heat|storm/.test(h.k)&&h.d<.05);
   const V=live?['no','Stop, live cable']:water?['no','Stop, pipe here']:list.length?['warn','Careful, something close']:['ok','Clear to cut'];
   $('cardIn').innerHTML=`<h3>${ft(u-w.min[w.ax])} along, ${ft(v-w.min[1])} up</h3><div class="verdict ${V[0]}">${V[1]}</div>
-    <ul>${list.map(h=>`<li><i style="background:${hex(COL[h.k]||COL.box)}"></i><span>${h.t[0].toUpperCase()+h.t.slice(1)}, ${h.d<.006?'right here':inch(h.d)+' away'}</span><em>${h.deep>0?inch(h.deep)+' behind the drywall · ':''}${CREW[h.r.by].n} ${h.r.by}, ${when(h.r.t)}</em></li>`).join('')||'<li><i style="background:#16B862"></i><span>Nothing on the record within 6 in.</span></li>'}</ul>
+    <ul>${list.map(h=>`<li><i style="background:${hex(COL[h.k]||COL.box)}"></i><span>${h.t[0].toUpperCase()+h.t.slice(1)}, ${h.d<.006?'right here':inch(h.d)+' away'}</span><em>${h.deep>0?inch(h.deep)+' behind the drywall · ':''}${who_(h.r.by)}, ${when(h.r.t)}</em></li>`).join('')||'<li><i style="background:#16B862"></i><span>Nothing on the record within 6 in.</span></li>'}</ul>
     <p class="t" style="margin-top:8px">Tap again to check another spot.</p>`;
   $('card').classList.add('on');showCard();
   marker.position.set(...p);const n=new THREE.Vector3();n.setComponent(oa,1);marker.lookAt(marker.position.clone().add(n));marker.position.setComponent(oa,p[oa]+(cam.position.getComponent(oa)>p[oa]?1:-1)*(w.th/2+.01));marker.visible=true;cutAt=p;apply();
@@ -406,7 +613,7 @@ function ownerPanel(){
 }
 function setMode(m,keepSel){mode=m;filt=null;document.querySelectorAll('#chips button').forEach(x=>x.setAttribute('aria-pressed','false'));
   if(m==='owner'||m==='cut'){if(now<T(8,DAY1))jump(T(8,DAY1));playing=false;syncPlay();}
-  $('hint').textContent=m==='owner'?'Pick a system to find it.':m==='see'?'Drywall off. Tap a wall.':'Drag to turn. Tap a wall.';
+  $('hint').textContent=m==='owner'?'Pick a system to find it.':m==='see'?'Drywall off. Tap a wall.':'Tap a wall or a worker.';
   if(m==='owner'||m==='see'){level=m==='owner'?0:level;const home=level===0;fly={p0:cam.position.clone(),t0:ctl.target.clone(),p:new THREE.Vector3(home?10.5:7.5,home?11:7.2,home?11.5:8.5),t:new THREE.Vector3(-.4,home?2:.9,.4),k:0};}
   if(m==='cut'){$('hint').textContent='Tap a finished wall to check it.';if(!keepSel){sel=null;cutHelp(null);$('cardIn').querySelector('.t').textContent='Tap any finished inside wall where you plan to drill or cut.';}}
   else{marker.visible=false;if(!keepSel){sel=null;$('card').classList.remove('on');}}
@@ -414,12 +621,15 @@ function setMode(m,keepSel){mode=m;filt=null;document.querySelectorAll('#chips b
 
 /* ---------- input ---------- */
 const ray=new THREE.Raycaster(),pt=new THREE.Vector2();let down=null;
-canvas.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];fly=null;});
-canvas.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;const r=canvas.getBoundingClientRect();pt.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(pt,cam);
+canvas.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];fly=null;follow=false;});
+canvas.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;const wid=pickWorker(e);if(wid){selectWorker(wid);return;}const r=canvas.getBoundingClientRect();pt.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(pt,cam);
   const hits=ray.intersectObjects(wallMesh.filter(m=>m.visible||(!wallClosed(m.userData.w)))).filter(h=>h.point.y<clip.constant&&h.object.userData.w.kind!=='found');
   if(mode==='cut'){const h=hits.find(h=>h.object.userData.w.kind==='stud'&&wallClosed(h.object.userData.w))||hits[0];if(h){const w=h.object.userData.w;if(w.kind!=='stud'){select(w);return;}checkCut(w,h.point.toArray());}return;}
   const h=hits.find(h=>h.object.userData.w.kind==='stud')||hits[0];select(h?h.object.userData.w:null);});
 $('cardX').onclick=()=>{select(null);};
+canvas.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||e.buttons)return;const id=pickWorker(e);if(id!==hov){hov=id;canvas.style.cursor=id?'pointer':'';}});
+canvas.addEventListener('pointerleave',()=>{hov=null;});
+$('crew').onclick=e=>{const b=e.target.closest('button');if(b)selectWorker(b.dataset.w);};
 $('modeSeg').onclick=e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m);};
 $('lvlSeg').onclick=e=>{const b=e.target.closest('button');if(b){level=+b.dataset.lv;apply();}};
 $('days').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(mode!=='job')setMode('job');jump(T(+b.dataset.d,DAY0));playing=true;syncPlay();};
@@ -430,41 +640,35 @@ $('sig').onclick=function(){signal=!signal;this.setAttribute('aria-pressed',!sig
 let held=0;
 
 /* ---------- the clock ---------- */
-function jump(t){now=t;ev=evts.findIndex(e=>e.t>t);if(ev<0)ev=evts.length;$('feed').innerHTML='';const past=evts.filter(e=>e.t<=t&&e.t>t-1440*2).slice(-6);past.forEach(e=>logEv(e,true));lastDay=dayOf(t);nP=evts.filter(e=>e.bad&&e.t<=t).length;if(sel&&mode==='job')select(sel);apply();}
+function jump(t){now=t;jumped=true;ev=evts.findIndex(e=>e.t>t);if(ev<0)ev=evts.length;$('feed').innerHTML='';const past=evts.filter(e=>e.t<=t&&e.t>t-1440*2).slice(-6);past.forEach(e=>logEv(e,true));lastDay=dayOf(t);nP=evts.filter(e=>e.bad&&e.t<=t).length;if(sel&&mode==='job')select(sel);apply();}
 function log(t,msg,bad,quiet){const f=$('feed'),d=document.createElement('div');d.className=(quiet?'':'new')+(bad?' bad':'');d.innerHTML=`<span>D${dayOf(t)} ${hm(minOf(t)).replace(/ [ap]m/,'')}</span><div>${msg}</div>`;f.prepend(d);while(f.children.length>40)f.lastChild.remove();}
 function logEv(e,quiet){const c=CREW[e.c];
-  if(e.msg){log(e.t,`<b>${c.n} ${e.c}.</b> ${e.msg}`,e.bad,quiet);return;}
+  if(e.msg){log(e.t,`<b>${who_(e.c)}.</b> ${e.msg}`,e.bad,quiet);return;}
   const kinds={};e.recs.forEach(r=>{const k=r.L==='stud'?'studs':r.L==='dry'?'walls closed':r.L==='item'?E.items[r.i].n.toLowerCase()+'s':r.L==='cable'?'cable runs':r.L==='plate'?'nail plates':r.L[0]==='j'?'fittings':SYS[r.L].toLowerCase()+' runs';kinds[k]=(kinds[k]||0)+1;});
   const what=Object.entries(kinds).slice(0,3).map(([k,n])=>n+' '+(n===1?k.replace(/s$/,'').replace(/ runs$/,' run'):k)).join(', ');
   if(!signal&&!quiet)held+=e.n;
-  log(e.t,`<b>${rname(e.room&&e.room[0]==='_'?null:e.room)}.</b> ${what}.<small>${c.n} ${e.c}, ${c.d} → Site Core${signal?'':' (offline, saved on site)'}</small>`,false,quiet);
-  if(!quiet){const wk=workers.find(w=>w.id===e.c);if(wk&&wk.g.visible)pulse(wk.g.position);}}
+  log(e.t,`<b>${e.room&&e.room[0]==='_'?'Below the floor, unit '+e.room.slice(-1):rname(e.room)}.</b> ${what}.<small>${who_(e.c)}, ${c.d} → Site Core${signal?'':' (offline, saved on site)'}</small>`,false,quiet);}
 function pulse(from){const a=from.clone().setY(from.y+1.8),b=core.position.clone().setY(.4),mid=a.clone().add(b).multiplyScalar(.5).setY(Math.max(a.y,b.y)+1.2);
   const curve=new THREE.QuadraticBezierCurve3(a,mid,b),g=new THREE.TubeGeometry(curve,24,.025,6,false),m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:signal?0x16B862:0xFFC400,transparent:true,opacity:.9,clippingPlanes:[]}));scene.add(m);pulses.push({m,t:0});}
 let bannerT=0;
-function step(dt){
+function step(dt,rt){
   if(playing){let m=minOf(now)+dt;if(m>DAY1){const d=dayOf(now);if(d>=8){now=T(8,DAY1);playing=false;syncPlay();log(now,'<b>Job done.</b> Tap Owner to see what the buyer gets.');}else{now=T(d+1,DAY0);}}else now=T(dayOf(now),Math.max(DAY0,m));}
   while(ev<evts.length&&evts[ev].t<=now){const e=evts[ev++];if(e.bad)nP++;logEv(e);}
   const d=dayOf(now);if(d!==lastDay){lastDay=d;if(playing){$('bnT').textContent='Day '+d+' · '+DAYS[d-1].n;$('bnS').textContent=DAYS[d-1].crew.map(c=>CREW[c].n).filter((v,i,a)=>a.indexOf(v)===i).join(', ');$('banner').classList.add('on');clearTimeout(bannerT);bannerT=setTimeout(()=>$('banner').classList.remove('on'),2200);}}
-  // people: on site only on their days, walking their rooms
-  const today=DAYS[d-1].crew,work=minOf(now)>=DAY0&&minOf(now)<DAY1;
-  workers.forEach((w,i)=>{const on=today.includes(w.id)&&work&&mode!=='owner';w.g.visible=on;if(!on)return;
-    const rt=(CREW[w.id].route||[]).filter(s=>dayOf(s.t0)===d);let seg=rt.find(s=>now>=s.t0&&now<s.t1)||rt[rt.length-1];if(!seg)return;
-    let r=room(seg.room);if(!r){const lv=+String(seg.room).slice(1)||1;r=H.rooms.find(x=>x.lvl===Math.max(lv,1)&&x.unit===(w.id.endsWith('2')?'B':'A'));}
-    const ph=(now-seg.t0)/Math.max(1,seg.t1-seg.t0),a=ph*6.283*1.5+i,rx=Math.min(.8,(r.max[0]-r.min[0])/2-.35),rz=Math.min(.8,(r.max[2]-r.min[2])/2-.35);
-    const tx=cx(r)+Math.cos(a)*rx,tz=cz(r)+Math.sin(a)*rz;const k=w.g.userData.placed?.08:1;w.g.userData.placed=1;w.g.position.x+=(tx-w.g.position.x)*k;w.g.position.z+=(tz-w.g.position.z)*k;w.g.position.y+=(r.min[1]-w.g.position.y)*k;
-    if(Math.hypot(tx-w.g.position.x,tz-w.g.position.z)>.02)w.g.rotation.y=Math.atan2(tx-w.g.position.x,tz-w.g.position.z);});
-  $('crew').innerHTML=today.map(id=>{const c=CREW[id],rt=(c.route||[]).filter(s=>dayOf(s.t0)===d),sg=rt.find(s=>now>=s.t0&&now<s.t1);return `<div class="${work?'':'off'}"><i style="background:${hex(c.c)}"></i><b>${c.n}</b>&nbsp;${id} · ${c.d}<span>${!work?'Off site':sg?rname(sg.room&&sg.room[0]==='_'?null:sg.room):'Wrapping up'}</span></div>`;}).join('');
   $('clock').innerHTML=`<small>Day ${d} · ${DAYS[d-1].n}</small>${hm(Math.min(minOf(now),DAY1))}`;
   $('nItems').textContent=R.filter(r=>r.t<=now&&r.L!=='dry').length;$('nWalls').textContent=R.filter(r=>r.L==='dry'&&r.t<=now).length+' of '+R.filter(r=>r.L==='dry').length;$('nP').textContent=nP;
+  peopleStep(rt);
 }
-let tick=0;
+let tick=0;const RATE=7; // minutes of the job clock per second
 function loop(t){requestAnimationFrame(loop);const dt=Math.min(.1,(t-last)/1000||0);last=t;
-  const before=now;step(playing?dt*26*speed:0);if(now!==before||dirty){if((tick++)%3===0||!playing)apply();}
+  if(document.hidden)return;const before=now;step(playing?dt*RATE*speed:0,t/1000);if(now!==before||dirty){if((tick++)%3===0||!playing)apply();}
   pulses.forEach(p=>{p.t+=dt;p.m.material.opacity=Math.max(0,.9-p.t*.9);});for(let i=pulses.length-1;i>=0;i--)if(pulses[i].t>1){scene.remove(pulses[i].m);pulses[i].m.geometry.dispose();pulses.splice(i,1);}
   const s=1+((t/1400)%1)*1.6;ring.scale.set(s,s,s);ring.material.opacity=.8*(1-((t/1400)%1));ring.material.color.setHex(signal?0x16B862:0xFFC400);
   if(fly){fly.k=Math.min(1,fly.k+dt*1.6);const e=fly.k<.5?2*fly.k*fly.k:1-Math.pow(-2*fly.k+2,2)/2;cam.position.lerpVectors(fly.p0,fly.p,e);ctl.target.lerpVectors(fly.t0,fly.t,e);if(fly.k>=1)fly=null;}
-  ctl.update();renderer.render(scene,cam);}
+  if(selW&&follow&&!fly){const w=workers.find(k=>k.id===selW);if(w&&w.g.visible){const tg=w.g.position.clone().setY(w.g.position.y+1),dv=tg.sub(ctl.target).multiplyScalar(Math.min(1,dt*3));ctl.target.add(dv);cam.position.add(dv);}}
+  ctl.update();if(onScreen)renderer.render(scene,cam);}
+let onScreen=true;if(window.IntersectionObserver)new IntersectionObserver(e=>{onScreen=e[0].isIntersecting;}).observe(view);
+document.addEventListener('visibilitychange',()=>{last=performance.now();});
 })();
 </script>
 </body>

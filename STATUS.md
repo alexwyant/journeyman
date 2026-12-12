@@ -1,6 +1,6 @@
 # Where we are
 
-Updated 2026-12-12. Whoever works on this (a person or their AI helper) updates this file at the end of every session.
+Updated 2026-12-12 (version 1.6). Whoever works on this (a person or their AI helper) updates this file at the end of every session.
 
 **Where it stands:** Ready to show. Demos page walks through five demos in order (Genome, live job site, app, projector, savings calculator). Hardware page has 3D models and parts lists for the Clip, Crown, Tester Link, Site Core and Room Harness. Every page shares one menu and a footer that links to every page.
 
@@ -35,6 +35,9 @@ Updated 2026-12-12. Whoever works on this (a person or their AI helper) updates 
 - `plan.html` rewritten: problem worker first, five phases with go or stop gates, go to market (Hudson Valley electricians, unions and trade schools, supply houses), hiring order, funding (bootstrap, $1.5M seed, about $8M Series A, estimate), risks, and the $30M plus outcome with PlanGrid, Levelset and Samsara as comparables.
 - For whoever edits `investors.html`: BLS now shows 821,000 electricians (2025), not 818,700 (2024). Its model numbers update on their own from `model.js`.
 - **Decide:** how Site Core is paid for. Selling it cuts peak cash the most.
+
+**Walking crews, Dec 12 (PR "Walking crews on the live job site", version 1.6):** `site.html` now has people walking the house. Each worker is a low poly person built in code (hard hat in the trade colour, tool belt, boots, a tool in hand at work) with a walk cycle; name tag shows on hover or tap. Paths come from the real walls: each floor is sliced 50 cm up into a 10 cm grid, so people go through doorways and up the real stairs, and from one unit to the other they walk outside. Each day the plan sends a worker from the van to stop after stop (nearest first), they face the wall and work (kneel for low boxes, reach up for lights) while items appear, a line flies to Site Core as each item is saved, and they walk back out the front door when done (plumbers leave mid morning on wire day). More crew: Omar (heating helper), Nate (electrician), Rosa (painter, day 8); busy days have up to 8 people. Tap a worker or their name in On site today: card with what they are doing, items saved today and their device; the camera follows them until you drag. Clock runs 7 job minutes a second (was 26) so walking reads as walking; Fast is 4x. Rendering stops when the tab is hidden or the demo is scrolled off screen.
+**Next for the demo:** more natural people (a rigged model with real animation), carry things (sheets of drywall, pipe), ladders for ceiling work, people avoid each other.
 
 **Name ideas (Dec 12, not public).** Quick web checks only, no trademark search yet.
 1. Witnessmark: the mark a tradesman leaves so the next person knows where things go. No construction tech hit.
