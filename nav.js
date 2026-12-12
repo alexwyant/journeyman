@@ -3,7 +3,7 @@
    Add a new page to PAGES and it shows up everywhere. */
 (function(){
 // Site version: bump on every change that goes to main (see AGENTS.md). Shown in the menu bar and the footer.
-const VERSION = '1.5', UPDATED = 'Dec 12, 2026';
+const VERSION = '1.6', UPDATED = 'Dec 12, 2026';
 'use strict';
 const PAGES = [
   {f:'index.html', t:'Home', d:'The pitch in one page', top:1},
