@@ -42,6 +42,16 @@
 .note{font-size:13px;color:var(--quiet);margin-top:8px}
 .how{margin:28px 0 40px}
 .how ol{margin:10px 0 0;padding-left:20px}.how li{margin:6px 0}
+.view{aspect-ratio:4/3}.loading{position:absolute;inset:0;display:grid;place-items:center;font-weight:700;color:var(--quiet)}.loading[hidden]{display:none}
+.vt{position:absolute;right:12px;bottom:12px;display:grid;grid-template-columns:repeat(2,40px);gap:6px}
+.vt button{width:40px;height:40px;font:800 20px var(--body);border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.94);cursor:pointer;color:var(--ink)}
+.tools{right:110px}.label{left:12px;right:auto;top:12px;max-width:70%}
+.parts{margin-top:12px}.ph2{display:flex;justify-content:space-between;align-items:center}.ph2 h3{font-size:22px}
+.lnk{background:none;border:0;color:var(--ink);font:700 14px var(--body);text-decoration:underline;cursor:pointer}
+#tree{columns:2 220px;column-gap:18px}.tg{break-inside:avoid;margin-bottom:10px}.tg>b{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--quiet);margin:4px 0}
+.tr{display:flex;align-items:center;gap:6px}.eye{width:16px;height:16px;border-radius:50%;border:2px solid var(--ink);background:var(--ink);cursor:pointer;flex:none;padding:0}.eye[aria-pressed=false]{background:transparent;opacity:.5}
+.tn{background:none;border:0;padding:4px 2px;font:500 14px var(--body);color:var(--ink);cursor:pointer;text-align:left}.tn.on{font-weight:800;background:#FFF0B3;border-radius:4px}
+@media(max-width:600px){.tools{right:12px;bottom:110px}.vt{grid-template-columns:repeat(3,40px)}}
 </style>
 </head>
 <body>
@@ -59,11 +69,12 @@
 
 <main class="wrap">
   <div class="stage">
-    <div class="view" id="view"><canvas id="cv" aria-label="3D model, drag to turn, pinch or scroll to zoom"></canvas>
-      <span class="hint">Drag to turn · scroll or pinch to zoom · tap a part</span>
-      <div class="label" id="label"></div>
-      <div class="tools"><button type="button" id="explode" aria-pressed="false">Pull apart</button><button type="button" id="spin" aria-pressed="true">Auto spin</button><button type="button" id="reset">Reset view</button></div>
+    <div><div class="view" id="view"><canvas id="cv" aria-label="3D CAD model. Drag or use the buttons to turn, tap a part to see it"></canvas>
+      <div class="label" id="label"></div><div class="loading" id="loading">Loading the CAD model</div>
+      <div class="vt vt1"><button type="button" data-v="in" title="Zoom in">+</button><button type="button" data-v="out" title="Zoom out">&minus;</button><button type="button" data-v="left" title="Turn left">&#8630;</button><button type="button" data-v="right" title="Turn right">&#8631;</button><button type="button" data-v="up" title="Look from higher">&#8593;</button><button type="button" data-v="down" title="Look from lower">&#8595;</button></div>
+      <div class="tools"><button type="button" data-v="front">Front</button><button type="button" data-v="side">Side</button><button type="button" data-v="top">Top</button><button type="button" data-v="iso">3/4</button><button type="button" id="explode" aria-pressed="false">Pull apart</button><button type="button" id="hideshell" aria-pressed="false">See inside</button><button type="button" id="cut" aria-pressed="false">Cut in half</button><button type="button" id="edges" aria-pressed="true">Edges</button><button type="button" data-v="reset">Reset</button></div>
     </div>
+    <div class="box parts"><div class="ph2"><h3>Parts in the model</h3><button type="button" id="showall" class="lnk">Show all</button></div><p class="note" style="margin:0 0 8px">Tap a name to find it. Tap the dot to hide it. Built in CadQuery from <a href="https://github.com/alexwyant/journeyman/tree/main/cad">cad/assembly.py</a>; bought parts at their datasheet sizes.</p><div id="tree"></div></div></div>
     <div class="side">
       <div class="box" id="info"></div>
       <div class="box"><table class="bom" id="bom"></table><div class="cost" id="cost"></div><p class="note">Prices are single unit retail from the parts list, rounded, to be verified before ordering. At 1,000 units most parts drop 30 to 50 percent.</p></div>
@@ -73,51 +84,13 @@
 
 <footer id="foot"></footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/geometries/RoundedBoxGeometry.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
 <script>
 (function(){
 'use strict';
-const T=window.THREE, $=s=>document.querySelector(s);
-const C={hat:0xFFC400,hat2:0xE5AE00,ink:0x16181b,dark:0x2a2e33,metal:0x9aa3ab,green:0x16B862,glass:0x1b2a3a,copper:0xc8773a,white:0xf2f2ee,red:0xD23A22,blue:0x1F5FBF,board:0x1d5c3a,wood:0xb88a55};
-
-// ---------- realistic look: env lighting, rounded parts, real materials ----------
-const MAT={};
-function mat(c,o){o=o||{};const k=c+JSON.stringify(o);if(MAT[k])return MAT[k];
-  return MAT[k]=new T.MeshPhysicalMaterial(Object.assign({color:c,roughness:.5,metalness:0,envMapIntensity:.45},o));}
-const M={
-  hdpe:()=>mat(0xE0A500,{roughness:.38,clearcoat:.5,clearcoatRoughness:.3}),
-  rubberY:()=>mat(0xD99A00,{roughness:.8}),
-  soft:()=>mat(0x1f2225,{roughness:.6}),
-  softDark:()=>mat(0x1b1d20,{roughness:.7}),
-  glass:()=>mat(0x05070a,{roughness:.04,clearcoat:1,clearcoatRoughness:.02,metalness:.2}),
-  lens:()=>mat(0x0a1620,{roughness:.02,clearcoat:1,metalness:.5}),
-  alu:()=>mat(0xb8bdc2,{roughness:.32,metalness:.9}),
-  steel:()=>mat(0x8f969c,{roughness:.28,metalness:.95}),
-  pcb:()=>mat(0x0f5132,{roughness:.45,clearcoat:.4}),
-  chip:()=>mat(0x111214,{roughness:.35}),
-  gold:()=>mat(0xd4a84a,{roughness:.25,metalness:1}),
-  cellBlue:()=>mat(0x2563c9,{roughness:.35,clearcoat:.5}),
-  foam:()=>mat(0x2e3135,{roughness:1}),
-  nmWhite:()=>mat(0xf1efe8,{roughness:.55}),
-  nmYellow:()=>mat(0xf2c230,{roughness:.55}),
-  ply:()=>mat(0xc9a679,{roughness:.8}),
-};
-const glow=(c,i)=>new T.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:i||1.2});
-function rb(w,h,d,r,m,seg){return new T.Mesh(new T.RoundedBoxGeometry(w,h,d,seg||4,Math.min(r,w/2-.001,h/2-.001,d/2-.001)),m);}
-function plate(w,h,d,r,m,bev){r=Math.min(r,w/2-.001,h/2-.001);bev=Math.min(bev==null?Math.min(.04,d/3):bev,d/2-.001);const sh=new T.Shape(),x=-w/2+bev,y=-h/2+bev,W=w-2*bev,H=h-2*bev,rr=Math.max(.001,r-bev);
-  sh.moveTo(x+rr,y);sh.lineTo(x+W-rr,y);sh.quadraticCurveTo(x+W,y,x+W,y+rr);sh.lineTo(x+W,y+H-rr);sh.quadraticCurveTo(x+W,y+H,x+W-rr,y+H);sh.lineTo(x+rr,y+H);sh.quadraticCurveTo(x,y+H,x,y+H-rr);sh.lineTo(x,y+rr);sh.quadraticCurveTo(x,y,x+rr,y);
-  const geo=new T.ExtrudeGeometry(sh,{depth:d-2*bev,bevelEnabled:true,bevelThickness:bev,bevelSize:bev,bevelSegments:5,curveSegments:20});geo.translate(0,0,-(d-2*bev)/2);return new T.Mesh(geo,m);}
-function cyl(rt,rb_,h,m,seg){return new T.Mesh(new T.CylinderGeometry(rt,rb_,h,seg||40),m);}
-function texMat(draw,w,h,o){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=8;return new T.MeshPhysicalMaterial(Object.assign({map:t,roughness:.5,envMapIntensity:.4},o||{}));}
-function lensAt(g,add,part,x,y,z,r,off,rot){const grp=[];
-  const barrel=cyl(r*1.25,r*1.35,.06,M.soft());barrel.rotation.x=Math.PI/2;barrel.position.set(x,y,z);grp.push(barrel);
-  const ring=new T.Mesh(new T.TorusGeometry(r*1.05,r*.12,16,48),M.alu());ring.position.set(x,y,z+.032);grp.push(ring);
-  const glass=new T.Mesh(new T.SphereGeometry(r,32,16,0,Math.PI*2,0,Math.PI/2.6),M.lens());glass.rotation.x=Math.PI/2;glass.position.set(x,y,z+.02);grp.push(glass);
-  grp.forEach(m=>add(m,part,off));}
-function screws(add,part,pts,z,off){pts.forEach(([x,y])=>{const s=cyl(.022,.022,.012,M.steel(),16);s.rotation.x=Math.PI/2;s.position.set(x,y,z);add(s,part,off);});}
-
-// ---------- products: build(), parts with id, label, explode offset, BOM rows ----------
+const T=window.THREE, $=s=>document.querySelector(s), $$q=s=>[...document.querySelectorAll(s)];
+// ---------- product data (the 3D parts come from cad/out/<id>.glb, built by cad/assembly.py) ----------
 const P={};
 P.crown={name:'Crown',sub:'Hard hat pod',demo:['demo.html','See it draw on a wall'],what:'A small pod that clips to the brim of any hard hat, like a headlamp. It draws layout on the wall, hears and answers out loud, and records the shift.',
  specs:[['Battery','Full 10 h shift'],['Weight','About 180 g'],['Projector','Laser line, 2 m'],['Records','1080p, all shift']],
@@ -128,99 +101,27 @@ P.crown={name:'Crown',sub:'Hard hat pod',demo:['demo.html','See it draw on a wal
   ['tof','Depth sensor','VL53L5CX 8x8 time of flight, measures distance to the wall',1,15],
   ['proj','Laser projector','Laser diode with a line and grid lens, plus driver',1,38],
   ['mics','Mic array','Three I2S MEMS mics, picks your voice out of site noise',3,5],
-  ['spk','Speakers','Two small drivers by the ears, MAX98357A amps',2,9],
+  ['spk','Speakers','Two small drivers on the sides of the pod, MAX98357A amps',2,9],
   ['imu','Motion sensor','BNO055, knows where the head is pointing',1,30],
-  ['batt','Battery pack','Two 21700 cells clipped to the back of the brim, balances the weight',2,8],
+  ['batt','Battery pack','Two 21700 cells in a pod on the back rim, balances the weight',2,8],
   ['sd','Storage','128 GB high endurance card, about 10 h of video',1,20],
   ['priv','Privacy switch','Hard switch cuts camera and mics, LED shows when it records',1,2],
   ['shell','Pod and brim clip','3D printed pod with a steel spring clip, fits any brim',1,12],
- ],
- build(g,add){
-  // shell: a real full brim hard hat profile, turned on a lathe, then stretched front to back
-  const prof=[[0,1.04],[.22,1.03],[.45,.99],[.64,.9],[.8,.76],[.91,.58],[.98,.4],[1.02,.24],[1.05,.14],[1.16,.1],[1.3,.065],[1.42,.03],[1.46,.005],[1.43,-.01],[1.3,.02],[1.12,.06],[1.0,.08]].map(p=>new T.Vector2(p[0],p[1]));
-  const shellG=new T.LatheGeometry(prof,96); const shell=new T.Mesh(shellG,M.hdpe()); shell.material.side=T.DoubleSide; shell.scale.set(1,1,1.2); add(shell,'hat');
-  // three raised ribs over the crown
-  [-.22,0,.22].forEach(x=>{const pts=[];for(let i=0;i<=40;i++){const a=-1.25+2.5*i/40;const r=1.0;pts.push(new T.Vector3(x*(1-Math.abs(a)*.18),.08+Math.cos(a)*.98,Math.sin(a)*r*1.2));}
-    const rib=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),80,x?.035:.05,10),M.hdpe()); add(rib,'hat');});
-  // suspension band inside
-  const band=new T.Mesh(new T.TorusGeometry(.86,.035,10,64),M.softDark()); band.rotation.x=Math.PI/2; band.scale.set(1,1.18,1); band.position.y=.22; add(band,'hat');
-  // the pod: sits on the front of the brim like a headlamp, held by a steel spring clip under the brim edge
-  const O=[0,.2,1.1];
-  const hinge=rb(.3,.07,.16,.02,M.softDark()); hinge.position.set(0,.115,1.5); hinge.rotation.x=.24; add(hinge,'shell',O);
-  const pin=cyl(.022,.022,.36,M.steel(),16); pin.rotation.z=Math.PI/2; pin.position.set(0,.15,1.5); add(pin,'shell',O);
-  const jawT=rb(.22,.018,.3,.008,M.steel()); jawT.position.set(0,.075,1.6); jawT.rotation.x=.24; add(jawT,'shell',O);
-  const jawB=rb(.22,.018,.34,.008,M.steel()); jawB.position.set(0,-.015,1.58); jawB.rotation.x=.24; add(jawB,'shell',O);
-  const jawE=rb(.22,.1,.018,.008,M.steel()); jawE.position.set(0,-.01,1.775); add(jawE,'shell',O);
-  const body=plate(.58,.2,.2,.085,M.soft(),.04); body.position.set(0,.27,1.5); body.rotation.x=-.1; add(body,'shell',O);
-  const face=plate(.52,.15,.02,.06,M.glass(),.006); face.position.set(0,.262,1.606); face.rotation.x=-.1; add(face,'shell',O);
-  lensAt(g,add,'cam',-.15,.262,1.615,.05,[0,.25,1.5]);
-  const tof=rb(.07,.045,.012,.012,mat(0x111111,{roughness:.1,clearcoat:1})); tof.position.set(.0,.268,1.62); add(tof,'tof',[0,.4,1.45]);
-  const pj=rb(.12,.06,.012,.02,glow(0x1fd16a,.9)); pj.position.set(.15,.262,1.622); add(pj,'proj',[.25,.25,1.5]);
-  const led=new T.Mesh(new T.SphereGeometry(.011,16,12),glow(0xff3b2f,1.6)); led.position.set(.235,.315,1.61); add(led,'priv',[.4,.45,1.2]);
-  const sw=rb(.07,.022,.05,.008,M.alu()); sw.position.set(-.2,.375,1.48); add(sw,'priv',[-.4,.45,1.2]);
-  for(let i=0;i<3;i++){const m=cyl(.008,.008,.012,mat(0x050505),12);m.position.set(-.06+i*.09,.374,1.5);add(m,'mics',[0,.6,1.1]);}
-  // inside the pod, seen when pulled apart
-  const board=rb(.46,.014,.14,.006,M.pcb()); board.position.set(0,.27,1.49); add(board,'brain',[0,.85,.75]);
-  const soc=rb(.08,.012,.08,.005,M.chip()); soc.position.set(-.06,.283,1.49); add(soc,'brain',[0,.85,.75]);
-  const sd=rb(.06,.008,.075,.003,mat(0x1b4fa8,{roughness:.4})); sd.position.set(.14,.283,1.49); add(sd,'sd',[.35,1.0,.75]);
-  const imu=rb(.05,.01,.05,.003,M.chip()); imu.position.set(-.17,.283,1.49); add(imu,'imu',[-.35,1.0,.75]);
-  // ear speakers on the suspension
-  [-1,1].forEach(s=>{const pod=rb(.1,.2,.16,.045,M.soft()); pod.position.set(s*.9,.02,.12); add(pod,'spk',[s*.5,-.15,0]);
-    const grill=cyl(.055,.055,.016,mat(0x0d0d0d,{roughness:.9}),28); grill.rotation.z=Math.PI/2; grill.position.set(s*.955,.02,.12); add(grill,'spk',[s*.5,-.15,0]);});
-  // slim battery at the back of the brim, and a flat cable tucked along the brim edge
-  const bp=plate(.5,.16,.2,.07,M.soft(),.04); bp.position.set(0,.25,-1.48); bp.rotation.x=.1; add(bp,'batt',[0,.2,-1.0]);
-  const bj=rb(.3,.018,.3,.008,M.steel()); bj.position.set(0,.085,-1.58); bj.rotation.x=-.24; add(bj,'batt',[0,.2,-1.0]);
-  const cp=[];for(let i=0;i<=30;i++){const a=.2+(Math.PI-.4)*i/30;cp.push(new T.Vector3(Math.sin(a)*1.27,.085,Math.cos(a)*1.27*1.2));}
-  add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(cp),80,.014,8),M.softDark()),'shell',[.25,.1,0]);
- }};
-P.core={name:'Site Core',sub:'Job site AI box',demo:['site.html','See it run a job site'],what:'One rugged box in the gang box. It runs the AI for every hat and phone on site, so nothing waits on cell signal, and it keeps the job record until it can upload.',
- specs:[['AI','67 TOPS'],['Runs','A full shift on battery'],['Serves','Up to 25 hats'],['Storage','2 TB']],
- proto:742, target:430,
+ ],};
+P.core={name:'Site Core',sub:'Job site AI box',demo:['site.html','See it run a job site'],what:'One rugged box in the gang box. It runs the AI for every Clip, hat and phone on site, so nothing waits on cell signal, and it keeps the job record until it can upload.',
+ specs:[['AI','Jetson Orin NX 16GB, 100 TOPS'],['Headroom','About 1.5x the AI and 2x the memory of the Orin Nano'],['Runs','A full shift on battery'],['Storage','2 TB']],
+ proto:1950, target:1350,
  bom:[
-  ['brain','AI computer','NVIDIA Jetson Orin Nano Super kit, runs vision and voice models on site',1,249],
+  ['brain','AI computer','NVIDIA Jetson Orin NX 16GB module, $999 list at 1,000 units',1,999],
+  ['brain','Carrier board','Board the module plugs into: ports, M.2 slots, power (estimate)',1,179],
+  ['fan','Heatsink and fans','Heatsink and fan on the module, intake fan and dust filter in the side wall',1,45],
   ['ssd','Storage','2 TB NVMe drive, keeps a week of the job',1,110],
   ['batt','Battery','12 V 30 Ah LiFePO4, about 10 h, charges off a site outlet',1,140],
   ['radio','Wi-Fi and LTE','Wi-Fi 6 access point plus LTE modem for upload',1,95],
-  ['ant','Antennas','Two outdoor antennas on the lid',2,12],
-  ['case','Rugged case','Waterproof hard case with foam and a mounting plate',1,78],
-  ['pwr','Power board','DC to DC converter, fuse and USB-C out',1,26],
-  ['fan','Fan and filter','Keeps dust out and the computer cool',1,20],
- ],
- build(g,add){
-  const caseM=mat(0x1c1e21,{roughness:.55}), W=2.6,H=1.05,D=1.8;
-  const base=rb(W,H,D,.14,caseM); base.position.y=H/2; add(base,'case');
-  for(let i=0;i<5;i++){const r=rb(.06,.7,D+.04,.03,caseM);r.position.set(-1+i*.5,H*.55,0);if(i!==2)add(r,'case');}
-  const rim=rb(W+.04,.08,D+.04,.04,mat(0x2a2d31,{roughness:.5})); rim.position.y=H-.02; add(rim,'case');
-  // open lid
-  const lidG=new T.Group(); lidG.position.set(0,H,-D/2);
-  const lid=rb(W,.4,D,.14,caseM); lid.position.set(0,.2,D/2); lidG.add(lid);
-  const lidFoam=rb(W-.2,.08,D-.2,.04,M.foam()); lidFoam.position.set(0,-.02,D/2); lidG.add(lidFoam);
-  for(let i=0;i<4;i++){const r=rb(W-.4,.05,.12,.02,caseM);r.position.set(0,.42,.3+i*.4);lidG.add(r);}
-  lidG.rotation.x=-1.95; g.add(lidG);
-  lidG.updateMatrixWorld(true); [...lidG.children].forEach(c=>{c.applyMatrix4(lidG.matrixWorld); add(c,'case',[0,.4,-.6]);}); g.remove(lidG);
-  // latches and handle
-  [-.8,.8].forEach(x=>{const l=rb(.32,.24,.08,.04,M.rubberY());l.position.set(x,H-.18,D/2+.04);add(l,'case');});
-  const hc=new T.CatmullRomCurve3([new T.Vector3(-.45,0,0),new T.Vector3(-.35,.16,0),new T.Vector3(.35,.16,0),new T.Vector3(.45,0,0)]);
-  const handle=new T.Mesh(new T.TubeGeometry(hc,30,.05,12),M.softDark()); handle.position.set(0,.5,D/2+.08); handle.rotation.x=Math.PI/2; add(handle,'case');
-  // inside: foam bed
-  const foam=rb(W-.18,.06,D-.18,.03,M.foam()); foam.position.y=H-.1; add(foam,'case');
-  const top=H-.07;
-  const pcb=rb(1.0,.04,.8,.01,M.pcb()); pcb.position.set(-.6,top+.02,.15); add(pcb,'brain',[-.3,1.3,.3]);
-  const hs=rb(.7,.08,.6,.02,M.alu()); hs.position.set(-.6,top+.08,.15); add(hs,'brain',[-.3,1.3,.3]);
-  for(let i=0;i<11;i++){const f=rb(.025,.26,.56,.005,M.alu());f.position.set(-.92+i*.064,top+.24,.15);add(f,'brain',[-.3,1.3,.3]);}
-  const fanF=rb(.42,.07,.42,.04,M.softDark()); fanF.position.set(-.6,top+.4,.15); add(fanF,'fan',[-.8,1.6,-.2]);
-  for(let i=0;i<7;i++){const bl=rb(.17,.012,.05,.01,mat(0x111111));bl.position.set(-.6,top+.445,.15);bl.rotation.y=i/7*Math.PI*2;bl.translateX(.09);add(bl,'fan',[-.8,1.6,-.2]);}
-  const nv=rb(.38,.02,.1,.005,M.chip()); nv.position.set(-.6,top+.05,-.3); add(nv,'ssd',[-.6,1.5,-.6]);
-  const nvl=new T.Mesh(new T.PlaneGeometry(.3,.07),texMat((x,w,h)=>{x.fillStyle='#e8e8e8';x.fillRect(0,0,w,h);x.fillStyle='#111';x.font='700 30px Arial';x.fillText('NVMe 2TB',12,40);},256,60)); nvl.rotation.x=-Math.PI/2; nvl.position.set(-.6,top+.062,-.3); add(nvl,'ssd',[-.6,1.5,-.6]);
-  const bat=rb(.9,.5,.62,.05,mat(0x18191b,{roughness:.45})); bat.position.set(.62,top+.25,.18); add(bat,'batt',[.6,1.1,.4]);
-  const bl=new T.Mesh(new T.PlaneGeometry(.7,.3),texMat((x,w,h)=>{x.fillStyle='#18191b';x.fillRect(0,0,w,h);x.fillStyle='#E7B10A';x.fillRect(0,0,w,14);x.fillStyle='#fff';x.font='800 48px Barlow, Arial';x.fillText('LiFePO4',20,80);x.font='600 34px Arial';x.fillStyle='#bbb';x.fillText('12.8 V  30 Ah',20,130);},380,160)); bl.position.set(.62,top+.27,.491); add(bl,'batt',[.6,1.1,.4]);
-  [-.25,.25].forEach(x=>{const t=cyl(.04,.04,.05,x<0?mat(0xc62828):mat(0x111111),16);t.position.set(.62+x,top+.52,.18);add(t,'batt',[.6,1.1,.4]);});
-  const radio=rb(.6,.12,.36,.04,mat(0xf0f0ee,{roughness:.4})); radio.position.set(.55,top+.06,-.45); add(radio,'radio',[.8,1.2,-.7]);
-  const rl=new T.Mesh(new T.SphereGeometry(.02,8,8),glow(0x1fd16a,1.5)); rl.position.set(.3,top+.12,-.27); add(rl,'radio',[.8,1.2,-.7]);
-  const pwr=rb(.4,.04,.3,.01,M.pcb()); pwr.position.set(-.05,top+.02,-.45); add(pwr,'pwr',[0,1.4,-.9]);
-  [[-.9],[.9]].forEach(([x])=>{const a=cyl(.035,.05,1.1,mat(0x111111,{roughness:.5}),16);a.position.set(x,H+1.0,-D/2-.25);a.rotation.x=-.25;add(a,'ant',[x*.3,.8,-.4]);
-    const base2=cyl(.07,.07,.08,M.steel(),20);base2.position.set(x,H+.45,-D/2-.11);base2.rotation.x=-.25;add(base2,'ant',[x*.3,.8,-.4]);});
- }};
+  ['ant','Antennas','Two antennas through the lid',2,12],
+  ['case','Rugged case','Waterproof hard case with a printed mounting plate',1,110],
+  ['pwr','Power board','DC to DC converter, fuse, cable glands and USB-C out',1,32],
+ ]};
 P.clip={name:'Clip',sub:'Belt clip, every trade',demo:['demo.html','See it draw on a wall'],what:'Clips on a work belt, a vest or a tripod, so it works for every trade, hard hat or not. It projects lines and marks on the wall, measures, hears you and answers. The heavy thinking runs on Site Core, so the Clip stays light.',
  specs:[['Weight','About 180 g'],['Battery','Full shift, swappable'],['Projects','Level, plumb, marks, outlines'],['Mounts','Belt, vest, tripod, magnet']],
  proto:160, target:58,
@@ -233,112 +134,117 @@ P.clip={name:'Clip',sub:'Belt clip, every trade',demo:['demo.html','See it draw 
   ['audio','Mic and speaker','Hears questions over site noise, answers or use earbuds',1,6],
   ['batt','Battery','Two 18650 cells in a swappable sled',2,5],
   ['mount','Belt clip','Spring steel clip on a swivel, with a magnet and a tripod thread',1,6],
-  ['shell','Housing','Rubber over-molded shell, drop tested to 6 ft',1,8],
+  ['shell','Housing','Rubber over-molded shell, designed for a 6 ft drop (not tested yet)',1,8],
   ['pwr','Charging','USB-C charging and power board',1,4],
- ],
- build(g,add){
-  const bump=plate(1.86,1.86,.46,.5,M.rubberY(),.12); bump.position.z=-.02; add(bump,'shell');
-  const body=plate(1.74,1.74,.6,.44,M.soft(),.1); add(body,'shell');
-  const face=plate(1.5,1.5,.03,.34,M.glass(),.01); face.position.z=.3; add(face,'shell');
-  lensAt(g,add,'cam',-.36,.3,.33,.13,[-.2,.4,1.2]);
-  const tof=rb(.2,.1,.02,.03,mat(0x111111,{roughness:.08,clearcoat:1})); tof.position.set(.3,.34,.33); add(tof,'tof',[.3,.6,1.1]);
-  const pw=rb(.5,.16,.025,.06,glow(0x1fd16a,1)); pw.position.set(0,-.36,.33); add(pw,'proj',[0,-.4,1.3]);
-  const pb=rb(.56,.26,.3,.05,M.softDark()); pb.position.set(0,-.36,.15); add(pb,'proj',[0,-.4,1.3]);
-  for(let i=0;i<4;i++){const m=cyl(.014,.014,.02,mat(0x050505),12);m.rotation.x=Math.PI/2;m.position.set(.5+i*.06,-.05,.33);add(m,'audio',[.6,0,1]);}
-  const ring=new T.Mesh(new T.TorusGeometry(.05,.012,8,24),glow(0xffffff,.9)); ring.position.set(.6,.55,.33); add(ring,'shell');
-  const logo=new T.Mesh(new T.PlaneGeometry(.5,.09),texMat((x,w,h)=>{x.fillStyle='#0b0c0e';x.fillRect(0,0,w,h);x.fillStyle='#E7B10A';x.font='800 46px Barlow, Arial';x.textAlign='center';x.textBaseline='middle';x.fillText('JOURNEYMAN',w/2,h/2+2);},320,58,{transparent:true}));
-  logo.position.set(0,-.62,.325); add(logo,'shell');
-  const spk=cyl(.2,.2,.04,mat(0x0b0b0b,{roughness:.9}),32); spk.rotation.z=Math.PI/2; spk.position.set(.88,0,0); add(spk,'audio',[.6,0,.2]);
-  const btn=rb(.22,.08,.12,.035,M.rubberY()); btn.position.set(0,.9,0); add(btn,'shell');
-  const usb=rb(.16,.05,.08,.02,mat(0x222222)); usb.position.set(0,-.9,0); add(usb,'pwr',[0,-.6,0]);
-  // inside
-  const pcb=cyl(.7,.7,.03,M.pcb(),48); pcb.rotation.x=Math.PI/2; pcb.position.z=.06; add(pcb,'brain',[0,0,.8]);
-  const soc=rb(.24,.24,.03,.01,M.chip()); soc.position.set(.2,0,.09); add(soc,'brain',[0,0,.8]);
-  const shield=rb(.28,.2,.03,.01,M.alu()); shield.position.set(-.2,-.2,.09); add(shield,'brain',[0,0,.8]);
-  const imu=rb(.1,.1,.02,.005,M.chip()); imu.position.set(-.3,.15,.09); add(imu,'imu',[-.5,-.3,.6]);
-  [-.22,.22].forEach(y=>{const c=cyl(.16,.16,1.1,M.cellBlue(),32);c.rotation.z=Math.PI/2;c.position.set(0,y,-.14);add(c,'batt',[0,y*2.4,-.9]);
-    [-.55,.55].forEach(x=>{const cap=cyl(.06,.06,.012,M.steel(),20);cap.rotation.z=Math.PI/2;cap.position.set(x,y,-.14);add(cap,'batt',[0,y*2.4,-.9]);});});
-  // spring steel belt clip on a swivel
-  const bclip=rb(.42,1.3,.05,.06,M.steel()); bclip.position.set(0,.05,-.45); add(bclip,'mount',[0,0,-1.0]);
-  const lipCurve=new T.CatmullRomCurve3([new T.Vector3(0,-.6,-.45),new T.Vector3(0,-.72,-.42),new T.Vector3(0,-.7,-.33)]);
-  const lip=new T.Mesh(new T.TubeGeometry(lipCurve,20,.025,8),M.steel()); lip.scale.x=8; add(lip,'mount',[0,0,-1.0]);
-  const sw=cyl(.24,.24,.1,M.alu(),40); sw.rotation.x=Math.PI/2; sw.position.set(0,.35,-.38); add(sw,'mount',[0,0,-1.0]);
-  const mag=cyl(.18,.18,.03,mat(0x3a3d41,{roughness:.3,metalness:.6}),40); mag.rotation.x=Math.PI/2; mag.position.set(0,.35,-.44); add(mag,'mount',[0,0,-1.0]);
- }};
-const ORDER=['clip','crown','core'];
+ ],};
 
-// ---------- three.js scene ----------
-function std(c,r,m){return new T.MeshStandardMaterial({color:c,roughness:r==null?.5:r,metalness:m||0});}
-function rbox(w,h,d,c){const m=new T.Mesh(new T.BoxGeometry(w,h,d),std(c,.5)); return m;}
-const cv=$('#cv'), view=$('#view');
-const R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true,preserveDrawingBuffer:true}); R.setPixelRatio(Math.min(2,devicePixelRatio||1)); R.shadowMap.enabled=true; R.shadowMap.type=T.PCFSoftShadowMap; R.outputEncoding=T.sRGBEncoding; R.toneMapping=T.ACESFilmicToneMapping; R.toneMappingExposure=.78; R.physicallyCorrectLights=false;
-const S=new T.Scene(), cam=new T.PerspectiveCamera(35,4/3,.05,100);
+const ORDER=['clip','crown','core'], FILE={clip:'clip',crown:'crown',core:'core'};
+// ---------- materials, named in cad/out/<id>.json ----------
+const MT={shell:[0x2b2f34,.45,0,{clearcoat:.35,clearcoatRoughness:.4}],shellDark:[0x1c1f22,.55,0],rubberY:[0xF2B705,.75,0],rubberDark:[0x161718,.85,0],
+ glass:[0x0a0d12,.05,.1,{clearcoat:1,clearcoatRoughness:.02,transparent:true,opacity:.5}],lens:[0x0b1a2a,.02,.6,{clearcoat:1}],lensGreen:[0x0f3a24,.02,.5,{clearcoat:1}],
+ alu:[0xc3c8cd,.3,.9],steel:[0x9aa1a7,.28,.95],steelBlack:[0x2a2c2e,.35,.8],brass:[0xb9933f,.3,.9],copper:[0xc8773a,.3,.9],
+ pcb:[0x0e5a36,.42,0,{clearcoat:.4}],pcbBlack:[0x141618,.4,0,{clearcoat:.3}],can:[0xb9bec3,.25,.95],chip:[0x111214,.35,0],camera:[0x15171a,.4,0],
+ cellBlue:[0x2a66d1,.32,0,{clearcoat:.6}],speaker:[0x202224,.7,0],flex:[0xc98a2b,.4,0],ledGreen:[0x16B862,.3,0,{emissive:0x16B862,emissiveIntensity:.8}],red:[0xD23A22,.45,0],
+ hatYellow:[0xF4B400,.38,0,{clearcoat:.5,clearcoatRoughness:.25}],caseBlack:[0x24272a,.62,0],latchYellow:[0xF2B705,.45,0],plateGray:[0x8d9196,.6,0],
+ batteryBlue:[0x1d4f9c,.45,0],strap:[0x2b2b2b,.9,0],fanBlack:[0x1a1b1d,.5,0],filter:[0x6b6f73,.95,0]};
+function material(k){const m=MT[k]||[0x888888,.5,0]; const x=new T.MeshPhysicalMaterial(Object.assign({color:m[0],roughness:m[1],metalness:m[2],envMapIntensity:.6},m[3]||{})); x.userData.o=x.opacity; x.userData.t=x.transparent; return x;}
+// ---------- renderer ----------
+const view=$('#view'), cv=$('#cv');
+const R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true,preserveDrawingBuffer:true}); R.setPixelRatio(Math.min(2,devicePixelRatio||1)); R.shadowMap.enabled=true; R.shadowMap.type=T.PCFSoftShadowMap; R.outputEncoding=T.sRGBEncoding; R.toneMapping=T.ACESFilmicToneMapping; R.toneMappingExposure=.9; R.localClippingEnabled=true;
+const S=new T.Scene(), cam=new T.PerspectiveCamera(30,4/3,.001,50);
 try{const pm=new T.PMREMGenerator(R); S.environment=pm.fromScene(new T.RoomEnvironment(),.04).texture;}catch(e){}
-S.add(new T.HemisphereLight(0xffffff,0x8a8478,.12));
-const key=new T.DirectionalLight(0xffffff,.55); key.position.set(3,5,4); key.castShadow=true; key.shadow.mapSize.set(2048,2048); key.shadow.radius=4; key.shadow.bias=-.0005; S.add(key);
-const rim=new T.DirectionalLight(0xfff2cc,.15); rim.position.set(-4,2,-3); S.add(rim);
-const floor=new T.Mesh(new T.CircleGeometry(4,48),new T.ShadowMaterial({opacity:.22})); floor.rotation.x=-Math.PI/2; floor.position.y=-1.05; floor.receiveShadow=true; S.add(floor);
-let G=null, parts=[], cur='crown', boom=0, boomTo=0, spin=true, sel=null;
-let yaw=.6, pitch=.35, dist=5.2, dist0=5.2;
-function size(){const w=view.clientWidth,h=view.clientHeight; R.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix();}
-function load(id){
-  cur=id; if(G) S.remove(G); G=new T.Group(); parts=[]; sel=null;
-  P[id].build(G,(mesh,part,off)=>{mesh.castShadow=true; mesh.receiveShadow=true; mesh.material=Array.isArray(mesh.material)?mesh.material.map(x=>x.clone()):mesh.material.clone(); mesh.userData={part,home:mesh.position.clone(),off:new T.Vector3(...(off||[0,0,0])).multiplyScalar(.9)}; parts.push(mesh); G.add(mesh);});
-  const bb=new T.Box3().setFromObject(G), c=bb.getCenter(new T.Vector3()); G.position.sub(c); G.position.y+= -bb.min.y+c.y-1.0; S.add(G);
-  dist0=Math.max(4.4, bb.getSize(new T.Vector3()).length()*1.55);
-  yaw=.6; pitch=.35; dist=dist0; boom=0; boomTo=0; $('#explode').setAttribute('aria-pressed','false');
-  info(); bom(); $('#label').classList.remove('on');
-  document.querySelectorAll('#picker button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id));
-  try{history.replaceState(null,'','#'+id);}catch(e){}
+S.add(new T.HemisphereLight(0xffffff,0x8a8478,.25));
+const key=new T.DirectionalLight(0xffffff,.7); key.castShadow=true; key.shadow.mapSize.set(2048,2048); key.shadow.radius=4; key.shadow.bias=-.0004; S.add(key); S.add(key.target);
+const floor=new T.Mesh(new T.CircleGeometry(1,64),new T.ShadowMaterial({opacity:.2})); floor.rotation.x=-Math.PI/2; floor.receiveShadow=true; S.add(floor);
+const loader=new T.GLTFLoader(), cache={};
+const cutPlane=new T.Plane(new T.Vector3(-1,0,0),0);
+let G=null, parts=[], meta={}, cur='clip', boom=0, boomTo=0, sel=null, edges=true, cut=false, size0=1;
+const tgt=new T.Vector3(), tgtTo=new T.Vector3(); let yaw=.7,pitch=.32,dist=1,distTo=1,yawTo=.7,pitchTo=.32;
+function fit(){const w=view.clientWidth,h=view.clientHeight; R.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix();}
+function getModel(id){return cache[id]||(cache[id]=Promise.all([fetch('cad/out/'+FILE[id]+'.json').then(r=>r.json()),new Promise((ok,no)=>loader.load('cad/out/'+FILE[id]+'.glb',ok,null,no))]));}
+async function load(id){
+  cur=id; $$q('#picker button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id)); info(); bom(); label(null);
+  $('#loading').hidden=false;
+  let js,gl; try{[js,gl]=await getModel(id);}catch(e){$('#loading').textContent='Could not load the model.'; return;}
+  if(cur!==id) return; $('#loading').hidden=true;
+  if(G) S.remove(G); G=new T.Group(); G.scale.setScalar(.001); parts=[]; meta={}; sel=null;
+  js.parts.forEach(p=>meta[p.key]=p);
+  gl.scene.updateMatrixWorld(true);
+  gl.scene.traverse(o=>{ if(!o.isMesh) return; const k=o.name.replace(/_\d+$/,''), p=meta[k]||meta[o.parent&&o.parent.name]; if(!p) return;
+    if(!o.geometry.attributes.normal) o.geometry.computeVertexNormals(); const m=new T.Mesh(o.geometry,material(p.mat)); m.applyMatrix4(o.matrixWorld); m.castShadow=m.receiveShadow=true; m.material.clippingPlanes=[]; m.material.clipShadows=true; m.material.side=T.DoubleSide;
+    const e=new T.LineSegments(new T.EdgesGeometry(o.geometry,32),new T.LineBasicMaterial({color:0x0b0c0d,transparent:true,opacity:.35})); m.add(e);
+    m.userData={key:p.key,bom:p.bom,home:m.position.clone(),off:new T.Vector3(...p.explode),edge:e,hidden:false}; parts.push(m); G.add(m);});
+  S.add(G);
+  const bb=new T.Box3().setFromObject(G), c=bb.getCenter(new T.Vector3()), sz=bb.getSize(new T.Vector3());
+  G.position.sub(new T.Vector3(c.x,bb.min.y,c.z)); size0=sz.length();
+  floor.scale.setScalar(size0*1.2); floor.position.y=-.0005; key.position.set(size0*1.2,size0*2,size0*1.4); key.shadow.camera.left=key.shadow.camera.bottom=-size0; key.shadow.camera.right=key.shadow.camera.top=size0; key.shadow.camera.far=size0*6; key.shadow.camera.updateProjectionMatrix();
+  home(true); tree(); applyLook();
 }
+function home(now){tgtTo.set(0,(new T.Box3().setFromObject(G)).getSize(new T.Vector3()).y*.45,0); distTo=size0*1.9; yawTo=.7; pitchTo=.32; if(now){tgt.copy(tgtTo);dist=distTo;yaw=yawTo;pitch=pitchTo;}}
 function info(){const p=P[cur]; $('#info').innerHTML=`<div class="kicker">${p.sub}</div><h2 style="margin-top:8px">${p.name}</h2><p>${p.what}</p><div class="specs">${p.specs.map(s=>`<div>${s[0]}<b>${s[1]}</b></div>`).join('')}</div>${p.demo?`<a class="btn" style="margin-top:14px;display:inline-block" href="${p.demo[0]}">${p.demo[1]}</a>`:''}`;}
 const $$=n=>'$'+(n%1?n.toFixed(2):n.toLocaleString());
-function bom(){
-  const p=P[cur], rows=p.bom, total=rows.reduce((a,r)=>a+r[3]*r[4],0);
+function bom(){const p=P[cur], rows=p.bom, total=rows.reduce((a,r)=>a+r[3]*r[4],0);
   $('#bom').innerHTML=`<thead><tr><th>Part</th><th>What it does</th><th>Qty</th><th>Cost</th></tr></thead><tbody>${rows.map(r=>`<tr data-part="${r[0]}"><td><b>${r[1]}</b></td><td><small>${r[2]}</small></td><td>${r[3]||'-'}</td><td>${r[3]?$$(+(r[3]*r[4]).toFixed(2)):'-'}</td></tr>`).join('')}</tbody><tfoot><tr><td colspan="3">Parts, one unit</td><td>${$$(Math.round(total))}</td></tr></tfoot>`;
-  $('#cost').innerHTML=`<div>Parts<b>${$$(Math.round(total))}</b></div><div>Prototype, built<b>${$$(p.proto)}</b></div><div>Target at 1,000<b>${$$(p.target)}</b></div>`;
-}
-function pick(part){
-  sel=part; document.querySelectorAll('#bom tbody tr').forEach(t=>t.classList.toggle('on',t.dataset.part===part));
-  parts.forEach(m=>{const on=!part||m.userData.part===part; (Array.isArray(m.material)?m.material:[m.material]).forEach(mt=>{ if(mt.userData.o==null){ mt.userData.o=mt.opacity; mt.userData.t=mt.transparent; } mt.transparent=on?mt.userData.t:true; mt.opacity=on?mt.userData.o:.15; mt.depthWrite=on; }); });
-  const row=P[cur].bom.find(r=>r[0]===part), L=$('#label');
-  if(row){L.innerHTML=`<b>${row[1]}</b>${row[2]}`; L.classList.add('on');} else L.classList.remove('on');
-  if(part && !boomTo){boomTo=1; $('#explode').setAttribute('aria-pressed','true');}
-}
-// picker
+  $('#cost').innerHTML=`<div>Parts<b>${$$(Math.round(total))}</b></div><div>Prototype, built<b>${$$(p.proto)}</b></div><div>Target at 1,000<b>${$$(p.target)}</b></div>`;}
+function tree(){const groups={}; parts.forEach(m=>{const p=meta[m.userData.key]; (groups[p.group||'Parts']=groups[p.group||'Parts']||new Set()).add(p.key);});
+  $('#tree').innerHTML=Object.entries(groups).map(([g,ks])=>`<div class="tg"><b>${g}</b>${[...ks].map(k=>`<div class="tr" data-k="${k}"><button type="button" class="eye" data-eye="${k}" aria-pressed="true" title="Show or hide"></button><button type="button" class="tn" data-pk="${k}">${meta[k].label}</button></div>`).join('')}</div>`).join('');}
+function label(k){const L=$('#label'); if(!k){L.classList.remove('on');return;} const p=meta[k], row=p&&p.bom&&P[cur].bom.find(r=>r[0]===p.bom);
+  L.innerHTML=`<b>${p.label}</b>${row?row[2]:''}`; L.classList.add('on');}
+function applyLook(){parts.forEach(m=>{const u=m.userData, on=!sel||sel.has(u.key); const mt=m.material;
+  m.visible=!u.hidden; mt.transparent=on?mt.userData.t:true; mt.opacity=on?mt.userData.o:.12; mt.depthWrite=on&&!mt.userData.t; mt.emissive=mt.emissive||new T.Color(); if(on&&sel) mt.emissive.setHex(0x3a2a00); else if(!MT[meta[u.key].mat]?.[3]?.emissive) mt.emissive.setHex(0);
+  mt.clippingPlanes=cut?[cutPlane]:[]; mt.needsUpdate=true; u.edge.visible=edges&&on; u.edge.material.clippingPlanes=cut?[cutPlane]:[];});
+  $$q('#tree .tn').forEach(b=>b.classList.toggle('on',!!sel&&sel.has(b.dataset.pk)));
+  $$q('#bom tbody tr').forEach(t=>t.classList.toggle('on',!!sel&&[...sel].some(k=>meta[k].bom===t.dataset.part)));}
+function select(keys,focus){sel=keys&&keys.length?new Set(keys):null; applyLook(); label(sel?keys[0]:null);
+  if(sel&&focus){const bb=new T.Box3(); parts.filter(m=>sel.has(m.userData.key)&&m.visible).forEach(m=>bb.expandByObject(m)); if(!bb.isEmpty()){bb.getCenter(tgtTo); distTo=Math.max(size0*.45,bb.getSize(new T.Vector3()).length()*2.6);}}
+  if(!sel) home();}
+// picker, BOM, tree
 $('#picker').innerHTML=ORDER.map(id=>`<button type="button" data-id="${id}" aria-pressed="false">${P[id].name}<small>${P[id].sub}</small></button>`).join('');
-$('#picker').addEventListener('click',e=>{const b=e.target.closest('button'); if(b) load(b.dataset.id);});
-$('#bom').addEventListener('click',e=>{const t=e.target.closest('tr[data-part]'); if(t) pick(sel===t.dataset.part?null:t.dataset.part);});
-$('#explode').onclick=()=>{boomTo=boomTo?0:1; $('#explode').setAttribute('aria-pressed',!!boomTo); if(!boomTo) pick(null);};
-$('#spin').onclick=()=>{spin=!spin; $('#spin').setAttribute('aria-pressed',spin);};
-$('#reset').onclick=()=>{yaw=.6;pitch=.35;dist=dist0;pick(null);boomTo=0;$('#explode').setAttribute('aria-pressed','false');};
-// controls
-const pts=new Map(); let moved=0, pinch=0;
-cv.addEventListener('pointerdown',e=>{pts.set(e.pointerId,[e.clientX,e.clientY]); moved=0; cv.setPointerCapture(e.pointerId); spin=false; $('#spin').setAttribute('aria-pressed','false');});
+$('#picker').addEventListener('click',e=>{const b=e.target.closest('button'); if(b){try{history.replaceState(null,'','#'+b.dataset.id);}catch(_){} load(b.dataset.id);}});
+$('#bom').addEventListener('click',e=>{const t=e.target.closest('tr[data-part]'); if(!t) return; const ks=Object.values(meta).filter(p=>p.bom===t.dataset.part).map(p=>p.key); if(!ks.length) return; const same=sel&&ks.every(k=>sel.has(k)); select(same?null:ks,true); if(!same&&!boomTo) setBoom(1); view.scrollIntoView({behavior:'smooth',block:'center'});});
+$('#tree').addEventListener('click',e=>{const eye=e.target.closest('[data-eye]'), n=e.target.closest('[data-pk]');
+  if(eye){const k=eye.dataset.eye, on=eye.getAttribute('aria-pressed')==='true'; eye.setAttribute('aria-pressed',!on); parts.forEach(m=>{if(m.userData.key===k) m.userData.hidden=on;}); applyLook(); return;}
+  if(n){const k=n.dataset.pk; select(sel&&sel.size===1&&sel.has(k)?null:[k],true);}});
+$('#showall').onclick=()=>{parts.forEach(m=>m.userData.hidden=false); $$q('#tree [data-eye]').forEach(b=>b.setAttribute('aria-pressed','true')); applyLook();};
+$('#hideshell').onclick=()=>{const g=Object.values(meta).find(p=>/Housing|Case|Pod/.test(p.group||''))?.group; const ks=Object.values(meta).filter(p=>p.group===g||p.group==='Hard hat').map(p=>p.key);
+  const hide=!parts.some(m=>ks.includes(m.userData.key)&&m.userData.hidden); parts.forEach(m=>{if(ks.includes(m.userData.key)) m.userData.hidden=hide;}); $$q('#tree [data-eye]').forEach(b=>{if(ks.includes(b.dataset.eye)) b.setAttribute('aria-pressed',!hide);}); applyLook(); $('#hideshell').setAttribute('aria-pressed',hide);};
+// view buttons
+function setBoom(v){boomTo=v; $('#explode').setAttribute('aria-pressed',!!v);}
+const VIEWS={front:[0,.02],side:[Math.PI/2,.02],top:[0,1.45],iso:[.7,.32]};
+view.addEventListener('click',e=>{const b=e.target.closest('[data-v]'); if(!b) return; const v=b.dataset.v;
+  if(v==='in') distTo=Math.max(size0*.15,distTo/1.25); else if(v==='out') distTo=Math.min(size0*5,distTo*1.25);
+  else if(v==='left') yawTo-=Math.PI/8; else if(v==='right') yawTo+=Math.PI/8; else if(v==='up') pitchTo=Math.min(1.5,pitchTo+.2); else if(v==='down') pitchTo=Math.max(-.3,pitchTo-.2);
+  else if(VIEWS[v]){yawTo=VIEWS[v][0]+Math.round((yawTo-VIEWS[v][0])/(2*Math.PI))*2*Math.PI; pitchTo=VIEWS[v][1];}
+  else if(v==='reset'){select(null); setBoom(0); cut=false; $('#cut').setAttribute('aria-pressed',false); $('#showall').click(); $('#hideshell').setAttribute('aria-pressed',false); home(); applyLook();}});
+$('#explode').onclick=()=>setBoom(boomTo?0:1);
+$('#cut').onclick=()=>{cut=!cut; $('#cut').setAttribute('aria-pressed',cut); applyLook();};
+$('#edges').onclick=()=>{edges=!edges; $('#edges').setAttribute('aria-pressed',edges); applyLook();};
+// pointer: drag turns, tap picks and focuses, wheel zooms in steady steps
+const pts=new Map(); let moved=0, lastWheel=0;
+cv.addEventListener('pointerdown',e=>{pts.set(e.pointerId,[e.clientX,e.clientY]); moved=0; cv.setPointerCapture(e.pointerId);});
 cv.addEventListener('pointermove',e=>{const p=pts.get(e.pointerId); if(!p) return;
-  if(pts.size===2){const a=[...pts.values()]; const d0=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]); pts.set(e.pointerId,[e.clientX,e.clientY]); const b=[...pts.values()]; const d1=Math.hypot(b[0][0]-b[1][0],b[0][1]-b[1][1]); dist=Math.min(14,Math.max(2,dist*d0/d1)); moved=9; return;}
-  const dx=e.clientX-p[0], dy=e.clientY-p[1]; moved+=Math.abs(dx)+Math.abs(dy); yaw-=dx*.008; pitch=Math.min(1.3,Math.max(-.2,pitch+dy*.006)); pts.set(e.pointerId,[e.clientX,e.clientY]);});
-const up=e=>{const was=pts.has(e.pointerId); pts.delete(e.pointerId); if(was && moved<6 && pts.size===0) tap(e);};
-cv.addEventListener('pointerup',up); cv.addEventListener('pointercancel',e=>pts.delete(e.pointerId));
-cv.addEventListener('wheel',e=>{e.preventDefault(); dist=Math.min(14,Math.max(2,dist*(e.deltaY>0?1.08:.93)));},{passive:false});
+  if(pts.size===2){const a=[...pts.values()]; const d0=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]); pts.set(e.pointerId,[e.clientX,e.clientY]); const b=[...pts.values()]; const d1=Math.hypot(b[0][0]-b[1][0],b[0][1]-b[1][1]); distTo=dist=Math.min(size0*5,Math.max(size0*.15,dist*d0/d1)); moved=9; return;}
+  const dx=e.clientX-p[0], dy=e.clientY-p[1]; moved+=Math.abs(dx)+Math.abs(dy); yawTo=yaw-=dx*.008; pitchTo=pitch=Math.min(1.5,Math.max(-.3,pitch+dy*.006)); pts.set(e.pointerId,[e.clientX,e.clientY]);});
+cv.addEventListener('pointerup',e=>{const was=pts.has(e.pointerId); pts.delete(e.pointerId); if(was&&moved<6&&pts.size===0) tap(e);});
+cv.addEventListener('pointercancel',e=>pts.delete(e.pointerId));
+cv.addEventListener('wheel',e=>{e.preventDefault(); const t=performance.now(); if(t-lastWheel<60) return; lastWheel=t; distTo=Math.min(size0*5,Math.max(size0*.15,distTo*(e.deltaY>0?1.12:1/1.12)));},{passive:false});
 const ray=new T.Raycaster();
 function tap(e){const r=cv.getBoundingClientRect(); ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:-(e.clientY-r.top)/r.height*2+1},cam);
-  const hit=ray.intersectObjects(parts.filter(m=>!m.material.transparent||!sel),false)[0]; const part=hit&&hit.object.userData.part;
-  pick(part && P[cur].bom.some(b=>b[0]===part) && part!==sel ? part : null);}
+  const hits=ray.intersectObjects(parts.filter(m=>m.visible&&(!sel||sel.has(m.userData.key))),false).filter(h=>!cut||cutPlane.distanceToPoint(h.point)>=0);
+  const hit=hits[0]||ray.intersectObjects(parts.filter(m=>m.visible),false)[0]; const k=hit&&hit.object.userData.key;
+  select(k&&!(sel&&sel.size===1&&sel.has(k))?[k]:null,true);}
 // loop
-function frame(){
-  requestAnimationFrame(frame);
-  if(spin) yaw+=.004;
-  boom+=(boomTo-boom)*.12;
-  parts.forEach(m=>{const u=m.userData; m.position.copy(u.home).addScaledVector(u.off,boom);});
-  const d=dist*(1+.45*boom); cam.position.set(Math.sin(yaw)*Math.cos(pitch)*d, Math.sin(pitch)*d+.25*boom, Math.cos(yaw)*Math.cos(pitch)*d); cam.lookAt(0,-.15+.35*boom,0);
-  R.render(S,cam);
-}
-window.addEventListener('resize',size); size();
+function frame(){requestAnimationFrame(frame); if(!G){R.render(S,cam);return;}
+  boom+=(boomTo-boom)*.12; parts.forEach(m=>{const u=m.userData; m.position.copy(u.home).addScaledVector(u.off,boom);});
+  const f=.16; yaw+=(yawTo-yaw)*f; pitch+=(pitchTo-pitch)*f; dist+=(distTo-dist)*f; tgt.lerp(tgtTo,f);
+  const d=dist*(1+.35*boom); cam.position.set(tgt.x+Math.sin(yaw)*Math.cos(pitch)*d, tgt.y+Math.sin(pitch)*d, tgt.z+Math.cos(yaw)*Math.cos(pitch)*d); cam.near=d/200; cam.far=d*20; cam.updateProjectionMatrix(); cam.lookAt(tgt);
+  cutPlane.constant=tgt.x; R.render(S,cam);}
+window.addEventListener('resize',fit); fit();
 load(P[location.hash.slice(1)]?location.hash.slice(1):'clip'); frame();
 document.querySelector('.menu')?.addEventListener('click',e=>{const l=document.getElementById('links');const o=l.classList.toggle('open');e.target.setAttribute('aria-expanded',o)});
 })();
 </script>
+
 <script src="nav.js"></script>
 </body>
 </html>

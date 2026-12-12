@@ -10,16 +10,19 @@
 <link rel="stylesheet" href="style.css">
 <style>
 .ph{padding:clamp(24px,3.5vw,48px) 0 8px}.ph h1{font-size:clamp(38px,5vw,68px);margin-top:12px}
-.grp{padding:clamp(20px,3vw,36px) 0;border-top:1px solid var(--line);margin-top:24px}
-.grp h2{font-size:clamp(26px,3vw,36px);margin:8px 0 16px}
-.rows{display:flex;flex-direction:column;gap:10px}
-.row{display:grid;grid-template-columns:220px 1fr auto;gap:8px 20px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 20px;text-decoration:none;color:var(--ink)}
-a.row:hover{border-color:var(--ink)}
-.row h3{font-size:24px}.row p{font-size:16px;color:var(--ink2)}
-.row .st{font:700 12px var(--body);letter-spacing:.08em;text-transform:uppercase;padding:5px 9px;border-radius:6px;background:var(--card2);white-space:nowrap}
-.row .st.now{background:var(--hat)}
-.row .price{display:block;font-size:13px;color:var(--quiet);margin-top:2px}
-@media(max-width:760px){.row{grid-template-columns:1fr}.row .st{justify-self:start}}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin:24px 0}
+.pc{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.pc .pic{height:210px;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,#f6f5f1,#e2dfd6);overflow:hidden}
+.pc .pic img{max-width:86%;max-height:186px;object-fit:contain}.pc .pic img.cover{max-width:100%;max-height:100%;width:100%;height:100%;object-fit:cover}
+.pc .pic img.tall{max-height:none;width:62%;align-self:start;margin-top:18px;border-radius:18px 18px 0 0;box-shadow:0 4px 18px rgba(0,0,0,.15)}
+.pc .body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:6px;flex:1}
+.pc .n{font:700 12px var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--quiet)}
+.pc h3{font-size:28px}.pc p{font-size:15px;color:var(--ink2)}.pc .price{font-weight:700;font-size:15px}
+.pc .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:10px}.pc .acts a{font-size:14px;padding:9px 14px}
+.grp{padding:clamp(18px,3vw,30px) 0;border-top:1px solid var(--line)}.grp h2{font-size:clamp(24px,3vw,32px);margin:8px 0 12px}
+.mini{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.mini a{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;text-decoration:none;color:var(--ink)}.mini a:hover{border-color:var(--ink)}
+.mini b{display:block;font-size:17px}.mini span{font-size:14px;color:var(--ink2)}
 .note{font-size:13px;color:var(--quiet);margin:14px 0 48px}
 </style>
 </head>
@@ -27,26 +30,18 @@ a.row:hover{border-color:var(--ink)}
 <nav class="nav"><div class="wrap"><a class="brand" href="index.html">Journeyman</a><div class="links" id="links"></div></div></nav>
 <main class="wrap">
   <header class="ph"><div class="kicker">Products</div><h1>One record. Everything feeds it.</h1></header>
-
-  <section class="grp"><div class="kicker">The core</div><h2>What every job gets</h2><div class="rows">
-    <a class="row" href="genome.html"><h3>Building Genome</h3><div><p>The permanent record of what's inside every wall.</p><span class="price">Per job, paid by the builder</span></div><span class="st now">Demo ready</span></a>
-    <a class="row" href="site.html"><h3>Site Core</h3><div><p>The job site box. Runs it all without cell signal.</p><span class="price">$149 per site a month</span></div><span class="st now">Demo ready</span></a>
-    <a class="row" href="app.html"><h3>The app</h3><div><p>Worker's phone and foreman's screen, always in sync.</p><span class="price">$29 per user a month</span></div><span class="st now">Demo ready</span></a>
+  <div class="cards">
+    <div class="pc"><div class="pic"><img class="cover" src="img/wall-see-through.jpg" alt="Building Genome" loading="lazy"></div><div class="body"><span class="n">The record</span><h3>Building Genome</h3><p>See through any finished wall. Every trade adds to it as they work.</p><span class="price">Per job, paid by the builder</span><div class="acts"><a class="btn y" href="genome.html">Try the demo</a></div></div></div>
+    <div class="pc"><div class="pic"><img src="img/clip.png" alt="Clip" loading="lazy"></div><div class="body"><span class="n">On the worker</span><h3>Clip</h3><p>On the belt. Projects marks on the wall, measures and answers.</p><span class="price">$49 per worker a month, hardware included</span><div class="acts"><a class="btn y" href="hardware.html#clip">See it in 3D</a><a class="btn" href="demo.html">Demo</a></div></div></div>
+    <div class="pc"><div class="pic"><img src="img/core.png" alt="Site Core" loading="lazy"></div><div class="body"><span class="n">The job site box</span><h3>Site Core</h3><p>Runs the AI for the whole site with no cell signal.</p><span class="price">$149 per site a month</span><div class="acts"><a class="btn y" href="hardware.html#core">See it in 3D</a><a class="btn" href="site.html">Demo</a></div></div></div>
+    <div class="pc"><div class="pic"><img src="img/crown.png" alt="Crown" loading="lazy"></div><div class="body"><span class="n">On the hard hat</span><h3>Crown</h3><p>The Clip on the brim of any hard hat.</p><span class="price">$99 per worker a month</span><div class="acts"><a class="btn y" href="hardware.html#crown">See it in 3D</a><a class="btn" href="demo.html">Demo</a></div></div></div>
+    <div class="pc"><div class="pic"><img class="tall" src="img/app.png" alt="The app" loading="lazy"></div><div class="body"><span class="n">On the phone</span><h3>The app</h3><p>The worker's list and the foreman's screen, always in sync.</p><span class="price">$29 per user a month</span><div class="acts"><a class="btn y" href="app.html">Try the demo</a></div></div></div>
+  </div>
+  <section class="grp"><div class="kicker">Later</div><h2>Tools that check the work</h2><div class="mini">
+    <a href="trades.html"><b>Tool Link</b><span>Any cordless tool reports what it did.</span></a>
+    <a href="trades.html"><b>Meter reading</b><span>Point a phone or the Clip at any meter. The number is saved.</span></a>
   </div></section>
-
-  <section class="grp"><div class="kicker">On the worker</div><h2>Hands free help</h2><div class="rows">
-    <a class="row" href="hardware.html#clip"><h3>Clip</h3><div><p>On the work belt. Projects marks, measures, answers.</p><span class="price">$49 per worker a month, hardware included</span></div><span class="st">3D model</span></a>
-    <a class="row" href="hardware.html#crown"><h3>Crown</h3><div><p>The hard hat version of the Clip.</p><span class="price">$99 per worker a month</span></div><span class="st">3D model</span></a>
-  </div></section>
-
-  <section class="grp"><div class="kicker">On the tools</div><h2>Tools that check the work</h2><div class="rows">
-    <a class="row" href="trades.html"><h3>Tool Link</h3><div><p>An adapter that makes any cordless tool report what it did.</p></div><span class="st">Concept</span></a>
-    <a class="row" href="trades.html"><h3>Nail Check</h3><div><p>Framers: catches missed nails before the wall is covered.</p></div><span class="st">Concept</span></a>
-    <a class="row" href="trades.html"><h3>Torque Record</h3><div><p>Electricians: proof every connection was tightened right.</p></div><span class="st">Concept</span></a>
-    <a class="row" href="trades.html"><h3>Press Proof</h3><div><p>Plumbers: confirms every fitting was fully pressed.</p></div><span class="st">Concept</span></a>
-    <a class="row" href="app.html"><h3>Meter reading</h3><div><p>Point the Clip or a phone at any meter. The number is saved to the job.</p></div><span class="st">In the app</span></a>
-  </div></section>
-  <p class="note">Prices are planned and not tested with buyers yet. Nothing here is built as hardware yet.</p>
+  <p class="note">Prices are planned and not tested with buyers yet. Nothing here is built as hardware yet; the 3D models are design drafts.</p>
 </main>
 <footer id="foot"></footer>
 <script src="nav.js"></script>

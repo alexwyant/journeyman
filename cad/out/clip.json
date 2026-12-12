@@ -1,0 +1,329 @@
+{
+ "units": "mm",
+ "parts": [
+  {
+   "key": "shell",
+   "label": "Housing",
+   "mat": "shell",
+   "bom": "shell",
+   "group": "Housing",
+   "explode": [
+    0,
+    0,
+    10
+   ]
+  },
+  {
+   "key": "bumper",
+   "label": "Rubber corner guards",
+   "mat": "rubberY",
+   "bom": "shell",
+   "group": "Housing",
+   "explode": [
+    0,
+    0,
+    10
+   ]
+  },
+  {
+   "key": "window",
+   "label": "Front window",
+   "mat": "glass",
+   "bom": "shell",
+   "group": "Housing",
+   "explode": [
+    0,
+    0,
+    26
+   ]
+  },
+  {
+   "key": "label",
+   "label": "Name plate",
+   "mat": "alu",
+   "bom": null,
+   "group": "Housing",
+   "explode": [
+    0,
+    0,
+    22
+   ]
+  },
+  {
+   "key": "button",
+   "label": "Power button",
+   "mat": "rubberDark",
+   "bom": "shell",
+   "group": "Housing",
+   "explode": [
+    0,
+    16,
+    0
+   ]
+  },
+  {
+   "key": "lightpipe",
+   "label": "Status light",
+   "mat": "ledGreen",
+   "bom": null,
+   "group": "Housing",
+   "explode": [
+    0,
+    0,
+    18
+   ]
+  },
+  {
+   "key": "back",
+   "label": "Back plate",
+   "mat": "shellDark",
+   "bom": "shell",
+   "group": "Housing",
+   "explode": [
+    0,
+    0,
+    -18
+   ]
+  },
+  {
+   "key": "screws",
+   "label": "M3 screws (4)",
+   "mat": "steel",
+   "bom": "shell",
+   "group": "Housing",
+   "explode": [
+    0,
+    0,
+    -30
+   ]
+  },
+  {
+   "key": "magnet",
+   "label": "Magnet",
+   "mat": "steel",
+   "bom": "mount",
+   "group": "Mount",
+   "explode": [
+    0,
+    0,
+    -36
+   ]
+  },
+  {
+   "key": "swivel",
+   "label": "Swivel",
+   "mat": "alu",
+   "bom": "mount",
+   "group": "Mount",
+   "explode": [
+    0,
+    0,
+    -40
+   ]
+  },
+  {
+   "key": "beltclip",
+   "label": "Belt clip, spring steel",
+   "mat": "steelBlack",
+   "bom": "mount",
+   "group": "Mount",
+   "explode": [
+    0,
+    0,
+    -58
+   ]
+  },
+  {
+   "key": "screw14",
+   "label": "Swivel screw",
+   "mat": "steel",
+   "bom": "mount",
+   "group": "Mount",
+   "explode": [
+    0,
+    0,
+    -70
+   ]
+  },
+  {
+   "key": "sled",
+   "label": "Battery sled",
+   "mat": "shellDark",
+   "bom": "batt",
+   "group": "Inside",
+   "explode": [
+    0,
+    -10,
+    -26
+   ]
+  },
+  {
+   "key": "cells",
+   "label": "18650 cells (2)",
+   "mat": "cellBlue",
+   "bom": "batt",
+   "group": "Inside",
+   "explode": [
+    0,
+    -16,
+    -38
+   ]
+  },
+  {
+   "key": "pcb",
+   "label": "Main board",
+   "mat": "pcb",
+   "bom": "brain",
+   "group": "Inside",
+   "explode": [
+    0,
+    14,
+    -30
+   ]
+  },
+  {
+   "key": "esp",
+   "label": "ESP32-S3 module",
+   "mat": "can",
+   "bom": "brain",
+   "group": "Inside",
+   "explode": [
+    0,
+    18,
+    -22
+   ]
+  },
+  {
+   "key": "chips",
+   "label": "Power and charging chips",
+   "mat": "chip",
+   "bom": "pwr",
+   "group": "Inside",
+   "explode": [
+    0,
+    18,
+    -22
+   ]
+  },
+  {
+   "key": "usbc",
+   "label": "USB-C port",
+   "mat": "steel",
+   "bom": "pwr",
+   "group": "Inside",
+   "explode": [
+    0,
+    -14,
+    0
+   ]
+  },
+  {
+   "key": "cam",
+   "label": "Wide camera",
+   "mat": "camera",
+   "bom": "cam",
+   "group": "Inside",
+   "explode": [
+    0,
+    0,
+    6
+   ]
+  },
+  {
+   "key": "camlens",
+   "label": "Camera lens",
+   "mat": "lens",
+   "bom": "cam",
+   "group": "Inside",
+   "explode": [
+    0,
+    0,
+    9
+   ]
+  },
+  {
+   "key": "tof",
+   "label": "Depth sensor",
+   "mat": "pcbBlack",
+   "bom": "tof",
+   "group": "Inside",
+   "explode": [
+    0,
+    0,
+    6
+   ]
+  },
+  {
+   "key": "laser",
+   "label": "Laser projector",
+   "mat": "brass",
+   "bom": "proj",
+   "group": "Inside",
+   "explode": [
+    0,
+    0,
+    4
+   ]
+  },
+  {
+   "key": "laserlens",
+   "label": "Pattern lens",
+   "mat": "lensGreen",
+   "bom": "proj",
+   "group": "Inside",
+   "explode": [
+    0,
+    0,
+    8
+   ]
+  },
+  {
+   "key": "imu",
+   "label": "Level sensor",
+   "mat": "chip",
+   "bom": "imu",
+   "group": "Inside",
+   "explode": [
+    0,
+    18,
+    -22
+   ]
+  },
+  {
+   "key": "speaker",
+   "label": "Speaker",
+   "mat": "speaker",
+   "bom": "audio",
+   "group": "Inside",
+   "explode": [
+    0,
+    0,
+    4
+   ]
+  },
+  {
+   "key": "mics",
+   "label": "Microphones (2)",
+   "mat": "chip",
+   "bom": "audio",
+   "group": "Inside",
+   "explode": [
+    0,
+    0,
+    4
+   ]
+  },
+  {
+   "key": "flex",
+   "label": "Camera cable",
+   "mat": "flex",
+   "bom": "cam",
+   "group": "Inside",
+   "explode": [
+    0,
+    6,
+    -6
+   ]
+  }
+ ]
+}

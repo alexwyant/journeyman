@@ -1,0 +1,233 @@
+{
+ "units": "mm",
+ "parts": [
+  {
+   "key": "hat",
+   "label": "Hard hat (shown for scale)",
+   "mat": "hatYellow",
+   "bom": null,
+   "group": "Hard hat",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "key": "pod",
+   "label": "Brim pod",
+   "mat": "shellDark",
+   "bom": "shell",
+   "group": "Pod",
+   "explode": [
+    0,
+    22,
+    20
+   ]
+  },
+  {
+   "key": "jaw",
+   "label": "Brim clip, spring steel",
+   "mat": "steelBlack",
+   "bom": "shell",
+   "group": "Pod",
+   "explode": [
+    0,
+    -20,
+    30
+   ]
+  },
+  {
+   "key": "lid",
+   "label": "Pod lid",
+   "mat": "shell",
+   "bom": "shell",
+   "group": "Pod",
+   "explode": [
+    0,
+    40,
+    0
+   ]
+  },
+  {
+   "key": "window",
+   "label": "Front window",
+   "mat": "glass",
+   "bom": "shell",
+   "group": "Pod",
+   "explode": [
+    0,
+    0,
+    40
+   ]
+  },
+  {
+   "key": "switch",
+   "label": "Privacy switch",
+   "mat": "red",
+   "bom": "priv",
+   "group": "Pod",
+   "explode": [
+    0,
+    50,
+    0
+   ]
+  },
+  {
+   "key": "board",
+   "label": "Raspberry Pi Zero 2 W",
+   "mat": "pcb",
+   "bom": "brain",
+   "group": "Inside",
+   "explode": [
+    0,
+    30,
+    0
+   ]
+  },
+  {
+   "key": "sd",
+   "label": "Storage card",
+   "mat": "chip",
+   "bom": "sd",
+   "group": "Inside",
+   "explode": [
+    0,
+    24,
+    0
+   ]
+  },
+  {
+   "key": "cam",
+   "label": "Wide camera",
+   "mat": "camera",
+   "bom": "cam",
+   "group": "Inside",
+   "explode": [
+    0,
+    10,
+    10
+   ]
+  },
+  {
+   "key": "camlens",
+   "label": "Camera lens",
+   "mat": "lens",
+   "bom": "cam",
+   "group": "Inside",
+   "explode": [
+    0,
+    10,
+    14
+   ]
+  },
+  {
+   "key": "tof",
+   "label": "Depth sensor",
+   "mat": "pcbBlack",
+   "bom": "tof",
+   "group": "Inside",
+   "explode": [
+    0,
+    10,
+    10
+   ]
+  },
+  {
+   "key": "laser",
+   "label": "Laser projector",
+   "mat": "brass",
+   "bom": "proj",
+   "group": "Inside",
+   "explode": [
+    0,
+    10,
+    10
+   ]
+  },
+  {
+   "key": "laserlens",
+   "label": "Pattern lens",
+   "mat": "lensGreen",
+   "bom": "proj",
+   "group": "Inside",
+   "explode": [
+    0,
+    10,
+    14
+   ]
+  },
+  {
+   "key": "imu",
+   "label": "Motion sensor",
+   "mat": "chip",
+   "bom": "imu",
+   "group": "Inside",
+   "explode": [
+    0,
+    34,
+    0
+   ]
+  },
+  {
+   "key": "mics",
+   "label": "Microphones (3)",
+   "mat": "chip",
+   "bom": "mics",
+   "group": "Inside",
+   "explode": [
+    0,
+    30,
+    0
+   ]
+  },
+  {
+   "key": "spk",
+   "label": "Speakers (2)",
+   "mat": "speaker",
+   "bom": "spk",
+   "group": "Inside",
+   "explode": [
+    0,
+    26,
+    0
+   ]
+  },
+  {
+   "key": "battpod",
+   "label": "Rear battery pod",
+   "mat": "shellDark",
+   "bom": "batt",
+   "group": "Battery",
+   "explode": [
+    0,
+    0,
+    -40
+   ]
+  },
+  {
+   "key": "cells",
+   "label": "21700 cells (2)",
+   "mat": "cellBlue",
+   "bom": "batt",
+   "group": "Battery",
+   "explode": [
+    0,
+    0,
+    -60
+   ]
+  },
+  {
+   "key": "cable",
+   "label": "Power cable",
+   "mat": "rubberDark",
+   "bom": "batt",
+   "group": "Battery",
+   "explode": [
+    0,
+    30,
+    -20
+   ]
+  }
+ ]
+}

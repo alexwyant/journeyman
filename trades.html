@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Trade by trade · tools that do the work and check it</title>
+<title>Trade by trade · less guessing on the wall</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M8 44c0-14 10-26 24-26s24 12 24 26z' fill='%23FFC400'/%3E%3Crect x='4' y='44' width='56' height='7' rx='3' fill='%23FFC400'/%3E%3Crect x='10' y='56' width='44' height='4' fill='%2316B862'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -32,74 +32,60 @@ tr.top td{background:#FFF8DB;font-weight:600}
 .fly{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 @media(max-width:860px){.fly{grid-template-columns:1fr 1fr}}
 .fly div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}.fly b{display:block;font:800 30px var(--display);color:var(--hat2)}.fly p{font-size:14px;color:var(--ink2)}
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:8px 0 28px}
+@media(max-width:860px){.flow{grid-template-columns:1fr}}
+.flow .st{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:6px}
+.flow .st>b{display:grid;place-items:center;height:120px;font:800 64px var(--display);color:var(--hat2);background:var(--card2);border-radius:10px}
+.flow img{height:120px;width:100%;object-fit:contain;background:var(--card2);border-radius:10px}.flow img.cover{object-fit:cover}
+.flow h3{font-size:24px}.flow p{font-size:15px;color:var(--ink2)}
+.t .btn{align-self:start;margin-top:4px}
+.moat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}@media(max-width:860px){.moat{grid-template-columns:1fr}}
+.moat div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}.moat b{display:block;font:800 24px var(--display);margin-bottom:4px}.moat p{font-size:15px;color:var(--ink2)}
 </style>
 </head>
 <body>
 <nav class="nav"><div class="wrap"><a class="brand" href="index.html">Journeyman</a><div class="links" id="links"></div></div></nav>
 <header class="ph"><div class="wrap">
-  <div class="kicker">Trade by trade · a different direction</div>
-  <h1 style="margin-top:12px">Tools that check the work while they do it.</h1>
-  <p class="lead">Small modules on the tools crews already own. Every nail, connection and fitting is checked on the spot and saved to the Building Genome.</p>
+  <div class="kicker">Trade by trade</div>
+  <h1 style="margin-top:12px">Less guessing on the wall in front of you.</h1>
+  <p class="lead">Start with what saves a worker time in the moment. The record for the boss comes along for free.</p>
 </div></header>
 <main class="wrap">
-<section class="big">
-  <div><div class="kicker" style="color:#d6d9dc">The idea in one line</div><h2 style="margin-top:10px">The work proves itself.</h2>
-    <p>The tool knows <b>what it just did</b>. Site Core knows <b>where it happened</b>. Together they catch a bad nail or a loose connection <b>before the wall closes</b>, and every event trains the model.</p></div>
-  <svg viewBox="0 0 360 260" aria-hidden="true"><rect width="360" height="260" rx="14" fill="#23282e"/>
-    <rect x="140" y="105" width="80" height="50" rx="8" fill="#FFC400"/><text x="180" y="135" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="13" fill="#15171A">SITE CORE</text>
-    <g font-family="Barlow, sans-serif" font-size="13" font-weight="700" fill="#fff">
-      <rect x="14" y="18" width="110" height="40" rx="8" fill="#3a4048"/><text x="69" y="43" text-anchor="middle">Nailer</text>
-      <rect x="236" y="18" width="110" height="40" rx="8" fill="#3a4048"/><text x="291" y="43" text-anchor="middle">Torque driver</text>
-      <rect x="14" y="202" width="110" height="40" rx="8" fill="#3a4048"/><text x="69" y="227" text-anchor="middle">Press tool</text>
-      <rect x="236" y="202" width="110" height="40" rx="8" fill="#3a4048"/><text x="291" y="227" text-anchor="middle">Gauges</text></g>
-    <g stroke="#16B862" stroke-width="3" stroke-dasharray="5 6"><path d="M124 48L150 105M236 48L210 105M124 212L150 155M236 212L210 155"/></g>
-    <text x="180" y="185" text-anchor="middle" font-family="Barlow, sans-serif" font-size="12" fill="#cfd4da">what happened + where = checked and saved</text></svg>
-</section>
-
-<section class="sec">
-  <div class="kicker">The four biggest trades</div>
-  <h2>One tool each, same platform</h2>
-  <div class="trades">
-    <div class="t"><span class="tr">Framers</span><h3>Nail Check</h3><p class="tool">Counts every nail and places it on the wall. Missed spots show up before the wall is covered.</p><p class="v"><span class="tag">Start here</span>New. We found nothing that maps nails to a wall.</p></div>
-    <div class="t"><span class="tr">Electricians</span><h3>Torque Record</h3><p class="tool">Logs every connection as it's tightened and hands the inspector a report.</p><p class="v"><span class="tag">Second</span>The electrical code requires the maker's torque value. Milwaukee sells a wrench that logs it; ours works on any tool and ties each one to the panel.</p></div>
-    <div class="t"><span class="tr">Plumbers</span><h3>Press Proof</h3><p class="tool">Confirms each fitting was fully pressed and logs the pressure test.</p><p class="v"><span class="tag" style="background:var(--card2)">Third</span>One missed fitting is a leak inside a finished wall.</p></div>
-    <div class="t"><span class="tr">HVAC</span><h3>Charge Record</h3><p class="tool">Saves each system's start up numbers as its lifetime baseline.</p><p class="v"><span class="tag" style="background:var(--card2)">Later</span>Probes already exist. The record is the value.</p></div>
-  </div>
+<section class="flow">
+  <div class="st"><b>1</b><h3>You do the work</h3><p>Same tools, same day. Nothing to type.</p></div>
+  <div class="st"><img src="img/core.png" alt="Site Core" loading="lazy"><h3>Site Core sees it</h3><p>Phone or Clip camera, matched to the plans on site.</p></div>
+  <div class="st"><img src="img/wall-see-through.jpg" class="cover" alt="A wall with its insides showing" loading="lazy"><h3>The next person knows</h3><p>What's in the wall, saved for good.</p></div>
 </section>
 
 <section class="sec">
   <div class="kicker">For every trade</div>
   <h2>Two things every worker could use</h2>
   <div class="trades">
-    <div class="t"><span class="tr">All trades</span><h3>Tool Link</h3><p class="tool">A thin adapter between any cordless tool and its battery. The tool reports what it did and where.</p><p class="v"><span class="tag">Platform</span>How the checks reach tools crews already own. About $30 in parts (estimate).</p></div>
-    <div class="t"><span class="tr">All trades</span><h3>Site Ears</h3><p class="tool">Hearing protection that answers from the plans and lets the crew talk.</p><p class="v"><span class="tag" style="background:var(--card2)">Partner</span>Smart earmuffs exist. Better to partner than build.</p></div>
+    <div class="t"><span class="tr">Before you drill or cut</span><h3>Wall check</h3><p class="tool">Point your phone at a finished wall. It shows the cable, pipe or duct behind it and how deep.</p><dl><dt>You get</dt><dd>No cut wires, no wet drywall, no guessing.</dd><dt>Boss gets</dt><dd>Fewer callbacks and damage claims.</dd></dl><a class="btn" href="genome.html">Try it</a></div>
+    <div class="t"><span class="tr">Layout</span><h3>Marks without a tape</h3><p class="tool">The Clip projects box heights, level lines and hole spots right on the studs from the plans.</p><dl><dt>You get</dt><dd>No measuring twice, no reading prints on a ladder.</dd><dt>Boss gets</dt><dd>Layout done right the first time.</dd></dl><a class="btn" href="demo.html">See it</a></div>
   </div>
 </section>
 
 <section class="sec">
-  <div class="kicker">How the data makes it better</div>
-  <h2>Why this gets harder to copy every month</h2>
-  <div class="fly">
-    <div><b>1</b><p>Crews use the tools they already have. Every nail, torque, press and test is logged.</p></div>
-    <div><b>2</b><p>The record shows which events turned into failed inspections or callbacks.</p></div>
-    <div><b>3</b><p>Models learn to flag bad work in the moment, more accurately every month.</p></div>
-    <div><b>4</b><p>Better flags mean fewer callbacks, so more crews sign up, and the data grows.</p></div>
+  <div class="kicker">One trade at a time</div>
+  <h2>What it does for each trade</h2>
+  <div class="trades">
+    <div class="t"><span class="tr">Electricians</span><h3>Where's that run?</h3><p class="tool">Find any cable in a closed wall, see which circuit it is, and mark the box heights on the studs.</p></div>
+    <div class="t"><span class="tr">Plumbers</span><h3>Stub outs in the right spot</h3><p class="tool">Rough in heights projected on the wall, and every line saved before the drywall goes up.</p></div>
+    <div class="t"><span class="tr">Framers</span><h3>Layout on the plate</h3><p class="tool">Stud, window and blocking marks from the plans, so the other trades find what they need.</p></div>
+    <div class="t"><span class="tr">HVAC</span><h3>Know the bay is clear</h3><p class="tool">See what's already in a stud bay before you run a return or cut a register.</p></div>
   </div>
 </section>
 
 <section class="sec">
-  <div class="kicker">Side by side</div>
-  <h2>Where to start</h2>
-  <div style="overflow-x:auto"><table>
-    <tr><th>Idea</th><th>New?</th><th>Cost to prototype</th><th>Workers it reaches</th><th>Data value</th></tr>
-    <tr class="top"><td>Tool Link + Nail Check</td><td class="dots"><i class="on"></i><i class="on"></i><i class="on"></i></td><td>Low, about $40 a unit (estimate)</td><td>Every framer, then every trade</td><td class="dots"><i class="on"></i><i class="on"></i><i class="on"></i></td></tr>
-    <tr class="top"><td>Torque Record</td><td class="dots"><i class="on"></i><i></i><i></i></td><td>Low</td><td>Every electrician</td><td class="dots"><i class="on"></i><i class="on"></i><i class="on"></i></td></tr>
-    <tr><td>Press Proof</td><td class="dots"><i class="on"></i><i class="on"></i><i></i></td><td>Medium, many press tool models</td><td>Plumbers and pipefitters</td><td class="dots"><i class="on"></i><i class="on"></i><i></i></td></tr>
-    <tr><td>Clip (projector)</td><td class="dots"><i class="on"></i><i class="on"></i><i></i></td><td>Medium, optics are hard</td><td>Every trade</td><td class="dots"><i class="on"></i><i class="on"></i><i></i></td></tr>
-    <tr><td>Charge Record</td><td class="dots"><i class="on"></i><i></i><i></i></td><td>Low, but crowded</td><td>HVAC techs</td><td class="dots"><i class="on"></i><i class="on"></i><i></i></td></tr>
-    <tr><td>Site Ears</td><td class="dots"><i class="on"></i><i></i><i></i></td><td>Partner</td><td>Every trade</td><td class="dots"><i class="on"></i><i></i><i></i></td></tr>
-  </table></div>
-  <p class="note">Our pick: Tool Link plus Nail Check first. Costs are early estimates. Check patents and talk to 3 framers and 3 electricians before building.</p>
+  <div class="kicker">Honest about the moat</div>
+  <h2>Why this gets harder to copy</h2>
+  <div class="moat">
+    <div><b>Year 1: none</b><p>Anyone can build an app that saves photos. Early on we win on being easy and fast, not on data.</p></div>
+    <div><b>Thousands of walls</b><p>The model needs many real walls, matched to plans and later cuts, before its guesses beat a stud finder.</p></div>
+    <div><b>Then it compounds</b><p>Each job makes the next one more accurate, and each record stays with the building. A new rival starts at zero.</p></div>
+  </div>
+  <p class="note">How many walls it takes is a guess until we test it. Tool add-ons like Tool Link are parked: nice to have, not a need.</p>
 </section>
 </main>
 <footer id="foot"></footer>
