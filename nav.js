@@ -3,7 +3,7 @@
    Add a new page to PAGES and it shows up everywhere. */
 (function(){
 // Site version: bump on every change that goes to main (see AGENTS.md). Shown in the menu bar and the footer.
-const VERSION = '1.6', UPDATED = 'Dec 12, 2026';
+const VERSION = '1.7', UPDATED = 'Dec 12, 2026';
 'use strict';
 const PAGES = [
   {f:'index.html', t:'Home', d:'The pitch in one page', top:1},
@@ -13,7 +13,7 @@ const PAGES = [
   {f:'demos.html', t:'Demos', d:'Everything you can click through', top:1},
   {f:'genome.html', t:'Building Genome', d:'See inside a finished wall', demo:1},
   {f:'site.html', t:'Live job site', d:'Site Core and a whole crew, live', demo:1},
-  {f:'app.html', t:'Worker and foreman app', d:'Phone and foreman screen, in sync', demo:1},
+  {f:'app.html', t:'The app', d:'A finished job, full of data', demo:1},
   {f:'demo.html', t:'Projector on a wall', d:'The layout projector, in 3D', demo:1},
   {f:'savings.html', t:'Savings calculator', d:'What a crew gets back, line by line', demo:1},
   {f:'business.html', t:'Business', d:'Pricing, unit economics, five year model', top:1},

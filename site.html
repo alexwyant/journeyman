@@ -61,12 +61,6 @@
 .how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:18px}
 @media(max-width:860px){.how{grid-template-columns:1fr}}.how p{font-size:15px;color:var(--ink2)}
 .credit{font-size:13px;color:var(--quiet);margin-bottom:40px;line-height:1.5}.credit a{color:inherit}
-.scan{position:fixed;inset:0;z-index:50;background:#111;display:none;flex-direction:column}
-.scan.on{display:flex}.scan video,.scan .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.scan .bg{background:#e9e6df}
-.scan canvas{position:absolute;inset:0;width:100%;height:100%}
-.scan .top{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;background:rgba(21,23,26,.8);color:#fff;font-size:14px}
-.scan .top button{font:700 15px var(--body);padding:9px 14px;border-radius:8px;border:0;background:var(--hat);cursor:pointer;flex:none}
 </style>
 </head>
 <body>
@@ -106,9 +100,8 @@
   <div class="box"><h3>Saved as it goes in</h3><p>Each trade's phone or Clip sends its work to Site Core. Nobody types a report.</p></div>
   <div class="box"><h3>Yours for good</h3><p>Before you drill, check the wall. When the house sells, the record goes with it.</p></div>
 </section>
-<p class="credit">The house and its systems are the "Duplex Apartment" models: BSI (2020) "Duplex Apartment Test Files", buildingSMART International, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, from <a href="https://github.com/buildingsmart-community/Community-Sample-Test-Files">its public repository</a> (architecture and MEP files). We converted them for the web and drew pipe runs as centre lines at their modelled size. Walls, rooms, outlets, switches, lights, panels, fixtures, valves, radiators, pipes and conduit are from those models. Studs, cable runs, bored holes and nail plates are sample data we placed by common trade rules. Crews, their names and walking routes, times, photos and the problem flags are simulated. People and vans are simple shapes drawn in code.</p>
+<p class="credit">The house and its systems are the "Duplex Apartment" models: BSI (2020) "Duplex Apartment Test Files", buildingSMART International, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, from <a href="https://github.com/buildingsmart-community/Community-Sample-Test-Files">its public repository</a> (architecture and MEP files). We converted them for the web, showed the outside walls with lap siding instead of the model's brick, and drew pipe runs as centre lines at their modelled size. Walls, rooms, outlets, switches, lights, panels, fixtures, valves, radiators, pipes and conduit are from those models. Studs, cable runs, bored holes and nail plates are sample data we placed by common trade rules. Crews, their names and walking routes, times, photos and the problem flags are simulated. People and vans are simple shapes drawn in code.</p>
 </main>
-<div class="scan" id="scan" role="dialog" aria-label="Scan a wall"><div class="bg"></div><video id="scanV" playsinline muted></video><canvas id="scanC"></canvas><div class="top"><span id="scanMsg"></span><button type="button" id="scanX">Done</button></div></div>
 <footer id="foot"></footer>
 <script src="nav.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -120,9 +113,9 @@ const $=id=>document.getElementById(id), view=$('view'), canvas=$('gl'), IN=.025
 const inch=m=>{const q=Math.max(0,Math.round(m/IN*8)/8),w=Math.floor(q),f=q-w,F={.125:'1/8',.25:'1/4',.375:'3/8',.5:'1/2',.625:'5/8',.75:'3/4',.875:'7/8'}[f];return (w?w:'')+(F?(w?' ':'')+F:(w?'':'0'))+' in';};
 const ft=m=>{const t=Math.round(m*39.3701);const f=Math.floor(t/12),i=t%12;return f?(i?f+' ft '+i+' in':f+' ft'):i+' in';};
 const hex=c=>'#'+c.toString(16).padStart(6,'0');
-const TYPE={'Interior - Partition (92mm Stud)':'Interior wall, 2x4 studs','Interior - Plumbing (152mm Stud)':'Plumbing wall, 2x6 studs','Interior - Furring (152 mm Stud)':'Wet wall, 2x6 studs','Interior - Furring (38 mm Stud)':'Furring wall','Exterior - Brick on Block':'Outside wall, brick on block','Party Wall - CMU Residential Unit Dimising Wall':'Party wall, block','Foundation - Concrete (417mm)':'Foundation, concrete','Foundation - Concrete (435mm)':'Foundation, concrete'};
+const TYPE={'Interior - Partition (92mm Stud)':'Interior wall, 2x4 studs','Interior - Plumbing (152mm Stud)':'Plumbing wall, 2x6 studs','Interior - Furring (152 mm Stud)':'Wet wall, 2x6 studs','Interior - Furring (38 mm Stud)':'Furring wall','Exterior - Brick on Block':'Outside wall, 2x6 studs with lap siding','Party Wall - CMU Residential Unit Dimising Wall':'Party wall, block','Foundation - Concrete (417mm)':'Foundation, concrete','Foundation - Concrete (435mm)':'Foundation, concrete'};
 const COL={slab:0xbdb8ac,wood:0xb48a5c,tile:0xdedbd2,roof:0x5f6d4c,patio:0x9d9a92,stair:0xa57c50,footing:0x99968f,rail:0x33383d,window:0xf2f2ee,glass:0x9fc4d8,beam:0xb08a5a,furn:0xe6dfd2,ceiling:0xf4f2ec,door:0x8d6b4b,other:0xcccccc,
-  ext:0x9c563f,party:0xa9a8a2,found:0x9a978f,stud:0xefece4,lumber:0xd9b27c,box:0x2b6fd6,cable:0xf2c200,plate:0x7d858c,
+  ext:0xeef1f2,party:0xa9a8a2,found:0x9a978f,stud:0xefece4,lumber:0xd9b27c,box:0x2b6fd6,cable:0xf2c200,plate:0x7d858c,
   cold:0x2a78d6,hot:0xd93a2b,waste:0xe7e4da,storm:0x9fb0bd,heat:0xc27a3a,conduit:0xa7afb6};
 const SYS={cold:'Cold water',hot:'Hot water',waste:'Drain',storm:'Roof drain',heat:'Heating pipe',conduit:'Conduit'};
 // crew: first name, trade, device, colour (hat and dot), and how they look. Names are made up.
@@ -157,6 +150,7 @@ function tex(w,h,metres,draw){const c=document.createElement('canvas');c.width=w
 function rnd(i){const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x);}
 function speck(x,w,h,n,a){for(let i=0;i<n;i++){x.fillStyle=`rgba(${rnd(i)>.5?255:0},${rnd(i)>.5?255:0},${rnd(i)>.5?255:0},${a*rnd(i+9)})`;x.fillRect(rnd(i+1)*w,rnd(i+2)*h,1+rnd(i+3)*2,1+rnd(i+4)*2);}}
 const TEX={
+  siding:()=>tex(256,512,[2.4,1.42],(x,w,h)=>{const rows=8,rh=h/rows;for(let r=0;r<rows;r++){const t=rnd(r+70);x.fillStyle=`rgb(${196+t*8|0},${204+t*8|0},${208+t*8|0})`;x.fillRect(0,r*rh,w,rh);const g=x.createLinearGradient(0,r*rh,0,r*rh+rh*.28);g.addColorStop(0,'rgba(40,48,56,.38)');g.addColorStop(1,'rgba(40,48,56,0)');x.fillStyle=g;x.fillRect(0,r*rh,w,rh*.28);x.fillStyle='rgba(255,255,255,.35)';x.fillRect(0,r*rh+rh-2,w,1.5);}speck(x,w,h,900,.03);}),
   brick:()=>tex(512,512,[1.0,.6],(x,w,h)=>{x.fillStyle='#b9b2a6';x.fillRect(0,0,w,h);const rows=8,bh=h/rows,bw=w/4;for(let r=0;r<rows;r++)for(let c=-1;c<5;c++){const k=r*7+c,t=rnd(k);x.fillStyle=`rgb(${150+t*40|0},${78+t*26|0},${58+t*20|0})`;x.fillRect(c*bw+(r%2?bw/2:0)+3,r*bh+3,bw-6,bh-6);}speck(x,w,h,2500,.1);}),
   wood:()=>tex(512,512,[1.6,1.6],(x,w,h)=>{const n=12,pw=w/n;for(let i=0;i<n;i++){const t=rnd(i+40);x.fillStyle=`rgb(${168+t*34|0},${122+t*28|0},${78+t*22|0})`;x.fillRect(i*pw,0,pw,h);x.fillStyle='rgba(60,35,15,.35)';x.fillRect(i*pw,0,1.5,h);for(let j=0;j<3;j++){x.fillStyle='rgba(60,35,15,.3)';x.fillRect(i*pw,(rnd(i*5+j)*h)|0,pw,1.5);}}for(let i=0;i<900;i++){x.fillStyle=`rgba(70,40,15,${.05+rnd(i)*.08})`;x.fillRect(rnd(i+1)*w,rnd(i+2)*h,1,8+rnd(i+3)*50);}}),
   tile:()=>tex(256,256,[.6,.6],(x,w,h)=>{x.fillStyle='#e4e1d8';x.fillRect(0,0,w,h);speck(x,w,h,500,.05);x.strokeStyle='#b9b5aa';x.lineWidth=3;x.strokeRect(0,0,w/2,h/2);x.strokeRect(w/2,0,w/2,h/2);x.strokeRect(0,h/2,w/2,h/2);x.strokeRect(w/2,h/2,w/2,h/2);}),
@@ -167,7 +161,7 @@ const TEX={
   lumber:()=>tex(128,256,[.3,1.2],(x,w,h)=>{x.fillStyle='#dcb682';x.fillRect(0,0,w,h);for(let i=0;i<260;i++){x.fillStyle=`rgba(120,80,30,${.06+rnd(i)*.1})`;x.fillRect(rnd(i+1)*w,rnd(i+2)*h,1,10+rnd(i+3)*60);}}),
   drywall:()=>tex(256,256,[1.22,2.44],(x,w,h)=>{x.fillStyle='#efede6';x.fillRect(0,0,w,h);speck(x,w,h,1500,.03);x.fillStyle='rgba(150,145,135,.35)';x.fillRect(0,0,2,h);x.fillRect(0,0,w,2);for(let i=0;i<14;i++){x.beginPath();x.arc(w*.5,h*(i+.5)/14,2,0,7);x.fill();}}),
 };
-const MAPS={ext:'brick',party:'block',found:'concrete',wood:'wood',tile:'tile',slab:'concrete',patio:'concrete',roof:'gravel',footing:'concrete',stair:'wood',stud:'drywall'};
+const MAPS={ext:'siding',party:'block',found:'concrete',wood:'wood',tile:'tile',slab:'concrete',patio:'concrete',roof:'gravel',footing:'concrete',stair:'wood',stud:'drywall'};
 const UP=new THREE.Vector3(0,1,0);
 function seg(a,b,r,d){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),L=A.distanceTo(B);d.position.copy(A).add(B).multiplyScalar(.5);d.scale.set(r,L||.001,r);d.quaternion.setFromUnitVectors(UP,B.sub(A).normalize());}
 const room=id=>H.rooms.find(r=>r.id===id), cx=r=>(r.min[0]+r.max[0])/2, cz=r=>(r.min[2]+r.max[2])/2;
@@ -535,11 +529,10 @@ function select(w){
     <ul>${rows.join('')||'<li><i style="background:#ccc"></i><span>Nothing on the record in this wall yet.</span></li>'}</ul>
     ${dry&&closed?`<p class="t" style="margin:8px 0 0">Closed by ${who_(dry.by)} at ${when(dry.t)}. Everything above was saved while it was open.</p>`:''}
     ${w.kind==='stud'&&rows.length>1?`<figure><img id="snap" alt="This wall before drywall"><figcaption>Before drywall, rendered from the record</figcaption></figure>`:''}
-    <div class="acts">${w.kind==='stud'?`<button type="button" class="y" id="aCut">Check before you cut</button>`:''}<button type="button" id="aScan">Scan this wall</button></div>`;
+    <div class="acts">${w.kind==='stud'?`<button type="button" class="y" id="aCut">Check before you cut</button>`:''}<a class="btn o" style="min-height:0;padding:9px 12px;font-size:14px;border-radius:8px" id="aScan" href="${appLink(w)}">Open this wall in the app</a></div>`;
   $('card').classList.add('on');apply();flyTo(w);showCard();
   if($('snap'))setTimeout(()=>{if(sel===w&&$('snap'))$('snap').src=snap(w);},30);
   if($('aCut'))$('aCut').onclick=()=>{setMode('cut',true);cutHelp(w);};
-  $('aScan').onclick=()=>openScan(w);
 }
 function showCard(){if(innerWidth<=980){const r=$('card').getBoundingClientRect();if(r.top>innerHeight-80)scrollBy({top:r.top-innerHeight+Math.min(r.height,300),behavior:'smooth'});}}
 function cutHelp(w){if(now<T(7,DAY1))jump(T(8,DAY1));sel=w;apply();$('cardIn').innerHTML=`<h3>Before you cut</h3><div class="verdict">Tap the wall</div><p class="t">Tap where you plan to drill or cut. It checks the record for anything within 6 in.</p>`;$('card').classList.add('on');}
@@ -584,23 +577,8 @@ function snap(w){if(snaps[w.i])return snaps[w.i];
   blk.forEach(m=>m.visible=true);hide.forEach(([g,v])=>g.visible=v);now=keep.now;sel=keep.sel;mode=keep.mode;level=keep.level;filt=keep.filt;apply();
   return snaps[w.i]=cv.toDataURL('image/jpeg',.85);}
 
-/* ---------- scan a wall: the record drawn over the camera, or over plain drywall if there is no camera ---------- */
-let stream=null;
-function openScan(w){const sc=$('scan'),v=$('scanV');sc.classList.add('on');$('scanMsg').textContent='Starting the camera…';
-  const draw=()=>elevation(w,$('scanC'));draw();addEventListener('resize',draw);sc._off=()=>removeEventListener('resize',draw);
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$('scanMsg').textContent='No camera here. This is the record for this wall.';return;}
-  navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false}).then(s=>{stream=s;v.srcObject=s;v.play();$('scanMsg').textContent='Point at the wall. Demo only: the overlay is not lined up to your wall.';})
-   .catch(()=>{$('scanMsg').textContent='No camera access. This is the record for this wall.';});}
-$('scanX').onclick=()=>{$('scan').classList.remove('on');if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}if($('scan')._off)$('scan')._off();};
-function elevation(w,cv){const W=cv.clientWidth,Hh=cv.clientHeight,dpr=Math.min(devicePixelRatio,2);cv.width=W*dpr;cv.height=Hh*dpr;const x=cv.getContext('2d');x.scale(dpr,dpr);
-  const L=w.len,Ht=w.max[1]-w.min[1],s=Math.min((W-40)/L,(Hh-120)/Ht),ox=(W-L*s)/2,oy=70+(Hh-110-Ht*s)/2,X=t=>ox+(t-w.min[w.ax])*s,Y=y=>oy+(w.max[1]-y)*s;
-  x.strokeStyle='rgba(255,255,255,.9)';x.lineWidth=2;x.setLineDash([8,6]);x.strokeRect(ox,oy,L*s,Ht*s);x.setLineDash([]);
-  H.studs.filter(st=>st[6]===w.i&&st[4]>.5).forEach(st=>{x.fillStyle='rgba(217,178,124,.55)';x.fillRect(X(st[w.ax])-.019*s,Y(st[1]+st[4]/2),.038*s,st[4]*s);});
-  const line=(a,b,c,wd)=>{x.strokeStyle=c;x.lineWidth=wd;x.lineCap='round';x.beginPath();x.moveTo(X(a[w.ax]),Y(a[1]));x.lineTo(X(b[w.ax]),Y(b[1]));x.stroke();};
-  R.filter(r=>r.w===w.i).forEach(r=>{if(SYS[r.L]){const p=E.pipes[r.i];line(p.a,p.b,hex(COL[r.L]),Math.max(4,p.od*s));}
-    else if(r.L==='cable'){const c=E.cables[r.i];for(let k=0;k<c.pts.length-1;k++)if(inWall(w,c.pts[k])&&inWall(w,c.pts[k+1]))line(c.pts[k],c.pts[k+1],'#f2c200',4);}
-    else if(r.L==='item'){const it=E.items[r.i];x.fillStyle='#2b6fd6';x.fillRect(X(it.c[w.ax])-it.s[w.ax]/2*s,Y(it.c[1]+it.s[1]/2),Math.max(8,it.s[w.ax]*s),it.s[1]*s);}});
-  x.fillStyle='rgba(21,23,26,.8)';x.fillRect(ox,oy+Ht*s+6,Math.min(L*s,300),26);x.fillStyle='#fff';x.font='600 14px Barlow,sans-serif';x.fillText(`${TYPE[w.type]||'Wall'}, ${ft(L)}`,ox+8,oy+Ht*s+24);}
+/* ---------- open the same wall in the app ---------- */
+function appLink(w){const oa=2-w.ax,sg=wallSide(w),p=[(w.min[0]+w.max[0])/2,0,(w.min[2]+w.max[2])/2];p[oa]+=sg*.8;const r=H.rooms.find(r=>r.lvl===w.lvl&&p[0]>r.min[0]&&p[0]<r.max[0]&&p[2]>r.min[2]&&p[2]<r.max[2]);return 'app.html#wall='+w.i+(r?'&room='+r.id:'');}
 
 /* ---------- owner view ---------- */
 function ownerPanel(){
