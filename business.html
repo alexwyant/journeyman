@@ -50,6 +50,12 @@
 .names .card.pick{border:2px solid var(--ink);box-shadow:inset 0 6px 0 var(--hat)}
 .uses{display:grid;gap:8px;margin-top:10px}
 .uses div{display:grid;grid-template-columns:1fr auto;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.sw{display:flex;flex-wrap:wrap;gap:8px}.sw button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font:600 16px var(--body);color:var(--ink);text-align:left}
+.sw button small{font-weight:500;font-size:13px;color:var(--quiet)}.sw button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}.sw button[aria-pressed=true] small{color:#C9CCD0}
+.swin{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}.swin label{display:grid;gap:4px;font-size:14px;font-weight:600}.swin input{width:180px;min-height:42px;padding:0 10px;border:1px solid var(--line);border-radius:8px;font:600 16px var(--body)}
+.swin .g{font-weight:700;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#6B5200;background:#FFF3C4;border-radius:4px;padding:2px 6px;margin-left:6px}
+#swt tr.on td{background:#FFF8DB;font-weight:700}
+.unit{grid-template-columns:repeat(3,minmax(0,1fr))!important}@media(max-width:980px){.unit{grid-template-columns:1fr!important}}
 .uses i{grid-column:1/-1;height:8px;background:var(--hat);border-radius:4px;display:block}
 </style>
 </head>
@@ -64,12 +70,12 @@
   <div class="kicker">Business plan, December 2026</div>
   <h1 style="margin-top:14px;font-size:clamp(40px,6vw,76px)">How Journeyman makes money</h1>
   <p class="lead" style="margin-top:16px">Crews pay per worker each month, plus a fee per job site for Site Core. Hardware is included, not sold. Every number is an assumption until real crews pay, and you can change them in the model.</p>
-  <div class="toc"><a href="#customer">Customer</a><a href="#pricing">Pricing</a><a href="#unit">Unit economics</a><a href="#model">5 year model</a><a href="#gtm">Go to market</a><a href="#moat">Why we win</a><a href="#risks">Risks</a><a href="#funding">Funding</a><a href="#team">Team</a></div>
+  <div class="toc"><a href="#customer">Customer</a><a href="#pricing">Pricing</a><a href="#unit">Unit economics</a><a href="#model">5 year model</a><a href="#sitecore">Paying for Site Core</a><a href="#gtm">Go to market</a><a href="#moat">Why we win</a><a href="#risks">Risks</a><a href="#funding">Funding</a><a href="#team">Team</a></div>
   <div class="summary">
-    <div class="card stat"><b id="s-y3">$5.1M</b><span>yearly recurring revenue, year 3 (2029)</span></div>
-    <div class="card stat"><b id="s-y5">$30M</b><span>yearly recurring revenue, year 5 (2031)</span></div>
-    <div class="card stat"><b id="s-gm">79%</b><span>gross margin, hardware included</span></div>
-    <div class="card stat"><b id="s-cash">$1.2M</b><span>most cash needed before it pays for itself</span></div>
+    <div class="card stat"><b id="s-y3">$4.3M</b><span>yearly recurring revenue, year 3 (2029)</span></div>
+    <div class="card stat"><b id="s-y5">$24M</b><span>yearly recurring revenue, year 5 (2031)</span></div>
+    <div class="card stat"><b id="s-gm">68%</b><span>gross margin, hardware included</span></div>
+    <div class="card stat"><b id="s-cash">$6.8M</b><span>most cash needed, 2027 to 2031, box on loan</span></div>
   </div>
 </div></header>
 
@@ -92,7 +98,7 @@
     <div class="tier"><h3>Worker</h3><div class="p">$0</div><p class="q">A worker's own record and the plan answers on a phone. Gets crews in the door.</p></div>
     <div class="tier"><h3>Crew, phone</h3><div class="p" id="t-phone">$29<small> /worker/mo</small></div><p class="q">The app for the whole crew: answers from the plans, wall scans, issues and the daily report.</p></div>
     <div class="tier hot"><h3>Crew, with the Clip</h3><div class="p" id="t-wear">$49<small> /worker/mo</small></div><p class="q">Everything on the phone plan, plus a Clip for each worker. Swaps and repairs included.</p></div>
-    <div class="tier"><h3>Every job site</h3><div class="p">$149<small> /site/mo</small></div><p class="q">Site Core on loan. Runs everything without cell signal and builds the Building Genome for the owner.</p></div>
+    <div class="tier"><h3>Every job site</h3><div class="p">$149<small> /site/mo</small></div><p class="q">Site Core on loan, or bought up front (see below). Runs everything without cell signal and builds the Building Genome for the owner.</p></div>
   </div>
 </div></section>
 
@@ -101,6 +107,7 @@
   <div class="unit">
     <div class="card"><h3>One worker, with the Clip</h3><div class="wf" id="wf-wear"></div></div>
     <div class="card"><h3>One worker, phone only</h3><div class="wf" id="wf-phone"></div></div>
+    <div class="card"><h3>One job site, Site Core</h3><div class="wf" id="wf-site"></div></div>
   </div>
 </div></section>
 
@@ -113,7 +120,7 @@
       <label><span>Clip plan price <output id="o-pw"></output></span><input type="range" id="k-pw" min="19" max="149" step="1" value="49"></label>
       <label><span>Phone plan price <output id="o-pp"></output></span><input type="range" id="k-pp" min="9" max="59" step="1" value="29"></label>
       <label><span>Cost to build one Clip <output id="o-uc"></output></span><input type="range" id="k-uc" min="40" max="300" step="5" value="80"></label>
-      <label><span>Storage and AI per Clip worker <output id="o-cl"></output></span><input type="range" id="k-cl" min="1" max="30" step="1" value="4"><small>Site Core does the heavy work on site</small></label>
+      <label><span>Cloud cost per Clip worker <output id="o-cl"></output></span><input type="range" id="k-cl" min="0.5" max="20" step="0.05" value="2.55"><small>From real cloud prices, see <a href="architecture.html#costs">Architecture</a></small></label>
       <label><span>Team and running costs <output id="o-ox"></output></span><input type="range" id="k-ox" min="0.5" max="2" step="0.05" value="1"><small>Times the base hiring plan</small></label>
       <label><span>Value as a multiple of revenue <output id="o-mx"></output></span><input type="range" id="k-mx" min="2" max="12" step="0.5" value="5"></label>
       <button type="button" id="k-reset">Back to the base case</button>
@@ -125,6 +132,21 @@
       <p class="src">Year 1 is 2027. Revenue in a year uses the average number of workers that year; recurring revenue is the run rate at year end. Site Core adds $149 a month per site, at one site per 8 workers. Clips are paid for when built and replaced every 24 months, Site Core boxes every 36. Company value is recurring revenue times the multiple.</p>
     </div>
   </div>
+</div></section>
+
+<section id="sitecore"><div class="wrap">
+  <div class="sec-head"><div class="kicker">Paying for Site Core</div><h2>Who pays for the box changes the cash we need</h2><p class="lead">Each box costs about $1,350 to build. The $149 a month stays the same in every option. Pick one and the whole model above follows.</p></div>
+  <div class="sw" role="group" aria-label="How Site Core is paid for">
+    <button type="button" data-sm="loan" aria-pressed="true"><b>Loan the box</b><small>We own it, crews rent it</small></button>
+    <button type="button" data-sm="sell" aria-pressed="false"><b>Sell it up front</b><small>Crew buys it once</small></button>
+    <button type="button" data-sm="fee" aria-pressed="false"><b>Loan plus setup fee</b><small>One time fee per new site</small></button>
+  </div>
+  <div class="swin">
+    <label>Sale price per box <span class="g">guess</span><input type="number" id="k-sp" min="0" max="10000" step="50" value="1950"></label>
+    <label>Setup fee per new site <span class="g">guess</span><input type="number" id="k-sf" min="0" max="5000" step="50" value="750"></label>
+  </div>
+  <div class="tscroll" style="margin-top:14px"><table class="t" id="swt"></table></div>
+  <p class="src">When sold, the crew replaces a worn out box, and we build 15% extra for warranty swaps. Box sales and setup fees count as revenue in the year, not as recurring revenue.</p>
 </div></section>
 
 <section id="gtm"><div class="wrap">
@@ -154,14 +176,14 @@
     <tr><td>Quarter inch tracking</td><td>Layout on the wall is only useful if it lands in the right spot</td><td>Bench test of the depth sensor and motion sensor on prototype 2 before promising layout.</td></tr>
     <tr><td>Sites ban cameras</td><td>Data centers and some GCs restrict recording</td><td>Ask in every interview. Build camera free zones and an audio only mode.</td></tr>
     <tr><td>Recording consent laws</td><td>Some states need everyone's consent for audio</td><td>Lawyer review before pilots. Recording light and off switch on every unit.</td></tr>
-    <tr><td>Video storage cost</td><td>About 300 GB per worker each month</td><td>Keep only what matters on the server. The model includes it, and the slider shows the effect.</td></tr>
+    <tr><td>Cloud and data cost</td><td>Raw video is about 300 GB per worker each month</td><td>Raw video stays on Site Core. About 5 GB per Clip worker goes to the cloud (estimate). Costs are on the <a href="architecture.html#costs">Architecture</a> page.</td></tr>
     <tr><td>Hardware ties up cash</td><td>We pay for hardware before crews pay us</td><td>Ship hardware only on the paid plan with a contract. The model shows peak cash need.</td></tr>
     <tr><td>Selling takes daytime calls</td><td>Alex has a day job</td><td>His brother owns sales and owner conversations. Phone first lets crews sign up on their own.</td></tr>
   </table></div>
 </div></section>
 
 <section id="funding"><div class="wrap">
-  <div class="sec-head"><div class="kicker">Funding</div><h2>Bootstrap to proof, then raise about $1.5M</h2><p class="lead">The 60 day test and the first 10 Clips cost a few thousand dollars. We raise only after paid pilots renew.</p></div>
+  <div class="sec-head"><div class="kicker">Funding</div><h2>Bootstrap to proof, then raise about $1.5M</h2><p class="lead">The 60 day test and the first 10 Clips cost a few thousand dollars. We raise only after paid pilots renew. The full path, seed then Series A, is on the <a href="plan.html#funding">Plan</a>.</p></div>
   <div class="grid g2">
     <div class="card"><h3>Seed, fall 2027, about $1.5M</h3><div class="uses">
       <div><span>First production run of Clips and Site Cores</span><b>$500K</b><i style="width:33%"></i></div>
@@ -189,10 +211,10 @@
 document.querySelector('.menu').addEventListener('click',e=>{const l=document.getElementById('links');const o=l.classList.toggle('open');e.currentTarget.setAttribute('aria-expanded',o);});
 const $=id=>document.getElementById(id), D=JM.DEFAULTS, m=JM.money;
 const pct=v=>Math.round(v*100)+'%';
-const K={scale:1,wear:D.wearShare[4],pw:D.priceWear,pp:D.pricePhone,uc:D.unitCost,cl:D.cloudWear,ox:1,mx:D.exitMultiple};
+const K={scale:1,wear:D.wearShare[4],pw:D.priceWear,pp:D.pricePhone,uc:D.unitCost,cl:D.cloudWear,ox:1,mx:D.exitMultiple,sm:D.siteMode,sp:D.sitePrice,sf:D.setupFee};
 function args(){
   const w=D.wearShare.map(s=>Math.min(1,s*K.wear/D.wearShare[4]));
-  return {workers:D.workers.map(x=>Math.round(x*K.scale)),wearShare:w,priceWear:K.pw,pricePhone:K.pp,unitCost:K.uc,cloudWear:K.cl,opex:D.opex.map(x=>x*K.ox),exitMultiple:K.mx};
+  return {workers:D.workers.map(x=>Math.round(x*K.scale)),wearShare:w,priceWear:K.pw,pricePhone:K.pp,unitCost:K.uc,cloudWear:K.cl,opex:D.opex.map(x=>x*K.ox),exitMultiple:K.mx,siteMode:K.sm,sitePrice:K.sp,setupFee:K.sf};
 }
 function wf(el,u,rows){const max=u.price;el.innerHTML=rows.map(([l,v,c])=>`<div><span>${l}</span><i style="width:${Math.max(2,v/max*100)}%;background:${c}"></i><span>$${v.toFixed(2)}</span></div>`).join('');}
 function chart(rows){
@@ -211,7 +233,7 @@ function chart(rows){
 }
 function draw(){
   const r=JM.run(args()), last=r.rows[4];
-  $('o-scale').textContent=Math.round(D.workers[4]*K.scale).toLocaleString('en-US');$('o-wear').textContent=pct(K.wear);$('o-pw').textContent='$'+K.pw;$('o-pp').textContent='$'+K.pp;$('o-uc').textContent='$'+K.uc;$('o-cl').textContent='$'+K.cl;$('o-ox').textContent=K.ox.toFixed(2)+'x';$('o-mx').textContent=K.mx+'x';
+  $('o-scale').textContent=Math.round(D.workers[4]*K.scale).toLocaleString('en-US');$('o-wear').textContent=pct(K.wear);$('o-pw').textContent='$'+K.pw;$('o-pp').textContent='$'+K.pp;$('o-uc').textContent='$'+K.uc;$('o-cl').textContent='$'+K.cl.toFixed(2);$('o-ox').textContent=K.ox.toFixed(2)+'x';$('o-mx').textContent=K.mx+'x';
   $('r-arr').textContent=m(last.arr);$('r-gm').textContent=pct(last.margin);$('r-cash').textContent=m(r.peakCashNeed);$('r-val').textContent=m(last.value);
   const goal=r.rows.find(x=>x.value>=30e6);
   $('tbl').innerHTML='<tr><th>Year</th><th class="n">Paid workers</th><th class="n">On the Clip</th><th class="n">Revenue</th><th class="n">Recurring, year end</th><th class="n">Gross margin</th><th class="n">Team and running</th><th class="n">Profit</th><th class="n">Clips built</th><th class="n">Cash, cumulative</th><th class="n">Value</th></tr>'+
@@ -219,15 +241,21 @@ function draw(){
   chart(r.rows);
   wf($('wf-wear'),r.wearUnit,[['Price',r.wearUnit.price,'#15171A'],['Clip, spread over life',r.wearUnit.hw,'#D23A22'],['Video and AI',r.wearUnit.cloud,'#D23A22'],['Payments and support',r.wearUnit.fees,'#D23A22'],['Left over',r.wearUnit.margin,'#16B862']]);
   wf($('wf-phone'),r.phoneUnit,[['Price',r.phoneUnit.price,'#15171A'],['AI',r.phoneUnit.cloud,'#D23A22'],['Payments and support',r.phoneUnit.fees,'#D23A22'],['Left over',r.phoneUnit.margin,'#16B862']]);
+  wf($('wf-site'),r.siteUnit,[['Price',r.siteUnit.price,'#15171A'],['Box, spread over life',r.siteUnit.hw,'#D23A22'],['Cell line',r.siteUnit.net,'#D23A22'],['Payments and support',r.siteUnit.fees,'#D23A22'],['Left over',r.siteUnit.margin,'#16B862']]);
+  const NM={loan:'Loan the box',sell:'Sell it up front',fee:'Loan plus setup fee'};
+  $('swt').innerHTML='<tr><th>Option</th><th class="n">Peak cash needed</th><th class="n">Revenue, 2031</th><th class="n">Gross margin, 2031</th><th class="n">Profit, 2031</th><th class="n">Cash, end of 2031</th></tr>'+['loan','sell','fee'].map(k=>{const x=JM.run(Object.assign(args(),{siteMode:k})),L=x.rows[4];return `<tr${k===K.sm?' class="on"':''}><td>${NM[k]}</td><td class="n">${m(x.peakCashNeed)}</td><td class="n">${m(L.revenue)}</td><td class="n">${pct(L.margin)}</td><td class="n">${m(L.ebitda)}</td><td class="n">${m(L.cash)}</td></tr>`;}).join('');
+  document.querySelectorAll('[data-sm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sm===K.sm));
   $('t-phone').innerHTML='$'+K.pp+'<small> /worker/mo</small>';$('t-wear').innerHTML='$'+K.pw+'<small> /worker/mo</small>';
   $('m-1pct').textContent=m(83000*K.pw*12,0);
   $('s-y3').textContent=m(r.rows[2].arr);$('s-y5').textContent=m(last.arr,0);$('s-gm').textContent=pct(last.margin);$('s-cash').textContent=m(r.peakCashNeed);
 }
+document.querySelectorAll('[data-sm]').forEach(b=>b.addEventListener('click',()=>{K.sm=b.dataset.sm;draw();}));
+[['k-sp','sp'],['k-sf','sf']].forEach(([id,k])=>$(id).addEventListener('input',e=>{const v=+e.target.value;if(isFinite(v)&&v>=0){K[k]=v;draw();}}));
 const map={scale:'k-scale',wear:'k-wear',pw:'k-pw',pp:'k-pp',uc:'k-uc',cl:'k-cl',ox:'k-ox',mx:'k-mx'};
 const base=Object.assign({},K);
 Object.entries(map).forEach(([k,id])=>{$(id).addEventListener('input',e=>{K[k]=+e.target.value;draw();});});
 let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(draw,150);});
-$('k-reset').addEventListener('click',()=>{Object.assign(K,base);Object.entries(map).forEach(([k,id])=>{$(id).value=K[k];});draw();});
+$('k-reset').addEventListener('click',()=>{Object.assign(K,base);Object.entries(map).forEach(([k,id])=>{$(id).value=K[k];});$('k-sp').value=K.sp;$('k-sf').value=K.sf;draw();});
 draw();
 })();
 </script>

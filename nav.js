@@ -16,7 +16,8 @@ const PAGES = [
   {f:'savings.html', t:'Savings calculator', d:'What a crew gets back, line by line', demo:1},
   {f:'business.html', t:'Business', d:'Pricing, unit economics, five year model', top:1},
   {f:'investors.html', t:'Investors', d:'The whole case on one page, with sources', top:1},
-  {f:'plan.html', t:'Plan', d:'Roadmap with go or stop tests'},
+  {f:'plan.html', t:'Plan', d:'The full plan, start to a large outcome'},
+  {f:'architecture.html', t:'Architecture', d:'How the data works, security and costs'},
 ];
 const here = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
 const cur = PAGES.find(p=>p.f===here);
