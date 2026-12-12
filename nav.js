@@ -2,6 +2,8 @@
    Each page has <nav class="nav"> with <div class="links" id="links"></div>, and <footer id="foot"></footer>.
    Add a new page to PAGES and it shows up everywhere. */
 (function(){
+// Site version: bump on every change that goes to main (see AGENTS.md). Shown in the menu bar and the footer.
+const VERSION = '1.5', UPDATED = 'Dec 12, 2026';
 'use strict';
 const PAGES = [
   {f:'index.html', t:'Home', d:'The pitch in one page', top:1},
@@ -44,8 +46,11 @@ if(foot){
   foot.innerHTML = `<div class="wrap fnav">
     ${next?`<a class="fnext" href="${next.f}"><small>Next demo</small><b>${next.t}</b><span>${next.d}</span></a>`:''}
     <div class="fgrid">${PAGES.map(p=>`<a href="${p.f}"${p.f===here?' aria-current="page"':''}><b>${p.t}</b><span>${p.d}</span></a>`).join('')}</div>
-    <p class="fsmall">Concept stage. Nothing here is for sale yet, and figures marked as estimates are not measured.</p></div>`;
+    <p class="fsmall"><b>Version ${VERSION}</b> · updated ${UPDATED}. Concept stage. Nothing here is for sale yet, and figures marked as estimates are not measured.</p></div>`;
 }
+const navEl = document.querySelector('.nav');
+if(navEl && !navEl.querySelector('.ver')) (navEl.querySelector('.brand') || navEl).insertAdjacentHTML('beforeend', `<span class="ver" title="Site version, updated ${UPDATED}">v${VERSION}</span>`);
+window.JM_VERSION = VERSION;
 const st = document.createElement('style');
 st.textContent = `
 .fnav{display:flex!important;flex-direction:column;flex-wrap:nowrap!important;justify-content:flex-start!important;gap:18px;padding-top:28px;border-top:1px solid var(--line)}
@@ -55,6 +60,7 @@ st.textContent = `
 .fgrid a{display:flex;flex-direction:column;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);text-decoration:none;color:var(--ink)}
 .fgrid a[aria-current]{border-color:var(--ink)}.fgrid b{font-size:15px}.fgrid span{font-size:13px;color:var(--quiet)}
 .fsmall{font-size:13px;color:var(--quiet);margin:0}
+.nav .ver{font:700 11px var(--body);letter-spacing:.04em;color:var(--quiet);border:1px solid var(--line);border-radius:999px;padding:3px 8px;margin-left:8px;white-space:nowrap;align-self:center}
 @media(max-width:600px){.fgrid{grid-template-columns:1fr 1fr}.fgrid span{display:none}}`;
 document.head.appendChild(st);
 window.JM_PAGES = PAGES;
